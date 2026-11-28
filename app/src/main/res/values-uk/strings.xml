@@ -53,6 +53,12 @@
     <string name="light">Світла</string>
     <string name="dark">Темна</string>
     <string name="use_only_text_mode">Використовувати лише текстовий режим</string>
+    <string name="error">Помилка</string>
+    <string name="low_quality_language">Мова низької якості</string>
+    <string name="no_tts">Немає TTS</string>
+    <string name="selected_language">Вибрана мова</string>
+    <string name="info">Інформація</string>
+    <string name="preinstalled">Попередньо встановлено</string>
 
     <string name="description_button_tts_manual">Ручне читання повідомлень</string>
     <string name="description_button_tts_auto">Автоматичне читання повідомлень</string>
@@ -156,9 +162,14 @@
     <string name="error_text_mode">Активний лише режим текстового перекладу</string>
     <string name="error_tts_missing_lang">Мова не підтримується TTS</string>
     <string name="error_translating">Помилка перекладу</string>
+    <string name="error_speech_recognizer">Сталася помилка під час завантаження файлів моделей для розпізнавання мовлення, імовірно, деякі файли пошкоджено. Спробуйте перезапустити застосунок. Якщо проблема не зникне, натисніть кнопку «Виправити», і буде повторно завантажено лише пошкоджені файли.</string>
+    <string name="error_message">Помилка під час перекладу повідомлення від %1$s. Перевірте, чи вибрана модель підтримує цю мову.</string>
 
+    <string name="title_languages_quality">Мови, які підтримує режим «Якість»</string>
+    <string name="title_languages_versatility">Мови, які підтримує режим «Універсальність»</string>
+    <string name="title_languages_tatoeba">Мови, які підтримує режим «Tatoeba»</string>
+    <string name="title_languages_dicts">Мови, які підтримують словники перекладу</string>
     <string name="title_image_selector">зображення користувача</string>
-
     <string name="home_walkietalkie_mode">Режим WalkieTalkie</string>
     <string name="home_conversation_mode">Режим Розмови</string>
     <string name="title_fragment_conversation">Розмова</string>

@@ -148,7 +148,7 @@ public class LanguageListAdapter extends BaseAdapter implements Filterable {
                 noTTSIcon.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        Toast.makeText(activity, "TTS not supported for this language", Toast.LENGTH_LONG).show();  //todo: convert text
+                        Toast.makeText(activity, activity.getString(R.string.error_tts_missing_lang), Toast.LENGTH_LONG).show();
                     }
                 });
             }else{
@@ -162,7 +162,7 @@ public class LanguageListAdapter extends BaseAdapter implements Filterable {
                 lowQualityIcon.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        Toast.makeText(activity, "Low quality language", Toast.LENGTH_LONG).show();  //todo: convert text
+                        Toast.makeText(activity, activity.getString(R.string.low_quality_language), Toast.LENGTH_LONG).show();
                     }
                 });
             }else{

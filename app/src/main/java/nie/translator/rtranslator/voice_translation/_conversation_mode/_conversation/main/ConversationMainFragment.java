@@ -314,7 +314,7 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                                   final boolean isEditTextOpen, boolean isBluetoothHeadsetConnected, boolean isMicAutomatic, boolean isMicActivated, long speakingUtteranceId, int listeningMic) {
                 container.setVisibility(View.VISIBLE);
                 // initialization with service values
-                mAdapter = new MessagesAdapter(messages, global, speakingUtteranceId, new MessagesAdapter.Callback() {
+                mAdapter = new MessagesAdapter(messages, activity, speakingUtteranceId, new MessagesAdapter.Callback() {
                     @Override
                     public void onFirstItemAdded() {
                         descriptionContainer.setVisibility(View.GONE);

@@ -30,6 +30,7 @@ public class GuiMessage implements Parcelable {
     private long messageID = -1;
     private CustomLocale sourceLanguage;    //the language of the original transcription (message -> textToTranslate)
     private CustomLocale contentLanguage;   //the language of the message translated (message -> data)
+    private boolean error = false;
 
 
     public GuiMessage(Message message, CustomLocale sourceLanguage, CustomLocale contentLanguage, boolean isMine, boolean isFinal) {
@@ -47,6 +48,16 @@ public class GuiMessage implements Parcelable {
         this.isFinal = isFinal;
         this.sourceLanguage = sourceLanguage;
         this.contentLanguage = contentLanguage;
+    }
+
+    public GuiMessage(Message message, CustomLocale sourceLanguage, CustomLocale contentLanguage, long messageID, boolean isMine, boolean isFinal, boolean error) {
+        this.message=message;
+        this.messageID = messageID;
+        this.isMine = isMine;
+        this.isFinal = isFinal;
+        this.sourceLanguage = sourceLanguage;
+        this.contentLanguage = contentLanguage;
+        this.error = error;
     }
 
     public Message getMessage() {
@@ -137,5 +148,9 @@ public class GuiMessage implements Parcelable {
 
     public CustomLocale getContentLanguage() {
         return contentLanguage;
+    }
+
+    public boolean isError() {
+        return error;
     }
 }

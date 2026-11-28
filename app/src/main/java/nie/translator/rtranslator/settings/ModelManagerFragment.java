@@ -320,16 +320,16 @@ public class ModelManagerFragment extends Fragment {
         String title = "";
         switch (mode) {
             case Translator.HY_MT:
-                title = "Languages supported by Quality mode";  //todo: convert text
+                title = getString(R.string.title_languages_quality);
                 break;
             case Translator.MADLAD:
-                title = "Languages supported by Versatility mode";  //todo: convert text
+                title = getString(R.string.title_languages_versatility);
                 break;
             case Translator.TATOEBA:
-                title = "Languages supported by Tatoeba";  //todo: convert text
+                title = getString(R.string.title_languages_tatoeba);
                 break;
             case Translator.DICTIONARIES:
-                title = "Languages supported by Translation Dictionaries";  //todo: convert text
+                title = getString(R.string.title_languages_dicts);
                 break;
         }
         ArrayList<CustomLocale> languages = null;

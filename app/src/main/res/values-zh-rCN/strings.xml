@@ -53,6 +53,12 @@
     <string name="light">浅色</string>
     <string name="dark">深色</string>
     <string name="use_only_text_mode">仅使用文本模式</string>
+    <string name="error">错误</string>
+    <string name="low_quality_language">低质量语言</string>
+    <string name="no_tts">无 TTS</string>
+    <string name="selected_language">已选语言</string>
+    <string name="info">信息</string>
+    <string name="preinstalled">预装</string>
 
     <string name="description_button_tts_manual">手动朗读消息</string>
     <string name="description_button_tts_auto">自动朗读消息</string>
@@ -157,9 +163,14 @@
     <string name="error_text_mode">当前仅启用文本翻译模式</string>
     <string name="error_tts_missing_lang">TTS 不支持该语言</string>
     <string name="error_translating">翻译出错</string>
+    <string name="error_speech_recognizer">加载语音识别模型文件时出错，可能是部分文件已损坏。请尝试重启应用；如果问题仍然存在，请点击“修复”按钮，系统将仅重新下载损坏的文件。</string>
+    <string name="error_message">翻译来自 %1$s 的消息时出错，请检查所选模型是否支持该语言</string>
 
+    <string name="title_languages_quality">质量模式支持的语言</string>
+    <string name="title_languages_versatility">多功能模式支持的语言</string>
+    <string name="title_languages_tatoeba">Tatoeba 模式支持的语言</string>
+    <string name="title_languages_dicts">翻译词典支持的语言</string>
     <string name="title_image_selector">用户头像</string>
-
     <string name="home_walkietalkie_mode">对讲机模式</string>
     <string name="home_conversation_mode">对话模式</string>
     <string name="title_fragment_conversation">对话</string>

@@ -15,8 +15,6 @@
     * limitations under the License.
     *-->
 
-<!-- todo: convert text -->
-
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -32,7 +30,7 @@
         android:layout_marginTop="16dp"
         android:layout_marginBottom="16dp"
         android:background="#00000000"
-        android:text="TextView"
+        tools:text="TextView"
         android:textColor="?attr/colorTextLevel1"
         android:textSize="17sp"
         android:textStyle="normal"
@@ -64,7 +62,7 @@
             android:src="@drawable/check_icon"
             android:tint="?attr/colorTextLevel4"
             android:visibility="gone"
-            android:contentDescription="Selected language"/>
+            android:contentDescription="@string/selected_language"/>
 
         <ImageView
             android:id="@+id/no_tts_icon"
@@ -75,7 +73,7 @@
             android:src="@drawable/sound_mute_icon"
             android:tint="?attr/colorTextLevel4"
             android:visibility="gone"
-            android:contentDescription="Low quality language"/>
+            android:contentDescription="@string/no_tts"/>
 
         <TextView
             android:id="@+id/low_quality_icon"
@@ -87,7 +85,7 @@
             android:textStyle="bold"
             android:tint="?attr/colorTextLevel4"
             android:visibility="gone"
-            android:contentDescription="Low quality language"/>
+            android:contentDescription="@string/low_quality_language"/>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

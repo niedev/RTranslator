@@ -72,6 +72,13 @@
     <string name="light">Light</string>
     <string name="dark">Dark</string>
     <string name="use_only_text_mode">Use Only Text Mode</string>
+    <string name="error">Error</string>
+    <string name="low_quality_language">Low quality language</string>
+    <string name="no_tts">No TTS</string>
+    <string name="selected_language">Selected Language</string>
+    <string name="info">Info</string>
+    <string name="preinstalled">Preinstalled</string>
+
 
     <string name="description_button_tts_manual">Manual message reading</string>
     <string name="description_button_tts_auto">Automatic message reading</string>
@@ -175,9 +182,14 @@
     <string name="error_text_mode">Only text translation mode is active</string>
     <string name="error_tts_missing_lang">Language not supported by TTS</string>
     <string name="error_translating">Error translating</string>
+    <string name="error_speech_recognizer">There was an error loading the files of the models for speech recognition, probably some files are corrupted, try restarting the app, if the problem persists then press the fix button and only the corrupted files will be re-downloaded.</string>
+    <string name="error_message">Error in the translation of the message from %1$s, check if the selected model supports this language</string>
 
+    <string name="title_languages_quality">Languages supported by Quality mode</string>
+    <string name="title_languages_versatility">Languages supported by Versatility mode</string>
+    <string name="title_languages_tatoeba">Languages supported by Tatoeba mode</string>
+    <string name="title_languages_dicts">Languages supported by Translation Dictionaries</string>
     <string name="title_image_selector">user image</string>
-
     <string name="home_walkietalkie_mode">WalkieTalkie Mode</string>
     <string name="home_conversation_mode">Conversation Mode</string>
     <string name="title_fragment_conversation">Conversation</string>

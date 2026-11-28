@@ -69,6 +69,12 @@
     <string name="light">Chiaro</string>
     <string name="dark">Scuro</string>
     <string name="use_only_text_mode">Usa solo la modalità testo</string>
+    <string name="error">Errore</string>
+    <string name="low_quality_language">Lingua di bassa qualità</string>
+    <string name="no_tts">Nessun TTS</string>
+    <string name="selected_language">Lingua selezionata</string>
+    <string name="info">Info</string>
+    <string name="preinstalled">Preinstallato</string>
 
     <string name="description_button_tts_manual">Lettura manuale dei messaggi</string>
     <string name="description_button_tts_auto">Lettura automatica dei messaggi</string>
@@ -172,9 +178,14 @@
     <string name="error_text_mode">È attiva solo la modalità di traduzione testuale</string>
     <string name="error_tts_missing_lang">Lingua non supportata dal TTS</string>
     <string name="error_translating">Errore durante la traduzione</string>
+    <string name="error_speech_recognizer">Si è verificato un errore durante il caricamento dei file dei modelli per il riconoscimento vocale, probabilmente alcuni file sono danneggiati. Prova a riavviare l\'app; se il problema persiste, premi il pulsante di correzione e verranno scaricati di nuovo solo i file danneggiati.</string>
+    <string name="error_message">Errore durante la traduzione del messaggio da %1$s. Controlla se il modello selezionato supporta questa lingua.</string>
 
+    <string name="title_languages_quality">Lingue supportate dalla modalità Qualità</string>
+    <string name="title_languages_versatility">Lingue supportate dalla modalità Versatilità</string>
+    <string name="title_languages_tatoeba">Lingue supportate dalla modalità Tatoeba</string>
+    <string name="title_languages_dicts">Lingue supportate dai dizionari di traduzione</string>
     <string name="title_image_selector">immagine del profilo</string>
-
     <string name="home_walkietalkie_mode">Modalità WalkieTalkie</string>
     <string name="home_conversation_mode">Modalità Conversazione</string>
     <string name="title_fragment_conversation">Conversazione</string>

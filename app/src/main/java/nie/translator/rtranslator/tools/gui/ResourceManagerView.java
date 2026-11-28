@@ -411,7 +411,7 @@ public class ResourceManagerView extends ConstraintLayout {
         pauseIcon.setClickable(false);
         playIcon.setClickable(false);
         buttonDelete.setClickable(false);
-        textDownload.setText("Preinstalled");   //todo: convert text
+        textDownload.setText(getContext().getString(R.string.preinstalled));
         int preinstalledTextPadding = Tools.convertDpToPixels(getContext(), 10);
         textDownload.setPadding(0, 0, preinstalledTextPadding, 0);
     }

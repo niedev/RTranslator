@@ -451,6 +451,11 @@ public class Translator extends NeuralNetworkApi {
                             }
                         });
                     }
+
+                    @Override
+                    public void onFailure(int[] reasons, long value) {
+                        this.onSuccess();  //the error will be managed better in the performTextTranslation()
+                    }
                 });
             } else {  // means that the language to be translated corresponds to ours
                 data.responseListener.onTranslatedText(text, text, null, incrementCurrentResultID(), true, TranslateListener.ResultType.NORMAL, languageInput, languageInput);
@@ -757,11 +762,13 @@ public class Translator extends NeuralNetworkApi {
                 if(!fallback){
                     Log.e("translation_error", "languages not supported");
                     // if the performMode and mode models don't support the input or output language we interrupt the translation and launch an error
+                    final long currentResultIDCopy = currentResultID;  //we do a copy because otherwise the currentResultID is incremented before notifying the message (due to the notification being executed in the mainThread)
                     if (responseListener != null) {
-                        mainHandler.post(() -> responseListener.onFailure(new int[]{ErrorCodes.ERROR_LANGUAGE_NOT_SUPPORTED}, 0));
+                        mainHandler.post(() -> responseListener.onFailure(new int[]{ErrorCodes.ERROR_LANGUAGE_NOT_SUPPORTED}, currentResultIDCopy));
                     } else {
-                        mainHandler.post(() -> notifyError(new int[]{ErrorCodes.ERROR_LANGUAGE_NOT_SUPPORTED}, 0));
+                        mainHandler.post(() -> notifyError(new int[]{ErrorCodes.ERROR_LANGUAGE_NOT_SUPPORTED}, currentResultIDCopy));
                     }
+                    currentResultID++;
                     return;
                 }
             }

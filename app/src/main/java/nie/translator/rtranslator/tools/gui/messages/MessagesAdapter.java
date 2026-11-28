@@ -17,6 +17,7 @@
 package nie.translator.rtranslator.tools.gui.messages;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
@@ -34,6 +35,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.cardview.widget.CardView;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.GestureDetectorCompat;
@@ -42,12 +44,17 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.accessibility.AccessibilityViewCommand;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import java.util.ArrayList;
 import java.util.Locale;
 
 import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.R;
 import nie.translator.rtranslator.tools.CustomLocale;
+import nie.translator.rtranslator.tools.Tools;
 import nie.translator.rtranslator.tools.gui.GuiTools;
 import nie.translator.rtranslator.voice_translation.FullScreenTextActivity;
 
@@ -59,10 +66,12 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private Callback callback;
     private long playingMessageID = -1;
     private static boolean showOriginalTranscriptionMsg;
+    private Activity activity;
 
-    public MessagesAdapter(ArrayList<GuiMessage> messages, Application application, long playingMessageID, @NonNull Callback callback) {
+    public MessagesAdapter(ArrayList<GuiMessage> messages, Activity activity, long playingMessageID, @NonNull Callback callback) {
         this.callback = callback;
         this.playingMessageID = playingMessageID;
+        this.activity = activity;
         if (messages != null) {
             if (!messages.isEmpty()) {
                 callback.onFirstItemAdded();
@@ -70,7 +79,7 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             this.messages.addAll(messages);
             notifyItemRangeInserted(0, messages.size() - 1);
         }
-        showOriginalTranscriptionMsg = application.getSharedPreferences("default", Context.MODE_PRIVATE).getBoolean("ShowOriginalTranscriptionMsgPreference", false);
+        showOriginalTranscriptionMsg = activity.getSharedPreferences("default", Context.MODE_PRIVATE).getBoolean("ShowOriginalTranscriptionMsgPreference", false);
     }
 
     @NonNull
@@ -78,11 +87,11 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         switch (viewType) {
             case MINE:
-                return new SendHolder(LayoutInflater.from(parent.getContext()), parent);
+                return new SendHolder(activity, LayoutInflater.from(parent.getContext()), parent);
             case NON_MINE:
-                return new ReceivedHolder(LayoutInflater.from(parent.getContext()), parent);
+                return new ReceivedHolder(activity, LayoutInflater.from(parent.getContext()), parent);
         }
-        return new SendHolder(LayoutInflater.from(parent.getContext()), parent);  // to not return null
+        return new SendHolder(activity, LayoutInflater.from(parent.getContext()), parent);  // to not return null
     }
 
     @Override
@@ -202,10 +211,12 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     /** The layout for each item in the RecycleView list*/
     private static class ReceivedHolder extends MessageHolder {
         TextView sender;
+        protected FloatingActionButton errorButton;
 
-        ReceivedHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.component_message_received, parent, false));
+        ReceivedHolder(Activity activity, LayoutInflater inflater, ViewGroup parent) {
+            super(activity, inflater.inflate(R.layout.component_message_received, parent, false));
             sender = itemView.findViewById(R.id.text_sender);
+            errorButton = itemView.findViewById(R.id.error_button);
         }
 
         @Override
@@ -217,13 +228,24 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             }else{
                 sender.setVisibility(View.GONE);
             }
+            if(message.isError()) {
+                // Bind error button status and listener
+                ttsButton.setVisibility(View.GONE);
+                errorButton.setVisibility(View.VISIBLE);
+                errorButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showErrorMessageDialog(message.getSourceLanguage());
+                    }
+                });
+            }
         }
     }
 
     /** The layout for each item in the RecycleView list*/
     private static class SendHolder extends MessageHolder {
-        SendHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.component_message_send, parent, false));
+        SendHolder(Activity activity, LayoutInflater inflater, ViewGroup parent) {
+            super(activity, inflater.inflate(R.layout.component_message_send, parent, false));
         }
     }
 
@@ -232,12 +254,14 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         protected GuiMessage message;
         protected TextView originalTextToBeTranslated;
         protected TextView text;
-        protected ImageView ttsButton;
+        protected FloatingActionButton ttsButton;
         protected CardView container;
+        protected Activity activity;
 
         @SuppressLint("ClickableViewAccessibility")
-        public MessageHolder(@NonNull View itemView) {
+        public MessageHolder(Activity activity, @NonNull View itemView) {
             super(itemView);
+            this.activity = activity;
             container = itemView.findViewById(R.id.cardContainer);
             originalTextToBeTranslated = itemView.findViewById(R.id.original_text_to_be_translated);
             if (!showOriginalTranscriptionMsg) {
@@ -328,6 +352,30 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 ttsButton.setImageResource(R.drawable.sound_icon);
                 ttsButton.setTag(R.drawable.sound_icon);
             }
+        }
+
+        public void showErrorMessageDialog(CustomLocale sourceLanguage){
+            final View editDialogLayout = activity.getLayoutInflater().inflate(R.layout.dialog_error, null);
+
+            final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity, R.style.MyThemeOverlay_MaterialComponents_MaterialAlertDialog);
+            builder.setCancelable(true);
+
+            AlertDialog dialog = builder.create();
+            dialog.setView(editDialogLayout, 0, Tools.convertDpToPixels(activity, 16), 0, 0);
+            dialog.show();
+
+            TextView textView = editDialogLayout.findViewById(R.id.textView);
+            MaterialButton okButton = editDialogLayout.findViewById(R.id.ok_button);
+
+            //textView.setText(activity.getResources().getText(R.string.error_download));
+            textView.setText(activity.getString(R.string.error_message, sourceLanguage.getDisplayName()));
+
+            okButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    dialog.dismiss();
+                }
+            });
         }
     }
 

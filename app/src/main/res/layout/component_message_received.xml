@@ -127,6 +127,22 @@
                     app:tint="?attr/colorTextLevel3"
                     android:layout_gravity="center_vertical"
                     android:importantForAccessibility="no"/>
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/error_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="?attr/colorBackgroundMessageReceived"
+                    android:src="@drawable/error_icon"
+                    app:borderWidth="0dp"
+                    app:elevation="0dp"
+                    app:fabSize="mini"
+                    android:alpha="1"
+                    android:visibility="gone"
+                    app:rippleColor="#12000000"
+                    app:tint="?attr/colorError"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@string/error"/>
             </LinearLayout>
         </LinearLayout>
     </androidx.cardview.widget.CardView>

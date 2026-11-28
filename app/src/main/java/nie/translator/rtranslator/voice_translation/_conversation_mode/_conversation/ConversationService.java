@@ -33,6 +33,7 @@ import nie.translator.rtranslator.bluetooth.Message;
 import nie.translator.rtranslator.bluetooth.Peer;
 import nie.translator.rtranslator.tools.BluetoothHeadsetUtils;
 import nie.translator.rtranslator.tools.CustomLocale;
+import nie.translator.rtranslator.tools.ErrorCodes;
 import nie.translator.rtranslator.tools.Tools;
 import nie.translator.rtranslator.tools.gui.messages.GuiMessage;
 import nie.translator.rtranslator.tools.gui.peers.GuiPeer;
@@ -200,7 +201,16 @@ public class ConversationService extends VoiceTranslationService {
                         public void onFailure(int[] reasons, long value) {
                             //todo: improve the error handling for missing languages, if the error is ERROR_LANGUAGE_NOT_SUPPORTED, create a GuiMessage like above (onTranslatedMessage)
                             // but with an indication of the error. Update the Adapter of the messages to show the error (something like "Language not supported" as the content of the message, shown in red)
-                            ConversationService.super.notifyError(reasons, value);
+                            //ConversationService.super.notifyError(reasons, value);
+                            if(reasons.length >= 1 && reasons[0] == ErrorCodes.ERROR_LANGUAGE_NOT_SUPPORTED){
+                                // updating the text with the new translated and the new transcribed text (and without the language code)
+                                message.setTextToTranslate(text);
+                                message.setText(text);
+                                GuiMessage guiMessage = new GuiMessage(message, conversationMessage.getPayload().getLanguage(), language, value, false, true, true);
+                                notifyMessage(guiMessage);
+                                // we save every new message in the exchanged messages so that the fragment can restore them
+                                addOrUpdateMessage(guiMessage);
+                            }
                         }
                     });
                 }

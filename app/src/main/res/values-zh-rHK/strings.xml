@@ -53,6 +53,12 @@
     <string name="light">淺色</string>
     <string name="dark">深色</string>
     <string name="use_only_text_mode">僅使用文字模式</string>
+    <string name="error">錯誤</string>
+    <string name="low_quality_language">低品質語言</string>
+    <string name="no_tts">無 TTS</string>
+    <string name="selected_language">已選語言</string>
+    <string name="info">資訊</string>
+    <string name="preinstalled">預先安裝</string>
 
     <string name="description_button_tts_manual">手動朗讀訊息</string>
     <string name="description_button_tts_auto">自動朗讀訊息</string>
@@ -157,9 +163,14 @@
     <string name="error_text_mode">目前僅啟用文字翻譯模式</string>
     <string name="error_tts_missing_lang">TTS 不支援此語言</string>
     <string name="error_translating">翻譯時發生錯誤</string>
+    <string name="error_speech_recognizer">載入語音辨識模型檔案時發生錯誤，可能是部分檔案已損毀。請嘗試重新啟動應用程式；若問題仍然存在，請按下「修復」按鈕，系統將只重新下載損毀的檔案。</string>
+    <string name="error_message">翻譯來自 %1$s 的訊息時發生錯誤，請檢查所選模型是否支援此語言</string>
 
+    <string name="title_languages_quality">品質模式支援的語言</string>
+    <string name="title_languages_versatility">多功能模式支援的語言</string>
+    <string name="title_languages_tatoeba">Tatoeba 模式支援的語言</string>
+    <string name="title_languages_dicts">翻譯詞典支援的語言</string>
     <string name="title_image_selector">用户頭像</string>
-
     <string name="home_walkietalkie_mode">對講機模式</string>
     <string name="home_conversation_mode">對話模式</string>
     <string name="title_fragment_conversation">對話</string>
