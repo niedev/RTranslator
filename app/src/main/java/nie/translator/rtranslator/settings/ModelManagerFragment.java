@@ -60,13 +60,13 @@ public class ModelManagerFragment extends Fragment {
         TATOEBA,
         TRANSLATION_DICT
     }
-    private static int WHISPER_RAM_CONSUMPTION_MB = 900;
-    private static int WHISPER_RAM_CONSUMPTION_REDUCED_MB = 500;
-    private static int MOZILLA_RAM_CONSUMPTION_MB = 100;  //todo: measure it better
-    private static int HY_RAM_CONSUMPTION_MB = 1900;
-    private static int MADLAD_RAM_CONSUMPTION_MB = 1800;
-    private static int TATOEBA_RAM_CONSUMPTION_MB = 5;    //todo: measure it better
-    private static int DICT_RAM_CONSUMPTION_MB = 140;
+    private final static int WHISPER_RAM_CONSUMPTION_MB = 900;
+    private final static int WHISPER_RAM_CONSUMPTION_REDUCED_MB = 500;
+    private final static int MOZILLA_RAM_CONSUMPTION_MB = 100;  //todo: measure it better
+    private final static int HY_RAM_CONSUMPTION_MB = 1900;
+    private final static int MADLAD_RAM_CONSUMPTION_MB = 1800;
+    private final static int TATOEBA_RAM_CONSUMPTION_MB = 5;    //todo: measure it better
+    private final static int DICT_RAM_CONSUMPTION_MB = 140;
     private Activity activity;
     private Global global;
     private DownloadManager downloadManager;
@@ -77,11 +77,13 @@ public class ModelManagerFragment extends Fragment {
     private RadioButton radioMozilla;
     private RadioButton radioHy;
     private RadioButton radioMadlad;
-    private ConstraintLayout mozillaManagerView;
+    private View mozillaManagerView;
     private ResourceManagerView hyManagerView;
     private ResourceManagerView madladManagerView;
     private ResourceManagerView tatoebaManagerView;
-    private ConstraintLayout dictionariesManagerView;
+    private ConstraintLayout mozillaForVoiceContainer;
+    private ConstraintLayout whisperReducedRamContainer;
+    private View dictionariesManagerView;
     private ImageView dictionariesInfoIcon;
     private Button applyButton;
     private SegmentProgressBar barRam;
@@ -101,13 +103,17 @@ public class ModelManagerFragment extends Fragment {
     }
 
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        long time = System.currentTimeMillis();
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_models_manager, container, false);
+        View view = inflater.inflate(R.layout.fragment_models_manager, container, false);
+        Log.d("fragment_perf", "layout inflate took " + (System.currentTimeMillis() - time) + " ms");
+        return view;
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        long time = System.currentTimeMillis();
         radioGroup = view.findViewById(R.id.model_radios);
         radioMozilla = view.findViewById(R.id.radioMozilla);
         radioHy = view.findViewById(R.id.radioHY);
@@ -116,6 +122,8 @@ public class ModelManagerFragment extends Fragment {
         hyManagerView = view.findViewById(R.id.modelHy);
         madladManagerView = view.findViewById(R.id.modelMadlad);
         tatoebaManagerView = view.findViewById(R.id.resourceTatoeba);
+        mozillaForVoiceContainer = view.findViewById(R.id.mozillaForVoiceContainer);
+        whisperReducedRamContainer = view.findViewById(R.id.whisperReducedRamContainer);
         dictionariesManagerView = view.findViewById(R.id.resourceDict);
         dictionariesInfoIcon = view.findViewById(R.id.infoIconDicts);
         applyButton = view.findViewById(R.id.buttonApply);
@@ -127,11 +135,13 @@ public class ModelManagerFragment extends Fragment {
         textRamUsage = view.findViewById(R.id.textRamUsage);
         textRamUsage2 = view.findViewById(R.id.textRamUsage2);
         arrowMozilla = view.findViewById(R.id.arrowMozilla);
+        Log.d("fragment_perf", "onViewCreated took " + (System.currentTimeMillis() - time) + " ms");
     }
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
+        long time = System.currentTimeMillis();
         activity = requireActivity();
         global = (Global) activity.getApplication();
 
@@ -148,11 +158,13 @@ public class ModelManagerFragment extends Fragment {
         downloadManagerCallback = new DownloadManager.Callback() {
             @Override
             public void onServiceConnected() {
+                long time = System.currentTimeMillis();
                 if(!guiStateRestored) {
                     ArrayList<DownloadGroupInfo> downloadsStatus = downloadManager.getDownloadsStatus();
                     // we change the GUI based on current download status
                     restoreGuiDownloadState(downloadsStatus);
                 }
+                Log.d("fragment_perf", "onServiceConnected took " + (System.currentTimeMillis() - time) + " ms");
             }
 
             @Override
@@ -205,6 +217,18 @@ public class ModelManagerFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 radioGroup.check(R.id.radioMadlad);
+            }
+        });
+        mozillaForVoiceContainer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchMozillaForVoiceModes.performClick();
+            }
+        });
+        whisperReducedRamContainer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchWhisperReducedRam.performClick();
             }
         });
         tatoebaManagerView.setOnClickListener(new View.OnClickListener() {
@@ -293,11 +317,13 @@ public class ModelManagerFragment extends Fragment {
                 updateTextRamUsage();
             }
         });
+        Log.d("fragment_perf", "onActivityCreated took " + (System.currentTimeMillis() - time) + " ms");
     }
 
     @Override
     public void onStart() {
         super.onStart();
+        long time = System.currentTimeMillis();
         boolean serviceStarted = downloadManager.subscribeAndResumeDownload(downloadManagerCallback);
         if(!serviceStarted){
             ArrayList<DownloadGroupInfo> downloadStatus = downloadManager.getSavedDownloadStatus();
@@ -306,6 +332,7 @@ public class ModelManagerFragment extends Fragment {
             // we restore the GUI state based on the saved download state instead.
             restoreGuiDownloadState(downloadStatus);
         }
+        Log.d("fragment_perf", "onStart took " + (System.currentTimeMillis() - time) + " ms");
     }
 
     @Override

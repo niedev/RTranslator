@@ -19,6 +19,7 @@ package nie.translator.rtranslator.settings;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.MenuItem;
 import android.view.View;
@@ -118,6 +119,7 @@ public class SettingsActivity extends GeneralActivity {
     }
 
     public void startFragment(String action, Bundle bundle) {
+        Log.d("settings", "start fragment of type: "+action);
         switch (action) {
             case SETTINGS_FRAGMENT: {
                 if(!(fragment instanceof SettingsFragment)) {
