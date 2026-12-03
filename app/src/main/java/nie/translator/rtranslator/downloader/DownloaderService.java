@@ -37,8 +37,6 @@ public class DownloaderService extends Service {
     private NotificationCompat.Builder subDownloadBuilder;
     private int lastSummaryProgress = -1;
     private long lastSummaryUpdateTime = 0;
-    private final java.util.Map<Integer, Integer> lastChildProgresses = new java.util.HashMap<>();
-    private final java.util.Map<Integer, Long> lastChildUpdateTimes = new java.util.HashMap<>();
     public static boolean running = false;
     private int nextNotificationId = 2000;  //this will be incremented and used as a unique id for every downloader in this service instance, it will be used as unique id for the notifications
 
@@ -257,7 +255,7 @@ public class DownloaderService extends Service {
     }
 
     private void updateDownloadGroupInfoPreference(DownloadGroupInfo downloadGroup){
-        DownloaderTools.updateDownloadGroupInfoPreference(this, downloadGroup);
+        new Thread(() -> DownloaderTools.updateDownloadGroupInfoPreference(DownloaderService.this, downloadGroup)).start();
     }
 
     private void addDownloadGroupInfoPreference(DownloadGroupInfo downloadGroup){
@@ -274,19 +272,6 @@ public class DownloaderService extends Service {
         if(index != -1) safeId = downloaders.get(index).getId();
 
         if(safeId != -1) {
-            long currentTime = System.currentTimeMillis();
-            Integer lastProg = lastChildProgresses.get(safeId);
-            Long lastTime = lastChildUpdateTimes.get(safeId);
-
-            // Only update if progress percentage changed OR 500ms has passed (if paused is false)
-            if (!paused && lastProg != null && lastProg == progress) return;
-            if (!paused && lastTime != null && (currentTime - lastTime < 500) && progress < 100)
-                return;
-
-            // Save new states
-            lastChildProgresses.put(safeId, progress);
-            lastChildUpdateTimes.put(safeId, currentTime);
-
             String sortKey = String.format(java.util.Locale.US, "%04d", safeId);
             String contentText = progress + "%";
             if (unzipping) {

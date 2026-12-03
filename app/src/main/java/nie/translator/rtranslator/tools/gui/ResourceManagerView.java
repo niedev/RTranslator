@@ -240,7 +240,7 @@ public class ResourceManagerView extends ConstraintLayout {
                         }
                         break;
                     case EMPTY:
-                        if (oldState == State.DOWNLOADING || oldState == State.DOWNLOADED) {
+                        if (oldState == State.DOWNLOADING || oldState == State.PAUSED || oldState == State.DOWNLOADED) {
                             ImageView pauseOrResumeIcon;
                             if (pauseIcon.getVisibility() == View.VISIBLE) {
                                 pauseOrResumeIcon = pauseIcon;

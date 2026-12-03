@@ -15,7 +15,7 @@
         android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp"
         tools:text="HY-MT"
-        app:layout_constraintWidth_percent="0.35"
+        app:layout_constraintWidth_percent="0.30"
         android:textColor="?attr/colorTextLevel2"
         android:textSize="18sp"
         android:textStyle="bold"

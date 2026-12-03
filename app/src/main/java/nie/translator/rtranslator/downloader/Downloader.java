@@ -48,6 +48,8 @@ public class Downloader {
     private Thread unzipThread = null;
     @Nullable
     private Thread testIntegrityThread = null;
+    private Integer lastProg = null;
+    private Long lastTime = null;
 
     public Downloader(DownloadGroupInfo downloadGroupInfo, Global global, int id, ClientCallback callback) {
         this.downloadGroupInfo = downloadGroupInfo;
@@ -64,9 +66,9 @@ public class Downloader {
             // eventual resume of the download based on the previous ones that have been completed
             // (or start from 0 if none of the previous ones are completed)
             int startIndex = downloadGroupInfo.getRunningDownloadIndex() != -1 ? downloadGroupInfo.getRunningDownloadIndex() : findFirstIncompletedDownload();
-            DownloadInfo startDownload = downloadGroupInfo.downloadsInfo[startIndex];
-            if(startIndex > 0) lastDownloadSuccessIndex = startIndex-1;
             if(startIndex < downloadGroupInfo.downloadsInfo.length) {
+                DownloadInfo startDownload = downloadGroupInfo.downloadsInfo[startIndex];
+                if(startIndex > 0) lastDownloadSuccessIndex = startIndex-1;
                 downloadGroupInfo.setRunningDownloadIndex(startIndex);
                 int percentageTotalProgress = calculateTotalProgress(lastDownloadSuccessIndex + 1, 0);
                 if (!startDownload.isDownloadCompleted()) {
@@ -125,6 +127,16 @@ public class Downloader {
             }else if(downloadGroupInfo.getRunningDownload().isTestingIntegrity()){
                 if(testIntegrityThread != null){
                     testIntegrityThread.interrupt();
+                }
+            }
+        } else {
+            // in case the download is paused, we still cancel it
+            int index = findFirstIncompletedDownload();
+            if (index < downloadGroupInfo.downloadsInfo.length) {
+                DownloadInfo startDownload = downloadGroupInfo.downloadsInfo[index];
+                if (startDownload != null && startDownload.isDownloading()) {
+                    // we cancel the current download
+                    PRDownloader.cancel(startDownload.getDownloadId());
                 }
             }
         }
@@ -192,11 +204,18 @@ public class Downloader {
                 .setOnProgressListener(new OnProgressListener() {
                     @Override
                     public void onProgress(Progress progress) {
-                        //here we return a value between 0 and 100 that represents the total progress made so far with the download
+                        long currentTime = System.currentTimeMillis();
+                        // Here we return a value between 0 and 100 that represents the total progress made so far with the download
                         int runningDownloadIndex = downloadGroupInfo.getRunningDownloadIndex();
                         if(runningDownloadIndex != -1 && !downloadGroupInfo.getRunningDownload().isDownloadCompleted()) {
-                            int percentageTotalProgress = calculateTotalProgress(lastDownloadSuccessIndex, progress.currentBytes/1000);
                             int percentageProgress = calculateProgress(runningDownloadIndex, progress.currentBytes / 1000);
+                            // Only update if progress percentage changed OR 500ms has passed (if paused is false)
+                            if (lastProg != null && lastProg == percentageProgress) return;
+                            if (lastTime != null && (currentTime - lastTime < 100) && percentageProgress < 100) return;
+                            lastProg = percentageProgress;
+                            lastTime = currentTime;
+                            // Notify onProgress
+                            int percentageTotalProgress = calculateTotalProgress(lastDownloadSuccessIndex, progress.currentBytes/1000);
                             downloadGroupInfo.setCurrentProgress(percentageTotalProgress);
                             if (runningDownloadIndex >= 0) {
                                 downloadGroupInfo.downloadsInfo[runningDownloadIndex].setCurrentProgress(percentageProgress);

@@ -53,17 +53,16 @@ public class DownloaderTools {
      * @return the index of the first incompleted download, the value can go from 0 to DownloadGroupInfo.downloadsInfo.length.
      * This last case occurs only when all the downloads of the group are completed.
      */
-    public static int findFirstIncompletedDownload(DownloadGroupInfo downloadGroupInfo){
-        int index = 0;
-        for(int i=0; i<downloadGroupInfo.downloadsInfo.length; i++){
-            if(downloadGroupInfo.downloadsInfo[i].isAllCompleted()){
-                index++;
+    public static int findFirstIncompletedDownload(DownloadGroupInfo downloadGroupInfo) {
+        for (int i = 0; i < downloadGroupInfo.downloadsInfo.length; i++) {
+            if (!downloadGroupInfo.downloadsInfo[i].isAllCompleted()) {
+                return i;
             }
         }
-        return index;
+        return downloadGroupInfo.downloadsInfo.length;
     }
 
-    public static void updateDownloadGroupInfoPreference(Context context, DownloadGroupInfo downloadGroup){
+    public static synchronized void updateDownloadGroupInfoPreference(Context context, DownloadGroupInfo downloadGroup){
         SharedPreferences sharedPreferences = context.getSharedPreferences("default", Context.MODE_PRIVATE);
         String downloadsStatusString = sharedPreferences.getString("downloadsStatus", "");
         ArrayList<DownloadGroupInfo> downloadGroupInfos = null;
