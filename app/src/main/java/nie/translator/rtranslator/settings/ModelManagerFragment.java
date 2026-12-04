@@ -62,11 +62,11 @@ public class ModelManagerFragment extends Fragment {
     }
     private final static int WHISPER_RAM_CONSUMPTION_MB = 900;
     private final static int WHISPER_RAM_CONSUMPTION_REDUCED_MB = 500;
-    private final static int MOZILLA_RAM_CONSUMPTION_MB = 100;  //todo: measure it better
+    private final static int MOZILLA_RAM_CONSUMPTION_MB = 580;
     private final static int HY_RAM_CONSUMPTION_MB = 1900;
     private final static int MADLAD_RAM_CONSUMPTION_MB = 1800;
-    private final static int TATOEBA_RAM_CONSUMPTION_MB = 5;    //todo: measure it better
-    private final static int DICT_RAM_CONSUMPTION_MB = 140;
+    private final static int TATOEBA_RAM_CONSUMPTION_MB = 280;
+    private final static int DICT_RAM_CONSUMPTION_MB = 160;
     private Activity activity;
     private Global global;
     private DownloadManager downloadManager;

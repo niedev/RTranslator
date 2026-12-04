@@ -140,10 +140,12 @@ public class LanguageResourcesManager {
 
         // initial load (if called by the constructor), or change of resources / load due to the new languages and parameters
         setLanguageResources(firstTextLanguage, secondTextLanguage, Global.RTranslatorMode.TEXT_TRANSLATION_MODE);
-        setLanguageResources(firstLanguage, secondLanguage, Global.RTranslatorMode.WALKIE_TALKIE_MODE);
-        if(isTgtLangResourcesForConversationLoaded() && language != null){
-            // if language was already loaded for conversation mode we update it, if not, we do not load it (it will be loaded later from the external)
-            setTgtLangResourcesForConversation(language);
+        if(!Global.ONLY_TEXT_TRANSLATION_MODE) {
+            setLanguageResources(firstLanguage, secondLanguage, Global.RTranslatorMode.WALKIE_TALKIE_MODE);
+            if (isTgtLangResourcesForConversationLoaded() && language != null) {
+                // if language was already loaded for conversation mode we update it, if not, we do not load it (it will be loaded later from the external)
+                setTgtLangResourcesForConversation(language);
+            }
         }
         // After the initial unload of the unused resource types, we need to load the resource types that where previously not loaded.
         // The resources of TEXT_TRANSLATION_MODE and WALKIE_TALKIE_MODE are loaded / updated via the setLanguageResources

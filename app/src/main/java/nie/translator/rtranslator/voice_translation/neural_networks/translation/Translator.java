@@ -600,6 +600,11 @@ public class Translator extends NeuralNetworkApi {
     }
 
     public void loadLanguageResources(@NonNull CustomLocale srcLang, @NonNull CustomLocale tgtLang, Global.RTranslatorMode rtranslatorMode, @Nullable GeneralListener listener){
+        if((rtranslatorMode == Global.RTranslatorMode.WALKIE_TALKIE_MODE || rtranslatorMode == Global.RTranslatorMode.CONVERSATION_MODE)
+                && Global.ONLY_TEXT_TRANSLATION_MODE) {
+            if(listener != null) listener.onSuccess();
+            return;
+        }
         new Thread(() -> {
             synchronized (langResourcesLock) {
                 try {

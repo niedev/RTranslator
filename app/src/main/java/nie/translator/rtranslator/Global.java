@@ -1197,7 +1197,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
 
     public void setWhisperReducedRam(boolean whisperReducedRam, @NonNull Translator.GeneralListener listener) {
         boolean changed = this.whisperReducedRam != whisperReducedRam;
-        if(changed || !speechRecognizerInitialized){
+        if(!ONLY_TEXT_TRANSLATION_MODE && (changed || !speechRecognizerInitialized)){
             this.whisperReducedRam = whisperReducedRam;
             final SharedPreferences sharedPreferences = this.getSharedPreferences("default", Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = sharedPreferences.edit();
