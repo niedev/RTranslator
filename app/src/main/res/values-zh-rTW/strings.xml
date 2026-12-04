@@ -149,7 +149,7 @@
     <string name="error_models_loading_short">載入新模型時發生錯誤</string>
     <string name="error_download">下載時出錯，請確保您有網際網路連線並重試：</string>
     <string name="error_transfer">從外部記憶體到內部記憶體傳輸下載檔案時出錯，請確保您沒有取出 SD 卡或其他外部存儲設備，並保持應用程式開啟重新嘗試：</string>
-    <string name="error_ram">您的裝置記憶體小於 6GB，應用程式至少需要 6GB 記憶體才能運行，您仍然可以嘗試使用，但可能會崩潰。</string>
+    <string name="error_ram">您的裝置記憶體小於 4GB，應用程式至少需要 4GB 記憶體才能運行，您仍然可以嘗試使用，但可能會崩潰。</string>
     <string name="error_storage">存儲空間不足，下載可能失敗</string>
     <string name="error_missing_mozilla">您已選擇 Mozilla 作為翻譯模型，但尚未下載其任何語言。請先下載至少一個語言模型，再選擇 Mozilla。</string>
     <string name="error_missing_hy">您已選擇 HY-MT 作為翻譯模型，但尚未下載。請先下載該模型，再進行選擇。</string>

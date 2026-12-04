@@ -168,7 +168,7 @@
     <string name="error_models_loading_short">Error loading the new model</string>
     <string name="error_download">Error in the download, please ensure you have internet connection and retry:</string>
     <string name="error_transfer">Error in the transfer of the downloaded file from external to internal memory, please ensure you have not removed an sd card or other external storage devices and retry keeping the app open:</string>
-    <string name="error_ram">Your device has less than 6GB of RAM, the app needs at least 6GB of RAM to work, you can still try to use it, but it will most likely crash.</string>
+    <string name="error_ram">Your device has less than 4GB of RAM, the app needs at least 4GB of RAM to work, you can still try to use it, but it will most likely crash.</string>
     <string name="error_storage">Low storage space, the download may fail</string>
     <string name="error_missing_mozilla">You selected Mozilla as a translation model, but you haven\'t downloaded any of its language yet. Please download at least one language model before selecting Mozilla.</string>
     <string name="error_missing_hy">You selected HY-MT as a translation model, but it hasn\'t been downloaded yet. Please download the model before selecting it.</string>
