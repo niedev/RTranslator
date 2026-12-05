@@ -162,7 +162,7 @@ public class Tokenizer {
             }
             Encoding result = hfTokenizer.encode(new String[]{excludePrompt ? text : prompt}, false, false);
 
-            Log.d("tokenizer_prompt", prompt);
+            //Log.d("tokenizer_prompt", prompt);
 
             //we convert inputIds and attention mask from long[] to int[]
             long[] inputIdsLong = result.getIds();

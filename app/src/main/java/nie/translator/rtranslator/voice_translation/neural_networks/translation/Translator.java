@@ -78,6 +78,7 @@ import com.github.houbb.opencc4j.util.ZhConverterUtil;
 
 
 public class Translator extends NeuralNetworkApi {
+    private static final boolean LOG_DETAILS = false;
     public static final boolean LOG = true;
     public static final int NLLB = 0;
     public static final int NLLB_CACHE = 6;
@@ -816,7 +817,7 @@ public class Translator extends NeuralNetworkApi {
                     for (String subtext : textSplit) {
                         android.util.Log.i("result", subtext);
                     }
-                    android.util.Log.i("performance", "Text split done in: " + (System.currentTimeMillis() - initTime) + "ms");
+                    if(LOG_DETAILS) android.util.Log.i("performance", "Text split done in: " + (System.currentTimeMillis() - initTime) + "ms");
 
                     final String[] joinedStringOutput = {""};
                     for (int i = 0; i < textSplit.size(); i++) {
@@ -860,7 +861,7 @@ public class Translator extends NeuralNetworkApi {
                     long time = System.currentTimeMillis();
                     //String finalResult = tokenizer.decode(completeOutputArray);
                     finalResult = joinedStringOutput[0];
-                    android.util.Log.i("performance", "Detokenization done in: " + (System.currentTimeMillis() - time) + "ms");
+                    if(LOG_DETAILS) android.util.Log.i("performance", "Detokenization done in: " + (System.currentTimeMillis() - time) + "ms");
                 } else {
                     //perform text translation using mozilla models
                     android.util.Log.i("translator", "Translating using Bergamot models...");
@@ -912,7 +913,7 @@ public class Translator extends NeuralNetworkApi {
                                 synonyms[i] = ZhConverterUtil.toTraditional(synonyms[i]);
                             }
                         }
-                        android.util.Log.i("performance", "Chinese variant translation done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_DETAILS) android.util.Log.i("performance", "Chinese variant translation done in: " + (System.currentTimeMillis() - time) + "ms");
                     }
                 }
             }else{   //if the input and output languages are the same
@@ -925,7 +926,7 @@ public class Translator extends NeuralNetworkApi {
                     }else{
                         finalResult = ZhConverterUtil.toSimple(textToTranslate);
                     }
-                    android.util.Log.i("performance", "Chinese variant translation done in: " + (System.currentTimeMillis() - time) + "ms");
+                    if(LOG_DETAILS) android.util.Log.i("performance", "Chinese variant translation done in: " + (System.currentTimeMillis() - time) + "ms");
                 }else{
                     finalResult = textToTranslate;
                 }
@@ -938,6 +939,7 @@ public class Translator extends NeuralNetworkApi {
             String finalResultConst = finalResult;
             String[] finalSynonyms = synonyms;
             if (responseListener != null) {
+                Log.i("translation_result", finalResultConst);
                 mainHandler.post(() -> responseListener.onTranslatedText(textToTranslate, finalResultConst, finalSynonyms, currentResultIDCopy, true, resultType, inputLanguage, outputLanguage));
             } else {
                 mainHandler.post(() -> notifyResult(textToTranslate, finalResultConst, finalSynonyms, currentResultIDCopy, true, resultType, inputLanguage, outputLanguage));
@@ -1010,13 +1012,13 @@ public class Translator extends NeuralNetworkApi {
         TokenizerResult input = null;
         String correctedSubText = correctText(textToTranslate, inputLanguage.getLocale());  //input text pre process
         input = tokenize(correctedSubText, inputLanguage, outputLanguage);
-        android.util.Log.i("performance", "Tokenization done in: " + (System.currentTimeMillis() - time) + "ms");
+        if(LOG_DETAILS) android.util.Log.i("performance", "Tokenization done in: " + (System.currentTimeMillis() - time) + "ms");
         //encoder execution
         time = System.currentTimeMillis();
         OnnxTensor encoderResult = null;
         if(mode != HY_MT) {
             encoderResult = executeEncoder(input.getInputIDs(), input.getAttentionMask());
-            android.util.Log.i("performance", "Encoder done in: " + (System.currentTimeMillis() - time) + "ms");
+            if(LOG_DETAILS) android.util.Log.i("performance", "Encoder done in: " + (System.currentTimeMillis() - time) + "ms");
             if (encoderResult == null) {
                 if (responseListener != null) {
                     mainHandler.post(() -> responseListener.onFailure(new int[]{ErrorCodes.ERROR_EXECUTING_MODEL}, 0));
@@ -1198,13 +1200,13 @@ public class Translator extends NeuralNetworkApi {
                 initInput.put("encoder_hidden_states", encoderResult);
                 //execution of the cache initializer
                 initResult = cacheInitSession.run(initInput);
-                android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
+                if(LOG_DETAILS) android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
                 if (encoderResult != null)
                     encoderResult.close();  //we close it because from now on we only need initResult
             }
             //we convert the fixed decoder inputs to have batch_size==beamSize
-            attentionMaskTensorBatched = beamSize > 1 ? batchEncoderAttentionMask(attentionMask, beamSize, true) : null;
-            initResultBatched = initResult != null && beamSize > 1 ? batchEncoderKvCache(initResult, nLayers, beamSize, true) : null;  //this is not executed for HY_MT
+            attentionMaskTensorBatched = beamSize > 1 ? batchEncoderAttentionMask(attentionMask, beamSize, LOG_DETAILS) : null;
+            initResultBatched = initResult != null && beamSize > 1 ? batchEncoderKvCache(initResult, nLayers, beamSize, LOG_DETAILS) : null;  //this is not executed for HY_MT
 
             //we begin the iterative execution of the decoder
             String[] partialResults = new String[beamSize];  //used for log
@@ -1290,14 +1292,14 @@ public class Translator extends NeuralNetworkApi {
                     }
                 }
                 oldResult = result;
-                android.util.Log.i("performance", "pre-execution of"+j+"th word done in: " + (System.currentTimeMillis()-time) + "ms");
+                if(LOG_DETAILS) android.util.Log.i("performance", "pre-execution of"+j+"th word done in: " + (System.currentTimeMillis()-time) + "ms");
                 time = System.currentTimeMillis();
 
                 //decoder execution (with cache)
                 result = decoderSession.run(decoderInput);
 
                 if(decoderPastTensor != null) decoderPastTensor.close();
-                android.util.Log.i("performance", "execution of"+j+"th word done in: " + (System.currentTimeMillis()-time) + "ms");
+                if(LOG_DETAILS) android.util.Log.i("performance", "execution of"+j+"th word done in: " + (System.currentTimeMillis()-time) + "ms");
                 time = System.currentTimeMillis();
 
                 if(oldResult != null) {
@@ -1306,7 +1308,7 @@ public class Translator extends NeuralNetworkApi {
                 if(embedResult != null) {
                     embedResult.close();
                 }
-                android.util.Log.i("performance", "release RAM of"+j+"th word done in: " + (System.currentTimeMillis()-time) + "ms");
+                if(LOG_DETAILS) android.util.Log.i("performance", "release RAM of"+j+"th word done in: " + (System.currentTimeMillis()-time) + "ms");
                 //we take the logits
                 OrtSession.Result lmHeadResult = null;
                 if(mode == NLLB_CACHE) {
@@ -1347,7 +1349,7 @@ public class Translator extends NeuralNetworkApi {
                     if(inputIDsTensor != null) inputIDsTensor.close();
                     inputIDsTensor = TensorUtils.createIntTensor(onnxEnv, input_ids, new long[]{beamSize,1});
                     //we convert the cache making it have a batch_size=beamSize ("beamSize" copies of the same cache)
-                    result = batchDecoderKvCache(result, decoderOutput, nLayers, beamSize, true);
+                    result = batchDecoderKvCache(result, decoderOutput, nLayers, beamSize, LOG_DETAILS);
 
                 }else{
                     if((mode == NLLB || mode == NLLB_CACHE) && j==2) {
@@ -1389,8 +1391,8 @@ public class Translator extends NeuralNetworkApi {
                         attentionMaskTensor = TensorUtils.convertIntArrayToTensor(onnxEnv, attentionMask);
                     }
                 }
-                android.util.Log.i("performance", "post-execution of" + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
-                android.util.Log.i("performance", "Generation of" + j + "th word done in: " + (System.currentTimeMillis() - initialTime) + "ms");
+                if(LOG_DETAILS) android.util.Log.i("performance", "post-execution of" + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                if(LOG_DETAILS) android.util.Log.i("performance", "Generation of" + j + "th word done in: " + (System.currentTimeMillis() - initialTime) + "ms");
                 // we return the partial result with the highest probability
                 int indexMaxActive = 0;
                 int indexMaxFinished = 0;
@@ -1497,7 +1499,7 @@ public class Translator extends NeuralNetworkApi {
                     }
                     for (int i = 0; i < beamSize; i++) {
                         partialResults[i] = tokenizer.decode(completeBeamOutput[i].stream().mapToInt(k -> k).toArray());
-                        android.util.Log.i("result " + i, partialResults[i] + "  Score: " + beamsOutputsProbabilities[i]);
+                        if(LOG_DETAILS) android.util.Log.i("result " + i, partialResults[i] + "  Score: " + beamsOutputsProbabilities[i]);
                     }
                 }
 
@@ -1767,7 +1769,7 @@ public class Translator extends NeuralNetworkApi {
                 }
             }
         }
-        android.util.Log.i("performance", "softmax done in: " + (System.currentTimeMillis()-timeSoftmax) + "ms");
+        if(LOG_DETAILS) android.util.Log.i("performance", "softmax done in: " + (System.currentTimeMillis()-timeSoftmax) + "ms");
         // Now we save in maxProbabilities the indices of the "beamSize" words generated by the decoder that have the
         // highest overall probability with their respective output sentences and then we will use them as the next inputs.
         // Plus, we also check if one of these sentences is finished (ends with eos), if so we don't insert its index in maxProbabilities,
@@ -1813,14 +1815,14 @@ public class Translator extends NeuralNetworkApi {
         if(oldCache != null) {
             oldCache.close();
         }
-        android.util.Log.i("performance", "cache creation done in: " + (System.currentTimeMillis()-timeCache) + "ms");
+        if(LOG_DETAILS) android.util.Log.i("performance", "cache creation done in: " + (System.currentTimeMillis()-timeCache) + "ms");
         int[] indexes = new int[beamSize];
         for(int i=0; i<beamSize; i++){
             indexes[i] = maxProbabilities[i]/beamSize;
         }
         timeCache = System.currentTimeMillis();
         cacheContainer.reorder(indexes);
-        android.util.Log.i("performance", "cache reorder done in: " + (System.currentTimeMillis()-timeCache) + "ms");
+        if(LOG_DETAILS) android.util.Log.i("performance", "cache reorder done in: " + (System.currentTimeMillis()-timeCache) + "ms");
         //insert of the next tokens inputs in max
         for (int i = 0; i < beamSize; i++) {
             max[i] = beamMax[maxProbabilities[i]/beamSize][maxProbabilities[i]%beamSize];

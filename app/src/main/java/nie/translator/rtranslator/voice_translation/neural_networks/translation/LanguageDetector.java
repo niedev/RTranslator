@@ -83,6 +83,7 @@ public class LanguageDetector {
                                 }
                             }
                             //we use dictionaries for detection
+                            //Log.i(TAG, "Dicts LID");
                             for (CustomLocale language: languages) {
                                 if(DictionaryTranslator.containsWord(context, normalizedText, language)){
                                     if(language.getCode().equalsIgnoreCase("zho")) {  // eventual chinese variant recognition
@@ -98,6 +99,7 @@ public class LanguageDetector {
                             }
                         }
                         // we use Lingua for detection
+                        //Log.i(TAG, "Lingua LID");
                         String langCode = languageResourcesManager.detectLanguageWithLingua(text, languages);
                         if(!langCode.equalsIgnoreCase("und")){
                             if(langCode.equalsIgnoreCase("zho")) {  // eventual chinese variant recognition
@@ -112,7 +114,8 @@ public class LanguageDetector {
                         }
                     }
                     //we use FastText for detection
-                    if(wordsCount <= 1) {
+                    if(wordsCount >= 2) {
+                        //Log.i(TAG, "FastText LID");
                         long time = System.currentTimeMillis();
                         String langCode = predictLanguage(nativePtr, text, confidenceThreshold);
                         if(langCode.equalsIgnoreCase("zho")) {  // eventual chinese variant recognition
@@ -122,7 +125,7 @@ public class LanguageDetector {
                                 return;
                             }
                         }
-                        android.util.Log.i("lid_performance", "FastText language identification done in: " + (System.currentTimeMillis() - time) + "ms");
+                        //android.util.Log.i("lid_performance", "FastText language identification done in: " + (System.currentTimeMillis() - time) + "ms");
                         listener.onSuccess(langCode);
                         return;
                     }

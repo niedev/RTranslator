@@ -59,6 +59,7 @@ import nie.translator.rtranslator.voice_translation.neural_networks.translation.
 
 
 public class Recognizer extends NeuralNetworkApi {
+    private static final boolean LOG_PERF_DETAILS = false;
     private static final int MAX_TOKENS_PER_SECOND = 30;
     private static final int MAX_TOKENS = 445;   //if we generate more than this quantity of tokens for a transcription we have an error
     public static final String UNDEFINED_TEXT = "[(und)]";
@@ -401,7 +402,7 @@ public class Recognizer extends NeuralNetworkApi {
                     initInputs.put("audio_pcm", audioTensor);
                     OrtSession.Result outputsInit = initSession.run(initInputs);
                     OnnxTensor outputInit = (OnnxTensor) outputsInit.get(0);
-                    android.util.Log.i("performance", "pre ops done in: " + (System.currentTimeMillis()-time) + "ms");
+                    if(LOG_PERF_DETAILS) android.util.Log.i("performance", "pre ops done in: " + (System.currentTimeMillis()-time) + "ms");
                     audioTensor.close();
 
                     //execution of the encoder
@@ -409,7 +410,7 @@ public class Recognizer extends NeuralNetworkApi {
                     inputs.put("input_features", outputInit);
                     OrtSession.Result outputs = encoderSession.run(inputs);
                     OnnxTensor outputEncoder = (OnnxTensor) outputs.get(0);
-                    android.util.Log.i("performance", "Encoder done in: " + (SystemClock.elapsedRealtime() - startTimeInMs) + "ms");
+                    if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder done in: " + (SystemClock.elapsedRealtime() - startTimeInMs) + "ms");
 
                     //execution of decoder
                     final int eos = 50257;
@@ -440,22 +441,22 @@ public class Recognizer extends NeuralNetworkApi {
                         initInput.put("encoder_hidden_states", outputEncoder);
                         time = System.currentTimeMillis();
                         initResult = cacheInitSession.run(initInput);
-                        android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
                     }else{
                         long timeInner = System.currentTimeMillis();
                         float[][] outputEncoderValue = ((float[][][]) outputEncoder.getValue())[0];
-                        android.util.Log.i("performance", "Encoder batch extract done in: " + (System.currentTimeMillis()-timeInner) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder batch extract done in: " + (System.currentTimeMillis()-timeInner) + "ms");
                         timeInner = System.currentTimeMillis();
                         float[][][] outputEncoderFlatBatched = TensorUtils.batchTensor(outputEncoderValue, 2);
-                        android.util.Log.i("performance", "Encoder batch batching done in: " + (System.currentTimeMillis()-timeInner) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder batch batching done in: " + (System.currentTimeMillis()-timeInner) + "ms");
                         timeInner = System.currentTimeMillis();
                         OnnxTensor outputEncoderBatched = TensorUtils.createFloatTensor(onnxEnv, outputEncoderFlatBatched, new long[]{2, outputEncoderValue.length, outputEncoderValue[0].length}, new long[]{0});
-                        android.util.Log.i("performance", "Encoder batch creation done in: " + (System.currentTimeMillis()-timeInner) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder batch creation done in: " + (System.currentTimeMillis()-timeInner) + "ms");
                         initInput.put("encoder_hidden_states", outputEncoderBatched);
                         time = System.currentTimeMillis();
                         initResult = cacheInitBatchSession.run(initInput);
                         outputEncoderBatched.close();
-                        android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
                     }
 
                     //We start the iterative execution of the decoder
@@ -507,16 +508,16 @@ public class Recognizer extends NeuralNetworkApi {
                             }
                         }
                         oldResult = result;
-                        android.util.Log.i("performance", "pre-execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "pre-execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
                         time = System.currentTimeMillis();
                         //execution of decoder (with cache)
                         result = decoderSession.run(decoderInput);
-                        android.util.Log.i("performance", "execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
                         time = System.currentTimeMillis();
 
                         if (oldResult != null) {
                             oldResult.close(); //serve a rilasciare la memoria occupata dal risultato (altrimenti di accumula e aumenta molto)
-                            android.util.Log.i("performance", "release RAM of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                            if(LOG_PERF_DETAILS) android.util.Log.i("performance", "release RAM of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
                         }
                         inputIDsTensor.close();
                         if(decoderPastTensor != null) decoderPastTensor.close();
@@ -570,8 +571,8 @@ public class Recognizer extends NeuralNetworkApi {
                         if(max2 == eos){
                             finished2 = true;
                         }
-                        android.util.Log.i("performance", "post-execution of" + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
-                        android.util.Log.i("performance", "Generation of" + j + "th word done in: " + (System.currentTimeMillis() - initialTime) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "post-execution of" + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Generation of" + j + "th word done in: " + (System.currentTimeMillis() - initialTime) + "ms");
 
                         j++;
                     }
@@ -600,8 +601,8 @@ public class Recognizer extends NeuralNetworkApi {
                             //we translate the result from simplified Chinese to traditional
                             finalText = ZhConverterUtil.toTraditional(finalText);
                         }
-                        android.util.Log.i("result", "result: " + finalText);
-                        android.util.Log.i("score", "score: " + outputProbability1);
+                        android.util.Log.i("recognizer_result", "result: " + finalText);
+                        android.util.Log.i("recognizer_score", "score: " + outputProbability1);
 
                         notifyResult(finalText, data.language, outputProbability1, true);
 
