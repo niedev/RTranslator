@@ -24,6 +24,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -79,6 +80,12 @@ public class UserNamePreference extends Preference {
             @Override
             public void onClick(View view) {
                 if (activity != null) {
+
+                    if(global.getBluetoothCommunicator() != null) {
+                        Toast.makeText(context, "Exit Conversation mode to change name", Toast.LENGTH_SHORT).show(); //todo: convert text
+                        return;
+                    }
+
                     final GuiTools.EditTextDialog editTextDialog = GuiTools.createEditTextDialog(activity, username.getText().toString(), global.getResources().getString(R.string.dialog_insert_name), R.layout.dialog_edit_name);
                     final AlertDialog dialog = editTextDialog.getDialog();
                     final EditText editText = editTextDialog.getEditText();
