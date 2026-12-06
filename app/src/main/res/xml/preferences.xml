@@ -79,6 +79,7 @@
             app:iconSpaceReserved="false" />
     </androidx.preference.PreferenceCategory>
     <androidx.preference.PreferenceCategory
+        android:key="AdvancedCategory"
         android:title="@string/preference_header_advanced"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true">

@@ -66,7 +66,7 @@ public class Recorder {
     public static final int[] SAMPLE_RATE_CANDIDATES = new int[]{16000};
     private static final int CHANNEL = AudioFormat.CHANNEL_IN_MONO;
     private static int ENCODING;
-    private static int VAD_FRAME_SIZE = 512;
+    private static final int VAD_FRAME_SIZE = 512;
     public static final int MAX_AMPLITUDE_THRESHOLD = 15000;
     public static final int DEFAULT_AMPLITUDE_THRESHOLD = 1500; //old: 2000
     public static final int MIN_AMPLITUDE_THRESHOLD = 400;

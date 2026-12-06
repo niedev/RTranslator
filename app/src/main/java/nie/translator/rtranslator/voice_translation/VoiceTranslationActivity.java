@@ -453,7 +453,7 @@ public class VoiceTranslationActivity extends GeneralActivity {
         if(mode == PAIRING_FRAGMENT){
             icon.setImageDrawable(getResources().getDrawable(R.drawable.bluetooth));
         }else{
-            icon.setImageDrawable(getResources().getDrawable(R.drawable.mic));
+            icon.setImageDrawable(getResources().getDrawable(R.drawable.mic_icon));
         }
 
         //set text

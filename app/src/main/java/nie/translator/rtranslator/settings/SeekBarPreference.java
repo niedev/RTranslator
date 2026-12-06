@@ -21,6 +21,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -33,6 +34,7 @@ import java.util.Locale;
 import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.R;
 import nie.translator.rtranslator.voice_translation._text_translation.TranslationFragment;
+import nie.translator.rtranslator.voice_translation.neural_networks.translation.Translator;
 import nie.translator.rtranslator.voice_translation.neural_networks.voice.Recorder;
 
 
@@ -187,6 +189,21 @@ public class SeekBarPreference extends Preference {
             break;
 
             case BEAM_SIZE_MODE: {
+                /*if(global.getTranslationMode() == Translator.HY_MT) {
+                    slider.setEnabled(false);
+                    button.setEnabled(false);
+                    slider.setValue(1);
+                    setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                        @Override
+                        public boolean onPreferenceClick(Preference preference) {
+                            Toast.makeText(global, "Cannot use beam search on HY MT", Toast.LENGTH_LONG).show();  //todo: convert text
+                            return false;
+                        }
+                    });
+                }else{
+                    int value = global.getBeamSize();
+                    slider.setValue(value);
+                }*/
                 int value = global.getBeamSize();
                 slider.setValue(value);
             }

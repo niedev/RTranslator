@@ -34,7 +34,6 @@
             android:childDivider="#00000000"
             android:divider="#00000000"
             android:dividerHeight="0dp"
-            android:overScrollMode="never"
             android:visibility="visible"
             app:layout_constraintBottom_toTopOf="@+id/discoveryDescription"
             app:layout_constraintEnd_toEndOf="parent"

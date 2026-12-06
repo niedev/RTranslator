@@ -67,6 +67,8 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private long playingMessageID = -1;
     private static boolean showOriginalTranscriptionMsg;
     private Activity activity;
+    @Nullable
+    private MessageActionsDialog actionsDialog;
 
     public MessagesAdapter(ArrayList<GuiMessage> messages, Activity activity, long playingMessageID, @NonNull Callback callback) {
         this.callback = callback;
@@ -109,7 +111,9 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     }
                 }
             };
+            dismissActionsFor(messageHolder);
             messageHolder.bind(message, playingMessageID, playListener);
+            messageHolder.container.setOnLongClickListener(v -> showActions(messageHolder));
         }
     }
 
@@ -288,6 +292,11 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 }
 
                 @Override
+                public void onLongPress(@NonNull MotionEvent e) {
+                    container.performLongClick();
+                }
+
+                @Override
                 public boolean onDown(@NonNull MotionEvent e) {
                     // Must return true to consume the initial touch and detect subsequent taps
                     return true;
@@ -377,6 +386,52 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 }
             });
         }
+    }
+
+    private boolean showActions(MessageHolder holder) {
+        if (holder.message == null || !holder.container.isAttachedToWindow()
+                || activity.isFinishing() || activity.isDestroyed()) {
+            return false;
+        }
+
+        if (actionsDialog != null) {
+            actionsDialog.dismiss();
+        }
+
+        MessageActionsDialog dialog = MessageActionsDialog.forCard(activity, holder.container, holder.message, showOriginalTranscriptionMsg);
+        if (dialog == null) {
+            return false;
+        }
+
+        actionsDialog = dialog;
+        dialog.setOnDismissListener(ignored -> {
+            if (actionsDialog == dialog) {
+                actionsDialog = null;
+            }
+        });
+        dialog.show();
+        return true;
+    }
+
+    private void dismissActionsFor(@NonNull RecyclerView.ViewHolder holder) {
+        if (actionsDialog != null && holder instanceof MessageHolder
+                && actionsDialog.isFor(((MessageHolder) holder).container)) {
+            actionsDialog.dismiss();
+        }
+    }
+
+    @Override
+    public void onViewDetachedFromWindow(@NonNull RecyclerView.ViewHolder holder) {
+        dismissActionsFor(holder);
+        super.onViewDetachedFromWindow(holder);
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+        if (actionsDialog != null) {
+            actionsDialog.dismiss();
+        }
+        super.onDetachedFromRecyclerView(recyclerView);
     }
 
     private static void startFullScreenTextActivity(Context context, String text, CustomLocale language) {

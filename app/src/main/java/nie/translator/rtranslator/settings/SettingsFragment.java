@@ -27,11 +27,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -41,6 +43,7 @@ import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.R;
 import nie.translator.rtranslator.tools.ErrorCodes;
 import nie.translator.rtranslator.tools.GalleryImageSelector;
+import nie.translator.rtranslator.voice_translation.neural_networks.translation.Translator;
 
 
 public class SettingsFragment extends PreferenceFragmentCompat {
@@ -166,7 +169,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         // change microphone sensibility initialization
         SeekBarPreference beamSizePreference = (SeekBarPreference) findPreference("BeamSizeSetting");
-        beamSizePreference.initialize(activity, SeekBarPreference.BEAM_SIZE_MODE);
+        if(global.getTranslationMode() != Translator.HY_MT && global.getTranslationMode() != Translator.MOZILLA) {
+            beamSizePreference.initialize(activity, SeekBarPreference.BEAM_SIZE_MODE);
+        }else{
+            PreferenceCategory mCategory = (PreferenceCategory) findPreference("AdvancedCategory");
+            mCategory.removePreference(beamSizePreference);
+        }
 
         // change microphone sensibility initialization
         SeekBarPreference speechTimeoutPreference = (SeekBarPreference) findPreference("SpeechTimeoutSetting");
@@ -180,6 +188,18 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
+        /*SeekBarPreference beamSizePreference = (SeekBarPreference) findPreference("BeamSizeSetting");
+        if(global.getTranslationMode() == Translator.HY_MT) {
+            beamSizePreference.setEnabled(false);
+            beamSizePreference.setSeekBarValue(0);
+            beamSizePreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    Toast.makeText(global, "Cannot use beam search on HY MT", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+            });
+        }*/
     }
 
     @Override
