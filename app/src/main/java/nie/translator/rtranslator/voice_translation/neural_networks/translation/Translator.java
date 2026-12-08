@@ -115,11 +115,13 @@ public class Translator extends NeuralNetworkApi {
     private long currentResultID = 0;
     private ArrayList<TranslateListener> callbacks = new ArrayList<>();
     private android.os.Handler mainHandler;   // handler that can be used to post to the main thread
-    private final ArrayDeque<DataContainer> dataToTranslate = new ArrayDeque<>();
+    private final ArrayDeque<MessageContainer> messagesToTranslate = new ArrayDeque<>();
+    private final ArrayDeque<TextContainer> textsToTranslate = new ArrayDeque<>();
     private final Object lock = new Object();
     private final Object langResourcesLock = new Object();
     private final int EMPTY_BATCH_SIZE = 1;
     private boolean translatingMessages = false;
+    private boolean translatingQueued = false;
     private boolean translating = false;
     private static LanguageResourcesManager languageResourcesManager = null;
     private static ArrayList<CustomLocale> cachedMadladLanguages = null;
@@ -128,6 +130,9 @@ public class Translator extends NeuralNetworkApi {
     private static ArrayList<CustomLocale> cachedNLLBLowQualityLanguages = null;
     private static ArrayList<CustomLocale> cachedHyMtLanguages = null;
     private static ArrayList<CustomLocale> cachedMozillaLanguages = null;
+    @Nullable
+    private Thread translateTextThread = null;
+    private final Object translateTextThreadLock = new Object();
 
 
     public Translator(@NonNull Global global, int mode, boolean useMozillaForVoiceTranslation, boolean useTatoeba, boolean useTranslationDicts, GeneralListener initListener) {
@@ -371,24 +376,28 @@ public class Translator extends NeuralNetworkApi {
         }
     }
 
-    public void translate(final String textToTranslate, final CustomLocale languageInput, final CustomLocale languageOutput, int beamSize, boolean saveResults, Global.RTranslatorMode rtranslatorMode) {
-        final Thread t = new Thread("textTranslation") {
-            public void run() {
-                translating = true;
-                performTextTranslation(textToTranslate, languageInput, languageOutput, beamSize, saveResults, rtranslatorMode, null);
-                translating = false;
+    public void stopTranslate(){
+        synchronized (translateTextThreadLock) {
+            if(translateTextThread != null){
+                translateTextThread.interrupt();
             }
-        };
-        t.start();
+        }
     }
 
-    public void translate(final String textToTranslate, final CustomLocale languageInput, final CustomLocale languageOutput, int beamSize, boolean saveResults, Global.RTranslatorMode rtranslatorMode, final TranslateListener responseListener) {
-        final Thread t = new Thread("textTranslation") {
-            public void run() {
-                performTextTranslation(textToTranslate, languageInput, languageOutput, beamSize, saveResults, rtranslatorMode, responseListener);
-            }
-        };
-        t.start();
+    public void translate(final String textToTranslate, final CustomLocale languageInput, final CustomLocale languageOutput, int beamSize, boolean saveResults, Global.RTranslatorMode rtranslatorMode) {
+        synchronized (translateTextThreadLock) {
+            translateTextThread = new Thread("textTranslation") {
+                public void run() {
+                    translating = true;
+                    performTextTranslation(textToTranslate, languageInput, languageOutput, beamSize, saveResults, rtranslatorMode, null);
+                    translating = false;
+                    synchronized (translateTextThreadLock) {
+                        translateTextThread = null;
+                    }
+                }
+            };
+            translateTextThread.start();
+        }
     }
 
     public abstract static class TranslateListener extends TranslatorListener {
@@ -400,13 +409,13 @@ public class Translator extends NeuralNetworkApi {
         public abstract void onTranslatedText(String textToTranslate, String translatedText, @Nullable String[] synonyms, long resultID, boolean isFinal, ResultType resultType, CustomLocale inputLanguage, CustomLocale outputLanguage);
     }
 
-    public void translateMessage(final ConversationMessage conversationMessageToTranslate, final CustomLocale languageOutput, int beamSize, final TranslateListener responseListener) {  // what the thread does
-        Thread t = new Thread("messageTranslationPerformer") {
+    public void translateQueued(final String textToTranslate, final CustomLocale languageInput, final CustomLocale languageOutput, int beamSize, Global.RTranslatorMode rtranslatorMode, final TranslateListener responseListener) {
+        final Thread t = new Thread("textTranslation") {
             public void run() {
                 synchronized (lock) {
-                    dataToTranslate.addLast(new DataContainer(conversationMessageToTranslate, languageOutput, beamSize, responseListener));
-                    if (dataToTranslate.size() >= 1 && !translatingMessages) {
-                        translateMessage();
+                    textsToTranslate.addLast(new TextContainer(textToTranslate, rtranslatorMode, languageInput, languageOutput, beamSize, responseListener));
+                    if (!textsToTranslate.isEmpty() && !translatingQueued) {
+                        translateQueued();
                     }
                 }
             }
@@ -414,9 +423,70 @@ public class Translator extends NeuralNetworkApi {
         t.start();
     }
 
-    private void translateMessage(){
+    private void translateQueued(){
+        translatingQueued = true;
+        TextContainer data = textsToTranslate.pollFirst();
+        if(data != null) {
+            if (!data.languageInput.equals(data.languageOutput)) {
+                performTextTranslation(data.text, data.languageInput, data.languageOutput, data.beamSize, false, data.rtranslatorMode, new TranslateListener() {
+                    @Override
+                    public void onTranslatedText(String textToTranslate, String translatedText, @Nullable String[] synonyms, long resultID, boolean isFinal, ResultType resultType, CustomLocale inputLanguage, CustomLocale outputLanguage) {
+                        mainHandler.post(() -> data.responseListener.onTranslatedText(textToTranslate, translatedText, synonyms, resultID, isFinal, resultType, inputLanguage, outputLanguage));
+                        //we translate the next message in the queue
+                        if (!textToTranslate.isEmpty()) {
+                            translateQueued();
+                        } else {
+                            translatingQueued = false;
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(int[] reasons, long value) {
+                        data.responseListener.onFailure(reasons, value);
+                        //we translate the next message in the queue
+                        if (!textsToTranslate.isEmpty()) {
+                            translateQueued();
+                        } else {
+                            translatingQueued = false;
+                        }
+                    }
+                });
+            } else {  // means that the language to be translated corresponds to ours
+                data.responseListener.onTranslatedText(data.text, data.text, null, incrementCurrentResultID(), true, TranslateListener.ResultType.NORMAL, data.languageInput, data.languageInput);
+                //we translate the next message in the queue
+                if (!textsToTranslate.isEmpty()) {
+                    translateQueued();
+                } else {
+                    translatingQueued = false;
+                }
+            }
+        }else{
+            //we translate the next message in the queue
+            if (!textsToTranslate.isEmpty()) {
+                translateQueued();
+            } else {
+                translatingQueued = false;
+            }
+        }
+    }
+
+    public void translateMessageQueued(final ConversationMessage conversationMessageToTranslate, final CustomLocale languageOutput, int beamSize, final TranslateListener responseListener) {  // what the thread does
+        Thread t = new Thread("messageTranslationPerformer") {
+            public void run() {
+                synchronized (lock) {
+                    messagesToTranslate.addLast(new MessageContainer(conversationMessageToTranslate, languageOutput, beamSize, responseListener));
+                    if (!messagesToTranslate.isEmpty() && !translatingMessages) {
+                        translateMessageQueued();
+                    }
+                }
+            }
+        };
+        t.start();
+    }
+
+    private void translateMessageQueued(){
         translatingMessages = true;
-        Translator.DataContainer data = dataToTranslate.pollFirst();
+        MessageContainer data = messagesToTranslate.pollFirst();
         if(data != null) {
             final String text = data.conversationMessageToTranslate.getPayload().getText();
             final CustomLocale languageInput = data.conversationMessageToTranslate.getPayload().getLanguage();
@@ -432,8 +502,8 @@ public class Translator extends NeuralNetworkApi {
                                 data.conversationMessageToTranslate.getPayload().setLanguage(data.languageOutput);
                                 mainHandler.post(() -> data.responseListener.onTranslatedText(textToTranslate, translatedText, synonyms, resultID, isFinal, resultType, inputLanguage, outputLanguage));
                                 //we translate the next message in the queue
-                                if (dataToTranslate.size() >= 1) {
-                                    translateMessage();
+                                if (!messagesToTranslate.isEmpty()) {
+                                    translateMessageQueued();
                                 } else {
                                     translatingMessages = false;
                                 }
@@ -444,8 +514,8 @@ public class Translator extends NeuralNetworkApi {
                                 data.responseListener.onFailure(reasons, value);
 
                                 //we translate the next message in the queue
-                                if (dataToTranslate.size() >= 1) {
-                                    translateMessage();
+                                if (!messagesToTranslate.isEmpty()) {
+                                    translateMessageQueued();
                                 } else {
                                     translatingMessages = false;
                                 }
@@ -461,16 +531,16 @@ public class Translator extends NeuralNetworkApi {
             } else {  // means that the language to be translated corresponds to ours
                 data.responseListener.onTranslatedText(text, text, null, incrementCurrentResultID(), true, TranslateListener.ResultType.NORMAL, languageInput, languageInput);
                 //we translate the next message in the queue
-                if (dataToTranslate.size() >= 1) {
-                    translateMessage();
+                if (!messagesToTranslate.isEmpty()) {
+                    translateMessageQueued();
                 } else {
                     translatingMessages = false;
                 }
             }
         }else{
             //we translate the next message in the queue
-            if (dataToTranslate.size() >= 1) {
-                translateMessage();
+            if (!messagesToTranslate.isEmpty()) {
+                translateMessageQueued();
             } else {
                 translatingMessages = false;
             }
@@ -481,18 +551,37 @@ public class Translator extends NeuralNetworkApi {
         public abstract void onTranslatedMessage(ConversationMessage conversationMessage, long messageID, boolean isFinal);
     }
 
-    private static class DataContainer{
+    private static class MessageContainer {
         private ConversationMessage conversationMessageToTranslate;
         private CustomLocale languageOutput;
         private int beamSize;
         private final TranslateListener responseListener;
 
 
-        private DataContainer(ConversationMessage conversationMessageToTranslate, CustomLocale languageOutput, int beamSize, TranslateListener responseListener){
+        private MessageContainer(ConversationMessage conversationMessageToTranslate, CustomLocale languageOutput, int beamSize, TranslateListener responseListener){
             this.conversationMessageToTranslate = conversationMessageToTranslate;
             this.languageOutput = languageOutput;
             this.responseListener = responseListener;
             this.beamSize = beamSize;
+        }
+    }
+
+    private static class TextContainer {
+        private String text;
+        private CustomLocale languageInput;
+        private Global.RTranslatorMode rtranslatorMode;
+        private CustomLocale languageOutput;
+        private int beamSize;
+        private final TranslateListener responseListener;
+
+
+        private TextContainer(String text, Global.RTranslatorMode rtranslatorMode, CustomLocale languageInput, CustomLocale languageOutput, int beamSize, TranslateListener responseListener){
+            this.text = text;
+            this.rtranslatorMode = rtranslatorMode;
+            this.languageInput = languageInput;
+            this.languageOutput = languageOutput;
+            this.beamSize = beamSize;
+            this.responseListener = responseListener;
         }
     }
 
@@ -932,17 +1021,19 @@ public class Translator extends NeuralNetworkApi {
                 }
             }
             android.util.Log.i("performance", "TRANSLATION DONE IN: " + (System.currentTimeMillis() - initTime) + "ms");
-            if (saveResults) {
+            if (saveResults && !Thread.currentThread().isInterrupted()) {
                 lastOutputText = new GuiMessage(new Message(global, finalResult), inputLanguage, outputLanguage, currentResultID, false, true);
             }
             final long currentResultIDCopy = currentResultID;  //we do a copy because otherwise the currentResultID is incremented before notifying the message (due to the notification being executed in the mainThread)
             String finalResultConst = finalResult;
             String[] finalSynonyms = synonyms;
-            if (responseListener != null) {
-                Log.i("translation_result", finalResultConst);
-                mainHandler.post(() -> responseListener.onTranslatedText(textToTranslate, finalResultConst, finalSynonyms, currentResultIDCopy, true, resultType, inputLanguage, outputLanguage));
-            } else {
-                mainHandler.post(() -> notifyResult(textToTranslate, finalResultConst, finalSynonyms, currentResultIDCopy, true, resultType, inputLanguage, outputLanguage));
+            if(!Thread.currentThread().isInterrupted()) {
+                if (responseListener != null) {
+                    Log.i("translation_result", finalResultConst);
+                    mainHandler.post(() -> responseListener.onTranslatedText(textToTranslate, finalResultConst, finalSynonyms, currentResultIDCopy, true, resultType, inputLanguage, outputLanguage));
+                } else {
+                    mainHandler.post(() -> notifyResult(textToTranslate, finalResultConst, finalSynonyms, currentResultIDCopy, true, resultType, inputLanguage, outputLanguage));
+                }
             }
             currentResultID++;
         } catch (Exception e) {
@@ -1016,6 +1107,9 @@ public class Translator extends NeuralNetworkApi {
         //encoder execution
         time = System.currentTimeMillis();
         OnnxTensor encoderResult = null;
+
+        if(Thread.currentThread().isInterrupted()) return "";
+
         if(mode != HY_MT) {
             encoderResult = executeEncoder(input.getInputIDs(), input.getAttentionMask());
             if(LOG_DETAILS) android.util.Log.i("performance", "Encoder done in: " + (System.currentTimeMillis() - time) + "ms");
@@ -1028,6 +1122,9 @@ public class Translator extends NeuralNetworkApi {
                 throw new Exception();
             }
         }
+
+        if(Thread.currentThread().isInterrupted()) return "";
+
         //decoder execution
         TranslateListener translateListener = new TranslateListener() {
             @Override
@@ -1042,15 +1139,17 @@ public class Translator extends NeuralNetworkApi {
                 if(outputLanguage.getISO3Country().equalsIgnoreCase("TWN") && mode != HY_MT) {
                     outputText = ZhConverterUtil.toTraditional(outputText);
                 }
-                if (saveResults) {
+                if (saveResults && !Thread.currentThread().isInterrupted()) {
                     lastOutputText = new GuiMessage(new Message(global, outputText), inputLanguage, outputLanguage, currentResultID, false, false);
                 }
                 final long currentResultIDCopy = currentResultID;  //we do a copy because otherwise the currentResultID is incremented before notifying the message (due to the notification being executed in the mainThread)
                 String finalOutputText = outputText;
-                if (responseListener != null) {
-                    mainHandler.post(() -> responseListener.onTranslatedText(textToTranslate, finalOutputText, synonyms, currentResultIDCopy, false, resultType, inputLanguage, outputLanguage));
-                } else {
-                    mainHandler.post(() -> notifyResult(textToTranslate, finalOutputText, synonyms, currentResultIDCopy, false, resultType, inputLanguage, outputLanguage));
+                if(!Thread.currentThread().isInterrupted()) {
+                    if (responseListener != null) {
+                        mainHandler.post(() -> responseListener.onTranslatedText(textToTranslate, finalOutputText, synonyms, currentResultIDCopy, false, resultType, inputLanguage, outputLanguage));
+                    } else {
+                        mainHandler.post(() -> notifyResult(textToTranslate, finalOutputText, synonyms, currentResultIDCopy, false, resultType, inputLanguage, outputLanguage));
+                    }
                 }
             }
 
@@ -1531,6 +1630,9 @@ public class Translator extends NeuralNetworkApi {
                     if(j > 8*input.getInputIDs().length){
                         earlyStop = true;
                     }
+                }
+                if(Thread.currentThread().isInterrupted()){
+                    earlyStop = true;
                 }
             }
 

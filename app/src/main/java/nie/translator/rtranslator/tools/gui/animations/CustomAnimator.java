@@ -439,8 +439,10 @@ public class CustomAnimator {
 
             @Override
             public void onAnimationEnd(@NonNull Animator animation) {
-                walkieTalkieButtonSmall.setClickable(true);
-                conversationButtonSmall.setClickable(true);
+                if(!hideActionButtons) {
+                    walkieTalkieButtonSmall.setClickable(true);
+                    conversationButtonSmall.setClickable(true);
+                }
                 if(listener != null){
                     listener.onAnimationEnd();
                 }

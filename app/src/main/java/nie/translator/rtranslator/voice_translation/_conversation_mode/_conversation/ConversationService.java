@@ -172,7 +172,7 @@ public class ConversationService extends VoiceTranslationService {
                 String languageCode = completeText.substring(completeText.length() - (languageCodeSize + 1), completeText.length() - 1);
                 ConversationMessage conversationMessage = new ConversationMessage(message.getSender(), new NeuralNetworkApiText(text, CustomLocale.getInstance(ConversationService.this, languageCode)));
                 if(translator != null && global.isTranslatorInitialized()) {
-                    translator.translateMessage(conversationMessage, language, TRANSLATOR_BEAM_SIZE, new Translator.TranslateListener() {
+                    translator.translateMessageQueued(conversationMessage, language, TRANSLATOR_BEAM_SIZE, new Translator.TranslateListener() {
                         @Override
                         public void onTranslatedText(String textToTranslate, String translatedText, @Nullable String[] synonyms, long resultID, boolean isFinal, ResultType resultType, CustomLocale inputLanguage, CustomLocale outputLanguage) {
                             global.getTTSLanguages(true, true, new Global.GetLocalesListListener() {

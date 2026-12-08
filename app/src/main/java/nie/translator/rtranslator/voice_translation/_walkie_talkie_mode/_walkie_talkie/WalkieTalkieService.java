@@ -146,9 +146,9 @@ public class WalkieTalkieService extends VoiceTranslationService {
                                         public void onDetectedText(final NeuralNetworkApiResult result) {
                                             // here the result returns with the same language as the text sent from the Fragment editText
                                             if (result.getLanguage().equalsLanguage(firstLanguage)) {
-                                                translator.translate(result.getText(), firstLanguage, secondLanguage, TRANSLATOR_BEAM_SIZE, false, Global.RTranslatorMode.WALKIE_TALKIE_MODE, firstResultTranslateListener);
+                                                translator.translateQueued(result.getText(), firstLanguage, secondLanguage, TRANSLATOR_BEAM_SIZE, Global.RTranslatorMode.WALKIE_TALKIE_MODE, firstResultTranslateListener);
                                             } else {
-                                                translator.translate(result.getText(), secondLanguage, firstLanguage, TRANSLATOR_BEAM_SIZE, false, Global.RTranslatorMode.WALKIE_TALKIE_MODE, secondResultTranslateListener);
+                                                translator.translateQueued(result.getText(), secondLanguage, firstLanguage, TRANSLATOR_BEAM_SIZE, Global.RTranslatorMode.WALKIE_TALKIE_MODE, secondResultTranslateListener);
                                             }
                                         }
 
@@ -305,9 +305,9 @@ public class WalkieTalkieService extends VoiceTranslationService {
             @Override
             public void onSpeechRecognizedResult(String text, CustomLocale language, double confidenceScore, boolean isFinal) {
                 if(manualRecognizingFirstLanguage){
-                    translate(text, firstLanguage, secondLanguage, TRANSLATOR_BEAM_SIZE, false, firstResultTranslateListener);
+                    translate(text, firstLanguage, secondLanguage, firstResultTranslateListener);
                 } else if (manualRecognizingSecondLanguage) {
-                    translate(text, secondLanguage, firstLanguage, TRANSLATOR_BEAM_SIZE, false, secondResultTranslateListener);
+                    translate(text, secondLanguage, firstLanguage, secondResultTranslateListener);
                 }
                 manualRecognizingFirstLanguage = false;
                 manualRecognizingSecondLanguage = false;
@@ -485,11 +485,11 @@ public class WalkieTalkieService extends VoiceTranslationService {
 
     private void compareResults(NeuralNetworkApiResult firstResult, NeuralNetworkApiResult secondResult) {
         if(isMetaText(firstResult.getText()) && !isMetaText(secondResult.getText())){
-            translate(secondResult.getText(), secondLanguage, firstLanguage, TRANSLATOR_BEAM_SIZE, false, secondResultTranslateListener);
+            translate(secondResult.getText(), secondLanguage, firstLanguage, secondResultTranslateListener);
             return;
         }
         if(isMetaText(secondResult.getText()) && !isMetaText(firstResult.getText())){
-            translate(firstResult.getText(), firstLanguage, secondLanguage, TRANSLATOR_BEAM_SIZE, false, firstResultTranslateListener);
+            translate(firstResult.getText(), firstLanguage, secondLanguage, firstResultTranslateListener);
             return;
         }
         if(translator != null && global.isTranslatorInitialized()) {
@@ -501,20 +501,20 @@ public class WalkieTalkieService extends VoiceTranslationService {
                             if (secondResult.getLanguage().equalsLanguage(secondLanguage)) {  // if both have recognized their respective language
                                 compareResultsConfidence(firstResult, secondResult);
                             } else {  // if only the first result language is recognized
-                                translate(firstResult.getText(), firstLanguage, secondLanguage, TRANSLATOR_BEAM_SIZE, false, firstResultTranslateListener);
+                                translate(firstResult.getText(), firstLanguage, secondLanguage, firstResultTranslateListener);
                             }
                         } else {
                             if (secondResult.getLanguage().equalsLanguage(secondLanguage)) {  // if only the second result language is recognized
 
-                                translate(secondResult.getText(), secondLanguage, firstLanguage, TRANSLATOR_BEAM_SIZE, false, secondResultTranslateListener);
+                                translate(secondResult.getText(), secondLanguage, firstLanguage, secondResultTranslateListener);
                             } else {  // if neither of them recognized his language but another (or none)
                                 compareResultsConfidence(firstResult, secondResult);
                             }
                         }
                     } else if (message == ErrorCodes.SECOND_RESULT_FAIL) {  // if only the first result language was found
-                        translate(firstResult.getText(), firstLanguage, secondLanguage, TRANSLATOR_BEAM_SIZE, false, firstResultTranslateListener);
+                        translate(firstResult.getText(), firstLanguage, secondLanguage, firstResultTranslateListener);
                     } else if (message == ErrorCodes.FIRST_RESULT_FAIL) {   // if only the second result language was found
-                        translate(secondResult.getText(), secondLanguage, firstLanguage, TRANSLATOR_BEAM_SIZE, false, secondResultTranslateListener);
+                        translate(secondResult.getText(), secondLanguage, firstLanguage, secondResultTranslateListener);
                     }
                     // if both results languages were not found the onFailure method is called
                 }
@@ -527,9 +527,9 @@ public class WalkieTalkieService extends VoiceTranslationService {
         }
     }
 
-    private void translate(final String textToTranslate, final CustomLocale languageInput, final CustomLocale languageOutput, int beamSize, boolean saveResults, final Translator.TranslateListener responseListener){
+    private void translate(final String textToTranslate, final CustomLocale languageInput, final CustomLocale languageOutput, final Translator.TranslateListener responseListener){
         if(!isMetaText(textToTranslate) && translator != null && global.isTranslatorInitialized()) {
-            translator.translate(textToTranslate, languageInput, languageOutput, beamSize, saveResults, Global.RTranslatorMode.WALKIE_TALKIE_MODE, responseListener);
+            translator.translateQueued(textToTranslate, languageInput, languageOutput, WalkieTalkieService.TRANSLATOR_BEAM_SIZE, Global.RTranslatorMode.WALKIE_TALKIE_MODE, responseListener);
         }else{
             Log.i("walkieTalkie", "skipped translation of: "+textToTranslate+" because it is meta text");
             //we restart the mic here
@@ -540,9 +540,9 @@ public class WalkieTalkieService extends VoiceTranslationService {
 
     private void compareResultsConfidence(NeuralNetworkApiResult firstResult, NeuralNetworkApiResult secondResult) {
         if (firstResult.getConfidenceScore() >= secondResult.getConfidenceScore()) {
-            translate(firstResult.getText(), firstLanguage, secondLanguage, TRANSLATOR_BEAM_SIZE, false, firstResultTranslateListener);
+            translate(firstResult.getText(), firstLanguage, secondLanguage, firstResultTranslateListener);
         } else {
-            translate(secondResult.getText(), secondLanguage, firstLanguage, TRANSLATOR_BEAM_SIZE, false, secondResultTranslateListener);
+            translate(secondResult.getText(), secondLanguage, firstLanguage, secondResultTranslateListener);
         }
     }
 

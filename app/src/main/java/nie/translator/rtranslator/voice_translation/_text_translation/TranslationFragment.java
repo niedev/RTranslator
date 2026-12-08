@@ -364,11 +364,13 @@ public class TranslationFragment extends Fragment {
         cancelTextButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                inputText.setText("");
-                outputText.setText("");
-                if(global.getTranslator() != null) {
+                if (global.getTranslator() != null) {
+                    global.getTranslator().stopTranslate();
                     global.getTranslator().resetLastOutput();
                 }
+                inputText.setText("");
+                outputText.setText("");
+                activateTranslationButton();
             }
         });
         fullScreenOutputButton.setOnClickListener(new View.OnClickListener() {
