@@ -17,6 +17,7 @@
 package nie.translator.rtranslator.voice_translation._walkie_talkie_mode._walkie_talkie;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
@@ -31,6 +32,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -637,6 +639,17 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
         firstLanguageSelector.setOnClickListener(null);
         secondLanguageSelector.setOnClickListener(null);
         activity.disconnectFromWalkieTalkieService(walkieTalkieServiceCommunicator);
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+
+        //updates the background when rotating (we have different backgrounds for portrait and landscape, to manage the action bar background color)
+        View root = getView();
+        if (root != null) {
+            root.setBackground(AppCompatResources.getDrawable(root.getContext(), R.drawable.bg_fragment));
+        }
     }
 
     private void setFirstLanguage(CustomLocale language) {

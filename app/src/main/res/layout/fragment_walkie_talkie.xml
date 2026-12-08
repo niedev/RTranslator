@@ -27,104 +27,119 @@
     android:accessibilityPaneTitle="@string/title_fragment_walkie_talkie"
     tools:ignore="UseAppTint">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbarWalkieTalkie"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/toolbarWalkieTalkieContainer"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:title=" "
-        android:importantForAccessibility="noHideDescendants"
+        android:translationY="0dp"
+        android:importantForAccessibility="no"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0" />
+        app:layout_constraintVertical_bias="0" >
 
-    <nie.translator.rtranslator.tools.gui.AutoScrollTextView
-        android:id="@+id/title"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:ellipsize="end"
-        android:fontFamily="@font/nunito_sans_semibold"
-        android:maxLines="1"
-        android:scrollHorizontally="true"
-        android:text="@string/title_fragment_walkie_talkie"
-        android:textAppearance="@style/TextAppearance.AppCompat.Body1"
-        android:textColor="?attr/colorPrimaryStrong"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@+id/toolbarWalkieTalkie"
-        app:layout_constraintEnd_toStartOf="@+id/progressBar"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintStart_toEndOf="@+id/exitButton"
-        app:layout_constraintTop_toTopOf="@+id/toolbarWalkieTalkie" />
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbarWalkieTalkie"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title=" "
+            android:importantForAccessibility="noHideDescendants"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0" />
 
-    <androidx.appcompat.widget.AppCompatImageButton
-        android:id="@+id/exitButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        android:backgroundTint="@android:color/transparent"
+        <nie.translator.rtranslator.tools.gui.AutoScrollTextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/nunito_sans_semibold"
+            android:maxLines="1"
+            android:scrollHorizontally="true"
+            android:text="@string/title_fragment_walkie_talkie"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textColor="?attr/colorPrimaryStrong"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/toolbarWalkieTalkie"
+            app:layout_constraintEnd_toStartOf="@+id/progressBar"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toEndOf="@+id/exitButton"
+            app:layout_constraintTop_toTopOf="@+id/toolbarWalkieTalkie" />
 
-        android:scaleType="fitCenter"
-        android:src="@drawable/back_arrow_icon2"
-        android:tint="?attr/colorPrimaryStrong"
-        android:visibility="visible"
-        android:contentDescription="@string/back"
-        app:layout_constraintBottom_toBottomOf="@+id/toolbarWalkieTalkie"
-        app:layout_constraintEnd_toStartOf="@+id/settingsButton"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/exitButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:backgroundTint="@android:color/transparent"
+
+            android:scaleType="fitCenter"
+            android:src="@drawable/back_arrow_icon2"
+            android:tint="?attr/colorPrimaryStrong"
+            android:visibility="visible"
+            android:contentDescription="@string/back"
+            app:layout_constraintBottom_toBottomOf="@+id/toolbarWalkieTalkie"
+            app:layout_constraintEnd_toStartOf="@+id/settingsButton"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
 
-    <androidx.appcompat.widget.AppCompatImageButton
-        android:id="@+id/settingsButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:backgroundTint="@android:color/transparent"
-        android:tint="?attr/colorPrimaryStrong"
-        android:contentDescription="@string/title_activity_settings"
-        app:layout_constraintBottom_toBottomOf="@id/toolbarWalkieTalkie"
-        app:layout_constraintEnd_toEndOf="@+id/toolbarWalkieTalkie"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="@+id/toolbarWalkieTalkie"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/settings_icon" />
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/settingsButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:backgroundTint="@android:color/transparent"
+            android:tint="?attr/colorPrimaryStrong"
+            android:contentDescription="@string/title_activity_settings"
+            app:layout_constraintBottom_toBottomOf="@id/toolbarWalkieTalkie"
+            app:layout_constraintEnd_toEndOf="@+id/toolbarWalkieTalkie"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toStartOf="@+id/toolbarWalkieTalkie"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/settings_icon" />
 
-    <ProgressBar
-        android:id="@+id/progressBar"
-        style="?android:attr/progressBarStyle"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="8dp"
-        android:indeterminateTint="?attr/colorPrimaryStrong"
-        android:visibility="invisible"
-        app:layout_constraintBottom_toBottomOf="@id/toolbarWalkieTalkie"
-        app:layout_constraintEnd_toStartOf="@+id/soundButton"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:indeterminateTint="?attr/colorPrimaryStrong"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toBottomOf="@id/toolbarWalkieTalkie"
+            app:layout_constraintEnd_toStartOf="@+id/soundButton"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <nie.translator.rtranslator.tools.gui.ButtonSound
-        android:id="@+id/soundButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:backgroundTint="@android:color/transparent"
-        android:tint="?attr/colorPrimaryStrong"
-        android:contentDescription="@string/description_button_tts_manual"
-        app:layout_constraintBottom_toBottomOf="@id/toolbarWalkieTalkie"
-        app:layout_constraintEnd_toStartOf="@+id/settingsButton"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="@+id/toolbarWalkieTalkie"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/sound_manual_icon" />
+        <nie.translator.rtranslator.tools.gui.ButtonSound
+            android:id="@+id/soundButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@android:color/transparent"
+            android:tint="?attr/colorPrimaryStrong"
+            android:contentDescription="@string/description_button_tts_manual"
+            app:layout_constraintBottom_toBottomOf="@id/toolbarWalkieTalkie"
+            app:layout_constraintEnd_toStartOf="@+id/settingsButton"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toStartOf="@+id/toolbarWalkieTalkie"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/sound_manual_icon" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/constraintLayout"
@@ -133,7 +148,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toolbarWalkieTalkie"
+        app:layout_constraintTop_toBottomOf="@+id/toolbarWalkieTalkieContainer"
         app:layout_constraintVertical_bias="0.0">
 
         <androidx.constraintlayout.widget.Guideline
@@ -215,6 +230,59 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0"
             tools:text="Italian"/>
+
+        <!-- de-comment to start the implementation of reduced mode for WalkieTalkie
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/invertLanguages"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@android:color/transparent"
+            android:tint="?attr/colorPrimaryStrong"
+            android:alpha="0"
+            android:elevation="0dp"
+            android:clickable="false"
+            android:contentDescription="@string/description_switch_languages"
+            app:layout_constraintBottom_toBottomOf="@+id/first_lang_selector"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/first_lang_selector"
+            app:srcCompat="@drawable/sound_manual_icon"
+            android:visibility="gone"/>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/settingsButton2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0"
+            android:backgroundTint="@android:color/transparent"
+            android:clickable="false"
+            android:tint="?attr/colorPrimaryStrong"
+            android:contentDescription="@string/title_activity_settings"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.9"
+            app:layout_constraintStart_toStartOf="@+id/guideline13"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/settings_icon"
+            android:visibility="gone"/>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/backButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:alpha="0"
+            android:backgroundTint="@android:color/transparent"
+            android:clickable="false"
+            android:tint="?attr/colorPrimaryStrong"
+            android:contentDescription="@string/back"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/guideline10"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/back_arrow_icon" />-->
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
