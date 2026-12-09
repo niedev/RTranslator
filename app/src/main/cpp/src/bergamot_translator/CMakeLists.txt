@@ -12,6 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.!
 
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(BUILD_ARCH "armv8-a" CACHE STRING "Bergamot target CPU" FORCE)
+elseif(ANDROID_ABI STREQUAL "x86_64")
+    set(BUILD_ARCH "x86-64" CACHE STRING "Bergamot target CPU" FORCE)
+endif()
+
 add_subdirectory(libs/bergamot)
 
 add_library(bergamot_translator_interface SHARED BergamotTranslator.cpp)
