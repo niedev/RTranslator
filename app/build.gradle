@@ -115,6 +115,15 @@ android {
             version '3.22.1'
         }
     }
+    packaging {
+        resources.excludes.addAll([
+            'native/lib/osx-aarch64/**',
+            'native/lib/win-x86_64/**',
+            'com/sun/jna/aix-*/**',
+            'com/sun/jna/darwin-*/**',
+            'com/sun/jna/win32-*/**'
+        ])
+    }
 }
 
 dependencies {
