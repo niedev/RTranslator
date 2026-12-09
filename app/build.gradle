@@ -151,7 +151,8 @@ dependencies {
     //implementation 'com.github.niedev:GalleryImageSelector:1.0.7'
     //ONNX Runtime
     implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'  //latest.release
-    implementation 'com.microsoft.onnxruntime:onnxruntime-extensions-android:0.13.0'   //latest.release
+    //implementation 'com.microsoft.onnxruntime:onnxruntime-extensions-android:0.13.0'   //latest.release
+    implementation files('libs/onnxruntime-extensions-release.aar')
     //JWS parser
     implementation group: 'com.nimbusds', name: 'nimbus-jose-jwt', version: '5.1'
     implementation files('libs/sqlite4java-android-release.aar')
