@@ -68,6 +68,20 @@ public class Recognizer extends NeuralNetworkApi {
     private boolean recognizing = false;
     private ArrayDeque<DataContainer> dataToRecognize = new ArrayDeque<>();
     private final Object lock = new Object();
+    private static final int[] SUPPRESSED_TOKENS = {
+            1, 2, 7, 8, 9, 10, 14, 25, 26, 27,
+            28, 29, 31, 58, 59, 60, 61, 62, 63, 90,
+            91, 92, 93, 359, 503, 522, 542, 873, 893, 902,
+            918, 922, 931, 1350, 1853, 1982, 2460, 2627, 3246, 3253,
+            3268, 3536, 3846, 3961, 4183, 4667, 6585, 6647, 7273, 9061,
+            9383, 10428, 10929, 11938, 12033, 12331, 12562, 13793, 14157, 14635,
+            15265, 15618, 16553, 16604, 18362, 18956, 20075, 21675, 22520, 26130,
+            26161, 26435, 28279, 29464, 31650, 32302, 32470, 36865, 42863, 47425,
+            49870, 50254, 50258, 50358, 50359, 50360, 50361, 50362
+    };
+
+    private static final int BLANK_TOKEN_ID = 220;
+    private static final int EOS_TOKEN_ID = 50257;
 
     private static final String[] LANGUAGES = {
             "en",
@@ -521,17 +535,45 @@ public class Recognizer extends NeuralNetworkApi {
                         }
                         inputIDsTensor.close();
                         if(decoderPastTensor != null) decoderPastTensor.close();
+
+                        // if we are generating the first 4 special tokens, we calculate eventual scores and skip directly to the next iteration
+                        if (j < 4) {
+                            if (j == 1 && batchSize == 2) {
+                                // The score of the logit of the selected language (the one that we will forcefully pass later) represents how much confident the model is that the input audio
+                                // belongs to that language token.
+                                // This is the result of the fact that in this iteration, the Whisper built in language detection takes place,
+                                // producing logits that represent the probability distribution of the possible languages of the audio input.
+                                // In the future I will update the language detection to take full advantage of this feature, but for now this
+                                // will determine how much Whisper is confident on the fact that the audio belongs to the passed language.
+                                decoderOutput = (OnnxTensor) result.get("logits").get();
+                                value = (float[][][]) decoderOutput.getValue();
+
+                                float[] languageLogits = value[0][0];
+
+                                double logSumExp = Utils.logSumExpFast(languageLogits);
+
+                                outputProbability1 += languageLogits[languageID] - logSumExp;
+                                outputProbability2 += languageLogits[languageID2] - logSumExp;
+                            }
+
+                            j++;
+                            continue;
+                        }
+
                         //we extract the logits and the highest value
                         decoderOutput = (OnnxTensor) result.get("logits").get();
                         value = (float[][][]) decoderOutput.getValue();
                         outputValues = value[0][0];
+
                         if(!finished1) {
+                            suppressTokens(outputValues, j == 4);
                             max = Utils.getIndexOfLargest(outputValues);
                             completeOutput.add(max);
                         }
                         if(batchSize == 2){
                             outputValues2 = value[1][0];
                             if(!finished2) {
+                                suppressTokens(outputValues2, j == 4);
                                 max2 = Utils.getIndexOfLargest(outputValues2);
                                 completeOutput2.add(max2);
                             }
@@ -545,12 +587,11 @@ public class Recognizer extends NeuralNetworkApi {
 
                         if(batchSize == 2){
                             //we calculate and update the probabilities of the two output sentences
-                            double softmax = Utils.softmax(outputValues[max], outputValues);
-                            if(!finished1) {
-                                outputProbability1 = outputProbability1 + Math.log(softmax);
+                            if (!finished1) {
+                                outputProbability1 += outputValues[max] - Utils.logSumExpFast(outputValues);
                             }
-                            if(!finished2) {
-                                outputProbability2 = outputProbability2 + Math.log(Utils.softmax(outputValues2[max2], outputValues2));
+                            if (!finished2) {
+                                outputProbability2 += outputValues2[max2] - Utils.logSumExpFast(outputValues2);
                             }
                         }
 
@@ -579,8 +620,8 @@ public class Recognizer extends NeuralNetworkApi {
 
                     if(batchSize == 2) {
                         //we normalize the scores based on the number of tokens of the respective sequence
-                        outputProbability1 = outputProbability1 / completeOutput.size();
-                        outputProbability2 = outputProbability2 / completeOutput2.size();
+                        outputProbability1 = outputProbability1 / completeOutput.size() + 1;
+                        outputProbability2 = outputProbability2 / completeOutput2.size() + 1;
                     }
 
                     //execution of the detokenizer
@@ -648,8 +689,11 @@ public class Recognizer extends NeuralNetworkApi {
                     }
                     //closing all results
                     outputs.close();
-                    outputInit.close();
+                    outputsInit.close();
                     initResult.close();
+                    if (result != null) {
+                        result.close();
+                    }
 
                     android.util.Log.i("performance", "SPEECH RECOGNITION DONE IN: " + (SystemClock.elapsedRealtime() - startTimeInMs) + "ms");
 
@@ -663,6 +707,22 @@ public class Recognizer extends NeuralNetworkApi {
             recognize();
         }else {
             recognizing = false;
+        }
+    }
+
+    /**
+     * We exclude some special tokens from the logits like in the official inference implementation of whisper
+     * @param logits
+     * @param firstTextToken
+     */
+    private static void suppressTokens(float[] logits, boolean firstTextToken) {
+        for (int token : SUPPRESSED_TOKENS) {
+            logits[token] = Float.NEGATIVE_INFINITY;
+        }
+
+        if (firstTextToken) {
+            logits[BLANK_TOKEN_ID] = Float.NEGATIVE_INFINITY;
+            logits[EOS_TOKEN_ID] = Float.NEGATIVE_INFINITY;
         }
     }
 
