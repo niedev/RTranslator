@@ -402,7 +402,7 @@ public class Recognizer extends NeuralNetworkApi {
                     OnnxTensor audioTensor = OnnxTensor.createTensor(onnxEnv, floatAudioDataBuffer, TensorUtils.tensorShape(1L, (long) data.data.length));
 
                     // if we generate more than this number of tokens it means that we have an infinite loop due to the fact that the sound cannot be transcribed with the language selected
-                    int maxTokens = (data.data.length / Recorder.SAMPLE_RATE_CANDIDATES[0]) * MAX_TOKENS_PER_SECOND;
+                    int maxTokens = (int) ((data.data.length / (float) Recorder.SAMPLE_RATE_CANDIDATES[0]) * MAX_TOKENS_PER_SECOND);
                     if(maxTokens > MAX_TOKENS){
                         maxTokens = MAX_TOKENS;
                     }
@@ -597,10 +597,12 @@ public class Recognizer extends NeuralNetworkApi {
 
                         if(j >= maxTokens) {
                             if (!finished1) {
+                                Log.e("recognizer", "execution1 Hit Max Length");
                                 execution1HitMaxLength = true;
                                 max = eos;
                             }
                             if (!finished2) {
+                                Log.e("recognizer", "execution2 Hit Max Length");
                                 execution2HitMaxLength = true;
                                 max2 = eos;
                             }
