@@ -7,3 +7,8 @@
 .externalNativeBuild
 app/.cxx
 app/release
+node_modules
+
+# Product Definition as Code: regenerable outputs, never canonical.
+.product/generated/
+.product/cache/
