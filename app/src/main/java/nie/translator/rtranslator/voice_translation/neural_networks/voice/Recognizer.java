@@ -183,7 +183,6 @@ public class Recognizer extends NeuralNetworkApi {
             "ba",
             "jw",
             "su",
-            "yue"
     };
     private static final Map<String, String> whisperLanguagesCodes = new HashMap<>();
 
