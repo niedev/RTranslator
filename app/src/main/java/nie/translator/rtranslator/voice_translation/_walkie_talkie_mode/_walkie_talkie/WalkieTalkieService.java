@@ -135,7 +135,7 @@ public class WalkieTalkieService extends VoiceTranslationService {
                                 bundle2.putSerializable("language", secondLanguage);
                                 WalkieTalkieService.super.notifyToClient(bundle2);
                                 break;
-                            case RECEIVE_TEXT:
+                            /*case RECEIVE_TEXT:
                                 String text = message.getData().getString("text", null);
                                 if (text != null && translator != null && global.isTranslatorInitialized()) {
                                     //we stop speech recognition
@@ -158,7 +158,7 @@ public class WalkieTalkieService extends VoiceTranslationService {
                                         }
                                     });
                                 }
-                                break;
+                                break;*/
                             case START_MANUAL_RECOGNITION:
                                 isMicAutomatic = false;
                                 if(mVoiceRecorder != null) {

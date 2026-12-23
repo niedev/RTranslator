@@ -67,8 +67,8 @@ public class Recorder {
     private static final int CHANNEL = AudioFormat.CHANNEL_IN_MONO;
     private static int ENCODING;
     private static final int VAD_FRAME_SIZE = 512;
-    public static final int MAX_AMPLITUDE_THRESHOLD = 15000;
-    public static final int DEFAULT_AMPLITUDE_THRESHOLD = 1500; //old: 2000
+    public static final int MAX_AMPLITUDE_THRESHOLD = 10000;
+    public static final int DEFAULT_AMPLITUDE_THRESHOLD = 800; //old: 2000
     public static final int MIN_AMPLITUDE_THRESHOLD = 400;
     public static final int MAX_SPEECH_TIMEOUT_MILLIS = 5000;
     public static final int DEFAULT_SPEECH_TIMEOUT_MILLIS = 1300; //original: 2000

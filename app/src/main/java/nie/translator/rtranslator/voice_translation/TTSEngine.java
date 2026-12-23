@@ -6,10 +6,13 @@ import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
-import android.util.Pair;
 
 import java.util.ArrayDeque;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import nie.translator.rtranslator.tools.CustomLocale;
@@ -18,9 +21,9 @@ import nie.translator.rtranslator.tools.gui.messages.GuiMessage;
 
 public class TTSEngine {
     public final static int DELAY_AFTER_TTS_INTERRUPTION_MS = 1500;
-    private final ArrayDeque<Pair<GuiMessage, CustomLocale>> messageQueue = new ArrayDeque<>();
+    private final ArrayDeque<TTSMessage> messageQueue = new ArrayDeque<>();
     @Nullable
-    private Pair<GuiMessage, CustomLocale> executingMessage = null;
+    private TTSMessage executingMessage = null;
     private boolean speaking = false;
     @Nullable
     private final TTS tts;
@@ -29,6 +32,7 @@ public class TTSEngine {
     @Nullable
     private TTSEngineListener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Set<String> manuallyStoppedIds = ConcurrentHashMap.newKeySet();
 
 
     public TTSEngine(Context context, @Nullable TTSEngineListener listener) {
@@ -42,7 +46,7 @@ public class TTSEngine {
                         public void onDone(String utteranceId) {
                             if (listener != null) {
                                 boolean isLast = messageQueue.isEmpty();
-                                listener.onUtteranceFinished(getExecutingMessage(), isLast);
+                                listener.onUtteranceFinished(getExecutingMessageContent(), isLast);
                                 executingMessage = null;
                             }
                             speak();
@@ -62,19 +66,20 @@ public class TTSEngine {
                         public void onStop(String utteranceId, boolean interrupted) {
                             super.onStop(utteranceId, interrupted);
 
-                            /*
-                             * Usually, this interruption is triggered by TalkBack TTS.
-                             * In this case, we put our stopped message back in the TTS queue, to resume the normal
-                             * execution after TalkBack is done speaking.
-                             * The insertion back in the TTS queue, is done after a delay, because often, TalkBack says multiple things,
-                             * and inserts each phrase in the TTS after it has been spoken (not all at once).
-                             * If we don't do the delay, we risk to put the TTS phrase in the middle of the TTS queue,
-                             * giving a buggy feeling to the user, which will hear TalkBack, then out phrase, then TalkBack again with the second part.
-                             */
+                            if (pause) return; // Ignore if we stopped it manually via the pause() method
 
-                            if (pause) return; // Ignore if we stopped it manually via the pause() button
+                            if (manuallyStoppedIds.remove(utteranceId)) return;  // Ignore if we stopped it manually via the stop() method
 
                             if (interrupted) {
+                                /*
+                                 * Usually, this interruption is triggered by TalkBack TTS.
+                                 * In this case, we put our stopped message back in the TTS queue, to resume the normal
+                                 * execution after TalkBack is done speaking.
+                                 * The insertion back in the TTS queue, is done after a delay, because often, TalkBack says multiple things,
+                                 * and inserts each phrase in the TTS after it has been spoken (not all at once).
+                                 * If we don't do the delay, we risk to put the TTS phrase in the middle of the TTS queue,
+                                 * giving a buggy feeling to the user, which will hear TalkBack, then out phrase, then TalkBack again with the second part.
+                                 */
                                 Log.i("tts_engine", "TTS interrupted by TalkBack/System");
 
                                 // Unstick the queue
@@ -94,9 +99,9 @@ public class TTSEngine {
                                     tts.stop();
                                     speak();
                                 }, DELAY_AFTER_TTS_INTERRUPTION_MS);
-                            } else {
+                            }/* else {
                                 stop();
-                            }
+                            }*/
                         }
                     });
                 }
@@ -113,7 +118,7 @@ public class TTSEngine {
 
 
     public boolean speak(GuiMessage message, CustomLocale language){
-        messageQueue.addLast(new Pair<>(message, language));
+        messageQueue.addLast(new TTSMessage(message, language, UUID.randomUUID().toString()));
         if (!messageQueue.isEmpty() && !speaking && !pause) {
             return speak();
         }
@@ -128,15 +133,15 @@ public class TTSEngine {
         if(!pause) {
             boolean wasSpeaking = speaking;
             speaking = true;
-            Pair<GuiMessage, CustomLocale> pair = messageQueue.pollFirst();
-            if (pair != null && tts != null) {
-                if(listener != null) listener.onUtteranceStarting(pair.first, !wasSpeaking);
-                executingMessage = pair;
-                if (tts.getVoice() != null && pair.second.equals(new CustomLocale(context, tts.getVoice().getLocale()))) {
-                    tts.speak(pair.first.getMessage().getText(), queueMode, null, String.valueOf(pair.first.getMessageID()));
+            TTSMessage message = messageQueue.pollFirst();
+            if (message != null && tts != null) {
+                if(listener != null) listener.onUtteranceStarting(message.message, !wasSpeaking);
+                executingMessage = message;
+                if (tts.getVoice() != null && message.lang.equals(new CustomLocale(context, tts.getVoice().getLocale()))) {
+                    tts.speak(message.message.getMessage().getText(), queueMode, null, String.valueOf(message.utteranceId));
                 } else {
-                    tts.setLanguage(pair.second, context);
-                    tts.speak(pair.first.getMessage().getText(), queueMode, null, String.valueOf(pair.first.getMessageID()));
+                    tts.setLanguage(message.lang, context);
+                    tts.speak(message.message.getMessage().getText(), queueMode, null, String.valueOf(message.utteranceId));
                 }
                 return true;
             }else{
@@ -175,21 +180,37 @@ public class TTSEngine {
     }
 
     public void stop(){
-        if(tts != null) tts.stop();
-        boolean notify = listener != null && (executingMessage != null || !messageQueue.isEmpty());
-        GuiMessage oldExecutingMessage = getExecutingMessage();
+        stop(false);
+    }
+
+    public void stop(boolean silent){
+        Log.i("tts_engine", "TTS stop");
+        handler.removeCallbacksAndMessages(null);
+
+        TTSMessage oldExecutingMessage = executingMessage;
+        GuiMessage oldExecutingMessageContent = getExecutingMessageContent();
+        boolean notify = !silent && listener != null && (oldExecutingMessage != null || !messageQueue.isEmpty());  // we notify only if "silent" is false, listener exists, and we were actually speaking.
+
         executingMessage = null;
         messageQueue.clear();
+
+        if(oldExecutingMessage != null){
+            manuallyStoppedIds.add(oldExecutingMessage.utteranceId);
+        }
+
+        if(tts != null) tts.stop();
+
         if(notify){
-            listener.onUtteranceFinished(oldExecutingMessage, true);
+            listener.onUtteranceFinished(oldExecutingMessageContent, true);
         }
         speaking = false;
     }
 
     @Nullable
-    public GuiMessage getExecutingMessage() {
-        if(executingMessage != null) {
-            return executingMessage.first;
+    public GuiMessage getExecutingMessageContent() {
+        TTSMessage localExecutingMessage = executingMessage;  //this is to avoid conflicts with other threads
+        if(localExecutingMessage != null) {
+            return localExecutingMessage.message;
         }
         return null;
     }
@@ -212,5 +233,17 @@ public class TTSEngine {
         abstract void onUtteranceStarting(GuiMessage message, boolean first);
         abstract void onUtteranceFinished(@Nullable GuiMessage message, boolean last);
         abstract void onInitError(int reason);
+    }
+
+    public static class TTSMessage {
+        public GuiMessage message;
+        public CustomLocale lang;
+        public String utteranceId;  //this will be a random UUID, this way we can identify different speak run of the same messages (unlike with message.getMessagId())
+
+        public TTSMessage(@Nonnull GuiMessage message, @Nonnull CustomLocale lang, @Nonnull String utteranceId) {
+            this.message = message;
+            this.lang = lang;
+            this.utteranceId = utteranceId;
+        }
     }
 }

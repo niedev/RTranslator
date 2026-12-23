@@ -16,6 +16,8 @@
 
 package nie.translator.rtranslator.voice_translation;
 
+import static nie.translator.rtranslator.voice_translation.neural_networks.voice.Recognizer.metaSymbols;
+
 import android.Manifest;
 import android.app.Notification;
 import android.app.Service;
@@ -158,7 +160,7 @@ public abstract class VoiceTranslationService extends GeneralService {
                                 notifyMicActivated();
                             }
                         }
-                    }, TIME_BEFORE_REACTIVATING_MIC_AFTER_TTS);  //4000
+                    }, TIME_BEFORE_REACTIVATING_MIC_AFTER_TTS);
                 }
             }
 
@@ -265,9 +267,9 @@ public abstract class VoiceTranslationService extends GeneralService {
 
     protected boolean isMetaText(String text){
         if(text.equals(Recognizer.UNDEFINED_TEXT)) return true;
-        //returns true if one of the first 3 characters is a '[' or a '('
+        //returns true if one of the first 3 characters is a meta character
         if(text.length() >= 3) {
-            return (text.charAt(0) == '[' || text.charAt(0) == '(') || (text.charAt(1) == '[' || text.charAt(1) == '(') || (text.charAt(2) == '[' || text.charAt(2) == '(');
+            return (metaSymbols.contains(text.charAt(0)) || metaSymbols.contains(text.charAt(1)) || metaSymbols.contains(text.charAt(2)));
         }else{
             return false;
         }
@@ -431,7 +433,7 @@ public abstract class VoiceTranslationService extends GeneralService {
                     return true;
                 case SPEAK_TEXT:
                     if (ttsEngine != null) {
-                        ttsEngine.stop();
+                        ttsEngine.stop(true);
                     }
                     String text = data.getString("text");
                     CustomLocale language = nie.translator.rtranslator.tools.CustomLocale.getInstance(this, data.getString("languageCode"));
@@ -478,7 +480,7 @@ public abstract class VoiceTranslationService extends GeneralService {
                     bundle.putBoolean("isBluetoothHeadsetConnected", isBluetoothHeadsetConnected());
                     bundle.putBoolean("isMicAutomatic", isMicAutomatic);
                     bundle.putBoolean("isMicActivated", isMicActivated);
-                    bundle.putLong("speakingUtteranceId", ttsEngine != null && ttsEngine.getExecutingMessage() != null ? ttsEngine.getExecutingMessage().getMessageID() : -1);
+                    bundle.putLong("speakingUtteranceId", ttsEngine != null && ttsEngine.getExecutingMessageContent() != null ? ttsEngine.getExecutingMessageContent().getMessageID() : -1);
                     if(mVoiceRecorder != null && mVoiceRecorder.isRecording()){
                         if(manualRecognizingFirstLanguage) {
                             bundle.putInt("listeningMic", FIRST_LANGUAGE);

@@ -30,6 +30,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -63,21 +64,29 @@ public class Recognizer extends NeuralNetworkApi {
     private static final int MAX_TOKENS_PER_SECOND = 30;
     private static final int MAX_TOKENS = 445;   //if we generate more than this quantity of tokens for a transcription we have an error
     public static final String UNDEFINED_TEXT = "[(und)]";
+    public static final ArrayList<Character> metaSymbols = new ArrayList<>(Arrays.asList('[', '(', '*'));
     private ArrayList<RecognizerListener> callbacks = new ArrayList<>();
     private ArrayList<RecognizerMultiListener> multiCallbacks = new ArrayList<>();
     private boolean recognizing = false;
     private ArrayDeque<DataContainer> dataToRecognize = new ArrayDeque<>();
     private final Object lock = new Object();
     private static final int[] SUPPRESSED_TOKENS = {
-            1, 2, 7, 8, 9, 10, 14, 25, 26, 27,
-            28, 29, 31, 58, 59, 60, 61, 62, 63, 90,
-            91, 92, 93, 359, 503, 522, 542, 873, 893, 902,
-            918, 922, 931, 1350, 1853, 1982, 2460, 2627, 3246, 3253,
-            3268, 3536, 3846, 3961, 4183, 4667, 6585, 6647, 7273, 9061,
+            // simple annotation symbols
+            1, 2, 10, 14, 25, 26, 27,
+            28, 29, 31, 59, 61, 62, 63, 90,
+            91, 92, 93,
+            // meta symbols: [, ], (, ), * (with and without space), the characters used to identify meta text, we will not suppress those
+            /*58, 60, 542, 4183, 7, 8, 522, 9, 1853, */
+            // special annotation symbols
+            359, 503, 873, 893, 902,
+            918, 922, 931, 1350, 1982, 2460, 2627, 3246, 3253,
+            3268, 3536, 3846, 3961, 4667, 6585, 6647, 7273, 9061,
             9383, 10428, 10929, 11938, 12033, 12331, 12562, 13793, 14157, 14635,
             15265, 15618, 16553, 16604, 18362, 18956, 20075, 21675, 22520, 26130,
             26161, 26435, 28279, 29464, 31650, 32302, 32470, 36865, 42863, 47425,
-            49870, 50254, 50258, 50358, 50359, 50360, 50361, 50362
+            49870,
+            // special control tokens
+            50254, 50258, 50358, 50359, 50360, 50361, 50362
     };
 
     private static final int BLANK_TOKEN_ID = 220;
