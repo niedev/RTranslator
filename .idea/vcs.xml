@@ -8,4 +8,7 @@
     <mapping directory="$PROJECT_DIR$/app/src/main/cpp/src/libs/protobuf-lite" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/app/src/main/cpp/src/libs/sentencepiece" vcs="Git" />
   </component>
+  <component name="VcsProjectSettings">
+    <option name="detectVcsMappingsAutomatically" value="false" />
+  </component>
 </project>

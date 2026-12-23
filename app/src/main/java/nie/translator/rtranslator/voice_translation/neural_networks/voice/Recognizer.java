@@ -243,10 +243,9 @@ public class Recognizer extends NeuralNetworkApi {
                                     options.setCPUArenaAllocator(false);
                                     options.setMemoryPatternOptimization(false);
                                     options.addConfigEntry("session.prepack.enable_parallel", "1");
-                                    // Keep default optimization for the detokenizer and custom op registration.
-                                    if (index != 4) {
-                                        options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
-                                    }else{
+                                    options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
+                                    // Custom op registration for the detokenizer.
+                                    if (index == 4) {
                                         options.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
                                     }
                                     return onnxEnv.createSession(paths[index], options);
@@ -335,13 +334,8 @@ public class Recognizer extends NeuralNetworkApi {
         String encoderPath = global.getFilesDir().getPath() + "/Whisper_encoder.onnx";
         try (OrtSession.SessionOptions encoderSessionOptions = new OrtSession.SessionOptions()) {
             //encoderSessionOptions.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
-            if (global.isWhisperReducedRam()) {
-                encoderSessionOptions.setCPUArenaAllocator(false);
-                encoderSessionOptions.setMemoryPatternOptimization(false);
-            } else {
-                encoderSessionOptions.setCPUArenaAllocator(true);
-                encoderSessionOptions.setMemoryPatternOptimization(true);
-            }
+            encoderSessionOptions.setCPUArenaAllocator(false);
+            encoderSessionOptions.setMemoryPatternOptimization(false);
             encoderSessionOptions.setSymbolicDimensionValue("batch_size", 1);
             encoderSessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
             encoderSession = onnxEnv.createSession(encoderPath, encoderSessionOptions);

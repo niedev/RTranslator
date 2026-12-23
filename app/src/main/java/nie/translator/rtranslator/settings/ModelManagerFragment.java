@@ -82,13 +82,13 @@ public class ModelManagerFragment extends Fragment {
     private ResourceManagerView madladManagerView;
     private ResourceManagerView tatoebaManagerView;
     private ConstraintLayout mozillaForVoiceContainer;
-    private ConstraintLayout whisperReducedRamContainer;
+    //private ConstraintLayout whisperReducedRamContainer;
     private View dictionariesManagerView;
     private ImageView dictionariesInfoIcon;
     private Button applyButton;
     private SegmentProgressBar barRam;
     private SwitchCompat switchMozillaForVoiceModes;
-    private SwitchCompat switchWhisperReducedRam;
+    //private SwitchCompat switchWhisperReducedRam;
     private SwitchCompat switchTatoeba;
     private SwitchCompat switchTranslationDict;
     private TextView textRamUsage;
@@ -123,13 +123,13 @@ public class ModelManagerFragment extends Fragment {
         madladManagerView = view.findViewById(R.id.modelMadlad);
         tatoebaManagerView = view.findViewById(R.id.resourceTatoeba);
         mozillaForVoiceContainer = view.findViewById(R.id.mozillaForVoiceContainer);
-        whisperReducedRamContainer = view.findViewById(R.id.whisperReducedRamContainer);
+        //whisperReducedRamContainer = view.findViewById(R.id.whisperReducedRamContainer);
         dictionariesManagerView = view.findViewById(R.id.resourceDict);
         dictionariesInfoIcon = view.findViewById(R.id.infoIconDicts);
         applyButton = view.findViewById(R.id.buttonApply);
         barRam = view.findViewById(R.id.barRam);
         switchMozillaForVoiceModes = view.findViewById(R.id.switchMozillaForVoiceModes);
-        switchWhisperReducedRam = view.findViewById(R.id.switchWhisperReducedRam);
+        //switchWhisperReducedRam = view.findViewById(R.id.switchWhisperReducedRam);
         switchTatoeba = view.findViewById(R.id.switchTatoeba);
         switchTranslationDict = view.findViewById(R.id.switchTranslationDict);
         textRamUsage = view.findViewById(R.id.textRamUsage);
@@ -225,12 +225,12 @@ public class ModelManagerFragment extends Fragment {
                 switchMozillaForVoiceModes.performClick();
             }
         });
-        whisperReducedRamContainer.setOnClickListener(new View.OnClickListener() {
+        /*whisperReducedRamContainer.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 switchWhisperReducedRam.performClick();
             }
-        });
+        });*/
         tatoebaManagerView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -288,13 +288,13 @@ public class ModelManagerFragment extends Fragment {
                 updateRamUsageTranslation();
             }
         });
-        switchWhisperReducedRam.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        /*switchWhisperReducedRam.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(@NonNull CompoundButton buttonView, boolean isChecked) {
                 //update the ram bar based on the new switch value
                 updateRamUsageSpeechRecognition();
             }
-        });
+        });*/
         switchTatoeba.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(@NonNull CompoundButton buttonView, boolean isChecked) {
@@ -396,7 +396,7 @@ public class ModelManagerFragment extends Fragment {
         }
         // switches initialization
         switchMozillaForVoiceModes.setChecked(global.isUseMozillaForVoiceTranslation());
-        switchWhisperReducedRam.setChecked(global.isWhisperReducedRam());
+        //switchWhisperReducedRam.setChecked(global.isWhisperReducedRam());
         switchTatoeba.setChecked(global.isUseTatoeba());
         switchTranslationDict.setChecked(global.isUseTranslationDictionaries());
         if(mode == Translator.MOZILLA){  //eventual deactivation of switchMozillaForVoiceModes if Mozilla is the model selected
@@ -467,9 +467,9 @@ public class ModelManagerFragment extends Fragment {
             return true;
         }
         // check Whisper RAM reduction
-        if(global.isWhisperReducedRam() != switchWhisperReducedRam.isChecked()){
+        /*if(global.isWhisperReducedRam() != switchWhisperReducedRam.isChecked()){
             return true;
-        }
+        }*/
         // check Tatoeba
         if(global.isUseTatoeba() != switchTatoeba.isChecked()){
             return true;
@@ -513,32 +513,21 @@ public class ModelManagerFragment extends Fragment {
         applyTranslationStatus(new Translator.GeneralListener() {
             @Override
             public void onSuccess() {
-                applyWhisperRamReduction(new Translator.GeneralListener() {
+                // Before the end, we will update the languages, this is already done in the case of:
+                // - change of translation model
+                // - enabling or disabling Mozilla for voice translation modes
+                // but it is always necessary in the case of:
+                // - download and delete of Mozilla models (if Mozilla is selected as translation model or voice translation modes model)
+                // Since this is a fairly light operation and I don't want to track every change to the Mozilla models, we will execute it at every applySettings
+                global.updateLanguagesAndResources(new Translator.GeneralListener() {
                     @Override
                     public void onSuccess() {
-                        // before the end we will update the languages, this is already done in the case of:
-                        // - change of translation model
-                        // - enabling or disabling Mozilla for voice translation modes
-                        // but it is always necessary in the case of:
-                        // - download and delete of Mozilla models (if Mozilla is selected as translation model or voice translation modes model)
-                        // Since this is a fairly light operation and I don't want to track every change to the Mozilla models, we will execute it at every applySettings
-                        global.updateLanguagesAndResources(new Translator.GeneralListener() {
-                            @Override
-                            public void onSuccess() {
-                                dialog.cancel();
-                                if (activity instanceof SettingsActivity) {
-                                    ((SettingsActivity) activity).startFragment(SettingsActivity.SETTINGS_FRAGMENT, null);
-                                } else if (activity instanceof AccessActivity) {
-                                    startRTranslator();
-                                }
-                            }
-                        });
-                    }
-
-                    @Override
-                    public void onFailure(int[] reasons, long value) {
-                        int error = reasons[0];
-                        notifyApplyError(ApplySettingsStage.WHISPER_RAM_REDUCTION, error, value, editDialogLayout);
+                        dialog.cancel();
+                        if (activity instanceof SettingsActivity) {
+                            ((SettingsActivity) activity).startFragment(SettingsActivity.SETTINGS_FRAGMENT, null);
+                        } else if (activity instanceof AccessActivity) {
+                            startRTranslator();
+                        }
                     }
                 });
             }
@@ -656,17 +645,18 @@ public class ModelManagerFragment extends Fragment {
         });
     }
 
-    private void applyWhisperRamReduction(Translator.GeneralListener listener){
+    /*private void applyWhisperRamReduction(Translator.GeneralListener listener){
         global.setWhisperReducedRam(switchWhisperReducedRam.isChecked(), listener);
-    }
+    }*/
 
 
     private void updateRamUsageSpeechRecognition() {
-        if(switchWhisperReducedRam.isChecked()) {
+        /*if(switchWhisperReducedRam.isChecked()) {
             setRamUsageSpeechRecognition(WHISPER_RAM_CONSUMPTION_REDUCED_MB);
         }else{
             setRamUsageSpeechRecognition(WHISPER_RAM_CONSUMPTION_MB);
-        }
+        }*/
+        setRamUsageSpeechRecognition(WHISPER_RAM_CONSUMPTION_REDUCED_MB);
     }
 
     private void updateRamUsageTranslation(){

@@ -653,8 +653,8 @@ public class Global extends Application implements DefaultLifecycleObserver {
         String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
         return new DownloadGroupInfo(new DownloadInfo[]{
                 new DownloadInfo(
-                        "HY-MT.zip",
-                        baseUrl + "HY-MT.zip",
+                        "HY-MT-Optimized.zip",
+                        baseUrl + "HY-MT-Optimized.zip",
                         downloadFolder + "/Translation/",
                         1790000,
                         true,
@@ -667,8 +667,8 @@ public class Global extends Application implements DefaultLifecycleObserver {
         String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
         return new DownloadGroupInfo(new DownloadInfo[]{
                 new DownloadInfo(
-                        "Madlad.zip",
-                        baseUrl + "Madlad.zip",
+                        "Madlad-Optimized.zip",
+                        baseUrl + "Madlad-Optimized.zip",
                         downloadFolder + "/Translation/",
                         1380000,
                         true,
@@ -770,7 +770,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 ),*/
                 new DownloadInfo(
                         "Whisper_cache_initializer.onnx",
-                        baseUrl + "Whisper_cache_initializer.onnx",
+                        baseUrlAlt + "Whisper_cache_initializer.onnx",
                         downloadFolder,
                         14000,
                         true,
@@ -778,7 +778,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 ),
                 new DownloadInfo(
                         "Whisper_cache_initializer_batch.onnx",
-                        baseUrl + "Whisper_cache_initializer_batch.onnx",
+                        baseUrlAlt + "Whisper_cache_initializer_batch.onnx",
                         downloadFolder,
                         14000,
                         true,
@@ -786,7 +786,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 ),
                 new DownloadInfo(
                         "Whisper_decoder.onnx",
-                        baseUrl + "Whisper_decoder.onnx",
+                        baseUrlAlt + "Whisper_decoder.onnx",
                         downloadFolder,
                         173000,
                         true,
@@ -794,7 +794,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 ),
                 new DownloadInfo(
                         "Whisper_detokenizer.onnx",
-                        baseUrl + "Whisper_detokenizer.onnx",
+                        baseUrlAlt + "Whisper_detokenizer.onnx",
                         downloadFolder,
                         461,
                         true,
@@ -802,7 +802,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 ),
                 new DownloadInfo(
                         "Whisper_encoder.onnx",
-                        baseUrl + "Whisper_encoder.onnx",
+                        baseUrlAlt + "Whisper_encoder.onnx",
                         downloadFolder,
                         88000,
                         true,
@@ -810,7 +810,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 ),
                 new DownloadInfo(
                         "Whisper_initializer.onnx",
-                        baseUrl + "Whisper_initializer.onnx",
+                        baseUrlAlt + "Whisper_initializer.onnx",
                         downloadFolder,
                         69,
                         true,
@@ -1192,7 +1192,10 @@ public class Global extends Application implements DefaultLifecycleObserver {
     }
 
     public boolean isWhisperReducedRam() {
-        return whisperReducedRam;
+        // this is now always active, because with the new whisper models, there is almost no difference in performances
+        // between the ram reduction mode (arena = false for every whisper model) and the normal mode (arena = true only for the encoder)
+        // so now we will always have less RAM used (530MB vs 820MB).
+        return true;
     }
 
     public void setWhisperReducedRam(boolean whisperReducedRam, @NonNull Translator.GeneralListener listener) {
