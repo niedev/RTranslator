@@ -825,6 +825,7 @@ public class Translator extends NeuralNetworkApi {
     private void performTextTranslation(final String textToTranslate, final CustomLocale inputLanguage, final CustomLocale outputLanguage, int beamSize, boolean saveResults, Global.RTranslatorMode rtranslatorMode, @Nullable final TranslateListener responseListener) {
         try {
             long initTime = System.currentTimeMillis();
+
             String finalResult = null;
             android.util.Log.i("result", "Translation input: " + textToTranslate);
             if(saveResults) {
@@ -871,13 +872,15 @@ public class Translator extends NeuralNetworkApi {
             //translation execution
             if(!inputLanguage.getCode().equals(outputLanguage.getCode())) {  //if the input and output languages are different
                 if (performMode != MOZILLA) {
-                    int maxLength = 200;
+                    if(performMode == HY_MT) beamSize = 1;  //force greedy decoding for HY MT, because it is not enabled for decoder only models (not suitable for them)
+
+                    int maxLength = 110;
                     if (performMode == NLLB || performMode == NLLB_CACHE) {
                         maxLength = 200;
                     } else if (performMode == MADLAD || performMode == MADLAD_CACHE) {
-                        maxLength = 200;  //todo: research the best value for madlad
+                        maxLength = 120;
                     } else if (performMode == HY_MT) {
-                        maxLength = 5000;   //todo: research the best value for hy-mt
+                        maxLength = 500;
                     }
                     //we split the input text in sentences
                     ArrayList<String> textSplit = new ArrayList<>();
