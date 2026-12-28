@@ -10,7 +10,6 @@ import java.util.Objects;
 import nie.translator.rtranslator.tools.CustomLocale;
 import nie.translator.rtranslator.tools.TextTools;
 
-//todo: aggiungere una vera gestione degli errori (basata sulle eccezioni)
 public class DictionaryTranslator {
     //Used to load BergamotTranslator.cpp with bergamot library on application startup
     static {
@@ -33,14 +32,22 @@ public class DictionaryTranslator {
     }
 
     public static void loadDictionary(@Nullable Context context, CustomLocale lang){
-        String langCode = convertToMacroLanguage(context, lang).getCode();
-        if(!Objects.equals(langCode, "eng")) {
-            loadDictionaryNative(langCode);
+        try {
+            String langCode = convertToMacroLanguage(context, lang).getCode();
+            if (!Objects.equals(langCode, "eng")) {
+                loadDictionaryNative(langCode);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
     public static void unloadDictionary(@Nullable Context context, CustomLocale lang){
-        unloadDictionaryNative(convertToMacroLanguage(context, lang).getCode());
+        try {
+            unloadDictionaryNative(convertToMacroLanguage(context, lang).getCode());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Nullable
@@ -60,11 +67,16 @@ public class DictionaryTranslator {
     }
 
     public static boolean containsWord(@Nullable Context context, String word, CustomLocale lang){
-        long time = System.currentTimeMillis();
-        lang = convertToMacroLanguage(context, lang);
-        boolean result = containsWordNative(word, lang.getCode());
-        android.util.Log.i("dict_performance", "dictionary search done in: " + (System.currentTimeMillis()-time) + "ms");
-        return result;
+        try{
+            long time = System.currentTimeMillis();
+            lang = convertToMacroLanguage(context, lang);
+            boolean result = containsWordNative(word, lang.getCode());
+            android.util.Log.i("dict_performance", "dictionary search done in: " + (System.currentTimeMillis()-time) + "ms");
+            return result;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     private static CustomLocale convertToMacroLanguage(@Nullable Context context, CustomLocale lang) {

@@ -566,10 +566,6 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                         mRecyclerView.getItemAnimator().endAnimations();
                     }
                     mAdapter.addMessage(message);
-                    //we do an eventual automatic scroll (only if we are at the bottom of the recyclerview)
-                    if(((LinearLayoutManager) mRecyclerView.getLayoutManager()).findLastVisibleItemPosition() == mAdapter.getItemCount()-2){
-                        mRecyclerView.smoothScrollToPosition(mAdapter.getItemCount()-1);
-                    }
                 }
             }
         }

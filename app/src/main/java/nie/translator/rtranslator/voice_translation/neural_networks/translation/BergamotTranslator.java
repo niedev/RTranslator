@@ -68,7 +68,6 @@ public class BergamotTranslator {
         cleanupNative();
     }
 
-    //todo: aggiungere una vera gestione degli errori (basata sulle eccezioni)
     private static String modelConfigGeneration(Context context, String langISO3, ModelType modelType) throws Exception{
         String lang = Translator.getMozillaLanguageCode(langISO3);
         String basePath;

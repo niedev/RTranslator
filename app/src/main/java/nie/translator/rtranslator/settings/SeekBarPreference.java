@@ -189,21 +189,6 @@ public class SeekBarPreference extends Preference {
             break;
 
             case BEAM_SIZE_MODE: {
-                /*if(global.getTranslationMode() == Translator.HY_MT) {
-                    slider.setEnabled(false);
-                    button.setEnabled(false);
-                    slider.setValue(1);
-                    setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                        @Override
-                        public boolean onPreferenceClick(Preference preference) {
-                            Toast.makeText(global, "Cannot use beam search on HY MT", Toast.LENGTH_LONG).show();  //todo: convert text
-                            return false;
-                        }
-                    });
-                }else{
-                    int value = global.getBeamSize();
-                    slider.setValue(value);
-                }*/
                 int value = global.getBeamSize();
                 slider.setValue(value);
             }

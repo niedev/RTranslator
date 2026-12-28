@@ -90,8 +90,6 @@ public class LanguagePreference extends Preference {
 
     private void showListDialog() {
         String title = global.getResources().getString(R.string.dialog_select_personal_language);
-        //todo: evaluate if here we need recycleResult = false to update language in case of changes to the preferences outside of model management that change the languages list
-        // (in model management we update the languages list when we exit, in the other options I need to verify it).
         ArrayList<CustomLocale> languages = global.getLanguages(Global.RTranslatorMode.CONVERSATION_MODE, true);
         CustomLocale selectedLanguage = global.getLanguage(false);
 

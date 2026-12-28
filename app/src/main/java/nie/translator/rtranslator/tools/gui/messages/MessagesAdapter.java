@@ -42,6 +42,7 @@ import androidx.core.view.GestureDetectorCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.accessibility.AccessibilityViewCommand;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
@@ -69,6 +70,8 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private Activity activity;
     @Nullable
     private MessageActionsDialog actionsDialog;
+    @Nullable
+    private RecyclerView recyclerView;
 
     public MessagesAdapter(ArrayList<GuiMessage> messages, Activity activity, long playingMessageID, @NonNull Callback callback) {
         this.callback = callback;
@@ -118,6 +121,21 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     }
 
     @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        this.recyclerView = recyclerView;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+        if (actionsDialog != null) {
+            actionsDialog.dismiss();
+        }
+        this.recyclerView = null;
+        super.onDetachedFromRecyclerView(recyclerView);
+    }
+
+    @Override
     public int getItemViewType(int position) {
         GuiMessage message = messages.get(position);
         if (message.isMine()) {
@@ -153,6 +171,10 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
         messages.add(message);
         notifyItemInserted(getItemCount() - 1);
+        //we do an eventual automatic scroll (only if we are at the bottom of the recyclerview)
+        if(((LinearLayoutManager) recyclerView.getLayoutManager()).findLastVisibleItemPosition() == getItemCount()-2){
+            recyclerView.smoothScrollToPosition(getItemCount()-1);
+        }
     }
 
     public void setMessage(int index, GuiMessage message) {
@@ -206,8 +228,12 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             }
             if(playingMessageID != -1){
                 int index = getMessageIndex(playingMessageID);
-                notifyItemChanged(index);
-                //todo: I can insert a scroll to the playing message here
+                if (index != -1) {
+                    notifyItemChanged(index);
+                    if (recyclerView != null) {
+                        recyclerView.smoothScrollToPosition(index);
+                    }
+                }
             }
         }
     }
@@ -335,6 +361,9 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             // Bind tts button status and listener
             setIsPlayingTTS(message.getMessageID() == playingMessageID);
             ttsButton.setOnClickListener(playListener);
+            // Force remeasurement after updating the text
+            text.requestLayout();
+            originalTextToBeTranslated.requestLayout();
             // insert language infos in the views for accessibility
             GuiTools.setTextLanguageInfoForAccessibility(originalTextToBeTranslated, message.getSourceLanguage());
             GuiTools.setTextLanguageInfoForAccessibility(text, message.getContentLanguage());
@@ -424,14 +453,6 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     public void onViewDetachedFromWindow(@NonNull RecyclerView.ViewHolder holder) {
         dismissActionsFor(holder);
         super.onViewDetachedFromWindow(holder);
-    }
-
-    @Override
-    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
-        if (actionsDialog != null) {
-            actionsDialog.dismiss();
-        }
-        super.onDetachedFromRecyclerView(recyclerView);
     }
 
     private static void startFullScreenTextActivity(Context context, String text, CustomLocale language) {

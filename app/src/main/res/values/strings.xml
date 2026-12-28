@@ -78,6 +78,8 @@
     <string name="selected_language">Selected Language</string>
     <string name="info">Info</string>
     <string name="preinstalled">Preinstalled</string>
+    <string name="copy_text">Copy</string>
+    <string name="copy_transcript">Copy Transcript</string>
 
 
     <string name="description_button_tts_manual">Manual message reading</string>
@@ -120,6 +122,7 @@
     <string name="toast_download_completed">Download completed</string>
     <string name="toast_download_error">There was an error with the download, open RTranslator to try again</string>
     <string name="toast_missing_notification_permission">To ensure this mode works properly in the background, enable notifications</string>
+    <string name="toast_cannot_change_name_conversation">Exit Conversation mode to change name</string>
 
     <string name="dialog_confirm_delete">Confirm cancellation</string>
     <string name="dialog_confirm_exit">Confirm exit</string>

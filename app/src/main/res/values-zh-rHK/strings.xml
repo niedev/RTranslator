@@ -59,6 +59,8 @@
     <string name="selected_language">已選語言</string>
     <string name="info">資訊</string>
     <string name="preinstalled">預先安裝</string>
+    <string name="copy_text">複製</string>
+    <string name="copy_transcript">複製逐字稿</string>
 
     <string name="description_button_tts_manual">手動朗讀訊息</string>
     <string name="description_button_tts_auto">自動朗讀訊息</string>
@@ -100,7 +102,7 @@
     <string name="toast_download_completed">下載完成</string>
     <string name="toast_download_error">下載時出現錯誤，請打開 RTranslator 重試</string>
     <string name="toast_missing_notification_permission">為確保此模式在背景中正常運行，請啟用通知</string>
-
+    <string name="toast_cannot_change_name_conversation">結束對話模式後才能變更名稱</string>
 
     <string name="dialog_confirm_delete">確認取消</string>
     <string name="dialog_confirm_exit">確認退出</string>

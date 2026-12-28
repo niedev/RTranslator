@@ -75,6 +75,8 @@
     <string name="selected_language">Lingua selezionata</string>
     <string name="info">Info</string>
     <string name="preinstalled">Preinstallato</string>
+    <string name="copy_text">Copia</string>
+    <string name="copy_transcript">Copia trascrizione</string>
 
     <string name="description_button_tts_manual">Lettura manuale dei messaggi</string>
     <string name="description_button_tts_auto">Lettura automatica dei messaggi</string>
@@ -116,6 +118,7 @@
     <string name="toast_download_completed">Download completato</string>
     <string name="toast_download_error">C\'è stato un errore col download, apri RTranslator per riprovare</string>
     <string name="toast_missing_notification_permission">Per far funzionare bene in background questa modalità, attivare le notifiche</string>
+    <string name="toast_cannot_change_name_conversation">Esci dalla modalità Conversazione per cambiare il nome</string>
 
     <string name="dialog_confirm_delete">Conferma cancellazione</string>
     <string name="dialog_confirm_exit">Conferma uscita</string>

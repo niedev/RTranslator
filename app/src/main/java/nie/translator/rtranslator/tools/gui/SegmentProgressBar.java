@@ -128,7 +128,7 @@ public class SegmentProgressBar extends View {
     }
 
     /**
-     * Updates the progress of a specific segment. (todo: add the option to animate this change in the future)
+     * Updates the progress of a specific segment.
      */
     public void setSegmentProgress(int index, float progress) {
         if (index >= 0 && index < segments.size()) {

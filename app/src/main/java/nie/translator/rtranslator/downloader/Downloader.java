@@ -397,7 +397,7 @@ public class Downloader {
                 baseSize = baseSize + downloadGroupInfo.downloadsInfo[i].getSize();
             }
             baseProgress = (int) ((baseSize * 100) / totalSize);
-            int currentProgress = (int) (((downloadedKb) * 100) / totalSize);
+            int currentProgress = Math.max((int) (((downloadedKb) * 100) / totalSize), 0);
             return Math.min(baseProgress + currentProgress, 100);
         }else{
             return 100;
@@ -407,7 +407,8 @@ public class Downloader {
     private int calculateProgress(int downloadIndex, long downloadedKb){
         if(downloadIndex >= 0 && downloadIndex < downloadGroupInfo.downloadsInfo.length) {
             double totalSizeKb = downloadGroupInfo.downloadsInfo[downloadIndex].getSize();
-            return Math.min((int) ((downloadedKb * 100) / totalSizeKb), 100);
+            int currentProgress = Math.max((int) (downloadedKb * 100 / totalSizeKb), 0);
+            return Math.min(currentProgress, 100);
         }else{
             return 0;
         }

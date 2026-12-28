@@ -201,7 +201,6 @@ public class MozillaManagerFragment  extends Fragment {
                 if (isMozillaDownload(download)) {
                     ResourceManagerView.State state = ResourceManagerView.State.EMPTY;
                     int index = DownloaderTools.findFirstIncompletedDownload(download);
-                    //todo: improve detection methods of status
                     if(download.isAllDownloadCompleted()){
                         state = ResourceManagerView.State.DOWNLOADED;
                     } else if (download.getRunningDownloadIndex() == -1 && download.getCurrentProgress() <= 0) {

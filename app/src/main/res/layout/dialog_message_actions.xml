@@ -1,4 +1,3 @@
-<!-- todo: convert text -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -31,7 +30,7 @@
             android:drawableLeft="@drawable/copy_icon"
             android:drawablePadding="12dp"
             android:drawableTint="?attr/colorOnSurface"
-            android:text="Copy Transcript"
+            android:text="@string/copy_transcript"
             android:textAllCaps="false"
             android:textColor="?attr/colorOnSurface"
             android:visibility="visible"/>
@@ -53,7 +52,7 @@
             android:drawableLeft="@drawable/copy_icon"
             android:drawablePadding="12dp"
             android:drawableTint="?attr/colorOnSurface"
-            android:text="Copy"
+            android:text="@string/copy_text"
             android:textAllCaps="false"
             android:textColor="?attr/colorOnSurface" />
     </LinearLayout>

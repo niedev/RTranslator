@@ -24,8 +24,6 @@ import nie.translator.rtranslator.databases.tatoeba.LinksData;
 import nie.translator.rtranslator.databases.tatoeba.TatoebaDbWrapper;
 import nie.translator.rtranslator.tools.CustomLocale;
 
-//todo: gestire la concorrenza (qui o in translator, dipende dall'esecuzione di mozilla e della ricerca in tatoeba)
-
 /**
  * This class will manage the resources for the languages used in each rtranslatorMode (TEXT_TRANSLATION_MODE || WALKIE_TALKIE_MODE || CONVERSATION_MODE),
  * normally, each mode has a srcLang and tgtLang associated with it (except CONVERSATION_MODE, which has a different structure), the language resources of each mode are:

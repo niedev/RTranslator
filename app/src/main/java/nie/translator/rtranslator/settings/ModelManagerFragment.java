@@ -427,7 +427,6 @@ public class ModelManagerFragment extends Fragment {
                     if (download.equals(manager.getDownloadInfo())) {
                         ResourceManagerView.State state = ResourceManagerView.State.EMPTY;
                         int index = DownloaderTools.findFirstIncompletedDownload(download);
-                        //todo: improve detection methods of status
                         if(download.isAllDownloadCompleted()){
                             state = ResourceManagerView.State.DOWNLOADED;
                         } else if (download.getRunningDownloadIndex() == -1 && download.getCurrentProgress() <= 0) {

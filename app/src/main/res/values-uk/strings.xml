@@ -59,6 +59,8 @@
     <string name="selected_language">Вибрана мова</string>
     <string name="info">Інформація</string>
     <string name="preinstalled">Попередньо встановлено</string>
+    <string name="copy_text">Копіювати</string>
+    <string name="copy_transcript">Копіювати транскрипцію</string>
 
     <string name="description_button_tts_manual">Ручне читання повідомлень</string>
     <string name="description_button_tts_auto">Автоматичне читання повідомлень</string>
@@ -100,6 +102,7 @@
     <string name="toast_download_completed">Завантаження завершено</string>
     <string name="toast_download_error">Виникла помилка під час завантаження, відкрийте RTranslator щоб спробувати ще раз</string>
     <string name="toast_missing_notification_permission">Для коректної роботи в фоновому режимі включіть сповіщення</string>
+    <string name="toast_cannot_change_name_conversation">Вийдіть із режиму «Розмова», щоб змінити ім\'я</string>
 
     <string name="dialog_confirm_delete">Підтвердіть відміну</string>
     <string name="dialog_confirm_exit">Підтвердити вихід</string>
