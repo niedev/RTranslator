@@ -78,7 +78,7 @@ import com.github.houbb.opencc4j.util.ZhConverterUtil;
 
 
 public class Translator extends NeuralNetworkApi {
-    private static final boolean LOG_DETAILS = false;
+    private static final boolean LOG_DETAILS = true;
     public static final boolean LOG = true;
     public static final int NLLB = 0;
     public static final int NLLB_CACHE = 6;
@@ -1481,7 +1481,7 @@ public class Translator extends NeuralNetworkApi {
                     if(inputIDsTensor != null) inputIDsTensor.close();
                     inputIDsTensor = TensorUtils.createIntTensor(onnxEnv, input_ids, new long[]{beamSize,1});
                 }
-                if(mode == HY_MT) {  //todo: make this part more optimized (measure and increase the speed and efficiency)
+                if(mode == HY_MT) {
                     //we increment the attentionMask size of 1 for the next iteration
                     attentionMask = new int[attentionMask.length + 1];
                     Arrays.fill(attentionMask, 1);
@@ -1812,7 +1812,7 @@ public class Translator extends NeuralNetworkApi {
                 names[count] = "present." + i + (mode!=HY_MT ? ".decoder." : ".") + suffix;
                 float[][][] keyValue = ((float[][][][]) TensorUtils.extractValue(result, "present." + i + (mode!=HY_MT ? ".decoder." : ".") + suffix))[0];
                 float[] keyValueFlatBatched = TensorUtils.flattenFloatArrayBatched(keyValue, batchSize);
-                values[count] = TensorUtils.createFloatTensor(onnxEnv, keyValueFlatBatched, new long[]{batchSize, keyValue.length, keyValue[0].length, keyValue[0][0].length});  //todo: evaluate the use of createFloatTensorOptimized
+                values[count] = TensorUtils.createFloatTensor(onnxEnv, keyValueFlatBatched, new long[]{batchSize, keyValue.length, keyValue[0].length, keyValue[0][0].length});
                 count++;
             }
         }

@@ -199,9 +199,6 @@ public class ConversationService extends VoiceTranslationService {
 
                         @Override
                         public void onFailure(int[] reasons, long value) {
-                            //todo: improve the error handling for missing languages, if the error is ERROR_LANGUAGE_NOT_SUPPORTED, create a GuiMessage like above (onTranslatedMessage)
-                            // but with an indication of the error. Update the Adapter of the messages to show the error (something like "Language not supported" as the content of the message, shown in red)
-                            //ConversationService.super.notifyError(reasons, value);
                             if(reasons.length >= 1 && reasons[0] == ErrorCodes.ERROR_LANGUAGE_NOT_SUPPORTED){
                                 // updating the text with the new translated and the new transcribed text (and without the language code)
                                 message.setTextToTranslate(text);

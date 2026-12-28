@@ -298,7 +298,7 @@ public class TranslationFragment extends Fragment {
                         CustomLocale firstLanguage = global.getFirstTextLanguage(true);
                         CustomLocale secondLanguage = global.getSecondTextLanguage(true);
                         //we deactivate translate button
-                        deactivateTranslationButton();  //todo: implement stop button instead of deactivation
+                        deactivateTranslationButton();
                         //we start the translation
                         if (global.getTranslator() != null) {
                             global.getTranslator().translate(text, firstLanguage, secondLanguage, global.getBeamSize(), true, Global.RTranslatorMode.TEXT_TRANSLATION_MODE);
