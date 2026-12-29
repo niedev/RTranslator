@@ -112,6 +112,15 @@ public class LoadingActivity extends GeneralActivity {
             startAccessActivity();
         } else if (global.isTranslatorInitializing() || global.isTranslatorInitialized()) {
             if(checkIfResourcesPreferencesRespectDownloads()) {
+                // Initialize the recognizer if only the translator has been initialized.
+                if (global.isTranslatorInitialized()
+                        && !Global.ONLY_TEXT_TRANSLATION_MODE
+                        && global.getSpeechRecognizer() == null
+                        && !global.isSpeechRecognizerInitializing()
+                        && global.getSpeechRecognizerError() == null) {
+                    global.initializeSpeechRecognizer(null);
+                }
+
                 startVoiceTranslationActivity();
             }else{
                 // We get here if the user has deleted some resources that were previously selected in the preferences,

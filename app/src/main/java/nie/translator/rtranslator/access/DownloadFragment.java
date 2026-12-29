@@ -160,7 +160,7 @@ public class DownloadFragment extends Fragment {
                     totalSize = totalSize + info.getSize();
                 }
                 totalSize = totalSize/1000000;   //we convert from Kb to Gb
-                float downloadedGb = (float) (totalProgress*totalSize/100);    //progress : 100 = x : totalSize   (where x is downloadedGb)
+                float downloadedGb = Math.max(0.000001f, (float) (totalProgress*totalSize/100));    //progress : 100 = x : totalSize   (where x is downloadedGb), the value will be minimum 0.00001 to avoid having -0 in the final text.
                 DecimalFormat decimalFormat = new DecimalFormat("#.##");
                 progressNumbersText.setText(decimalFormat.format(downloadedGb)+" / "+decimalFormat.format(totalSize)+" GB");
                 //update of the progress description

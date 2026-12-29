@@ -471,13 +471,13 @@ public class ResourceManagerView extends ConstraintLayout {
                     float modelSizeGb = (float) modelSizeMb / 1000F;
                     // even when the file downloaded is compressed (the size of the model is larger than the size downloaded),
                     // we show the progress considering the percentage on the final uncompressed size, to make the compression transparent.
-                    float modelDownloadedGb = (progress * modelSizeGb) / 100;
+                    float modelDownloadedGb = Math.max(0.000001f, (progress * modelSizeGb) / 100);   //the value will be minimum 0.00001 to avoid having -0 in the final text.
                     textDownload.setText(df.format(modelDownloadedGb) + "/" + df.format(modelSizeGb) + " GB");
                 } else {
                     DecimalFormat df = new DecimalFormat("0");
                     // even when the file downloaded is compressed (the size of the model is larger than the size downloaded),
                     // we show the progress considering the percentage on the final uncompressed size, to make the compression transparent.
-                    float modelDownloadedMb = (float) (progress * modelSizeMb) / 100;
+                    float modelDownloadedMb = Math.max(0.000001f, (float) (progress * modelSizeMb) / 100);   //the value will be minimum 0.00001 to avoid having -0 in the final text.
                     textDownload.setText(df.format(modelDownloadedMb) + "/" + df.format(modelSizeMb) + " MB");
                 }
             }
