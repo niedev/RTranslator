@@ -185,21 +185,7 @@ public class LoadingActivity extends GeneralActivity {
                             }
                         }
                         //update the download status in the preferences
-                        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
-                        if(downloadGroup.isAllDownloadCompleted()) {
-                            // if the dictionaries are already downloaded we update the preferences accordingly, this way we won't re download those files
-                            DownloadGroupInfo newDownloadGroup = global.getInitialDownloadInfo();
-                            for (int i = 0; i < newDownloadGroup.downloadsInfo.length; i++) {
-                                DownloadInfo download = newDownloadGroup.downloadsInfo[i];
-                                File file = new File(download.getDestinationCompletePath());
-                                if (file.exists()) {
-                                    download.setDownloadCompleted(true);
-                                    if (download.shouldUnzip()) download.setUnzipped(true);
-                                    if (download.shouldTestIntegrity()) download.setIntegrityTested(true);
-                                }
-                            }
-                            DownloaderTools.addDownloadGroupInfoPreference(this, newDownloadGroup);
-                        }
+                        updateDownloadInfoPreferencesForWhisper(downloadGroup);
                         global.setFirstStart(true);
                     }
                     // HY MT
@@ -224,6 +210,24 @@ public class LoadingActivity extends GeneralActivity {
             }
         }else{
             return true;
+        }
+    }
+
+    private void updateDownloadInfoPreferencesForWhisper(DownloadGroupInfo downloadGroup){
+        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
+        if(downloadGroup.isAllDownloadCompleted()) {
+            // if the dictionaries are already downloaded we update the preferences accordingly, this way we won't re download those files
+            DownloadGroupInfo newDownloadGroup = global.getInitialDownloadInfo();
+            for (int i = 0; i < newDownloadGroup.downloadsInfo.length; i++) {
+                DownloadInfo download = newDownloadGroup.downloadsInfo[i];
+                File file = new File(download.getDestinationCompletePath());
+                if (file.exists()) {
+                    download.setDownloadCompleted(true);
+                    if (download.shouldUnzip()) download.setUnzipped(true);
+                    if (download.shouldTestIntegrity()) download.setIntegrityTested(true);
+                }
+            }
+            DownloaderTools.addDownloadGroupInfoPreference(this, newDownloadGroup);
         }
     }
 
