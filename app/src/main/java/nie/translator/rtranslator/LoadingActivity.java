@@ -136,8 +136,8 @@ public class LoadingActivity extends GeneralActivity {
     private boolean isFirstStart(){
         if(!global.isFirstStart()){  //if first start == false, we check if it's the first start after an update from the version 2.0 or previous 3.0 beta versions
             // we check if there are some NLLB files or if some of the initial downloads are missing and the downloadsStatus preference is not initialized,
-            // in that case we are updating from the 2.0 version, so we set fromVersion2 = true (this confirms that it's the first start after an update from the version 2.0)
-            //todo: evaluate if the use of just downloadsStatus check if sufficient compare to these checks
+            // in that case we are updating from the 2.0 version, so we set fromVersion2 = true (this confirms that it's the first start after an update from the version 2.0).
+            // This check can be useful even for other errors that could lead to deleted models files
             boolean fromVersion2 = false;
             DownloadGroupInfo nllbDownloadInfo = global.getNllbDownloadInfo();
             for(DownloadInfo download : nllbDownloadInfo.downloadsInfo){
