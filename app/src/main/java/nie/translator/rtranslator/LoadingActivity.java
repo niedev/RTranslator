@@ -19,7 +19,6 @@ package nie.translator.rtranslator;
 import static nie.translator.rtranslator.tools.DownloaderTools.checkMozillaModelsPresence;
 
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -27,7 +26,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.splashscreen.SplashScreen;
 
 import java.io.File;
@@ -38,13 +36,10 @@ import nie.translator.rtranslator.downloader.DownloadGroupInfo;
 import nie.translator.rtranslator.downloader.DownloadInfo;
 import nie.translator.rtranslator.downloader.DownloadManager;
 import nie.translator.rtranslator.settings.SettingsActivity;
-import nie.translator.rtranslator.settings.SettingsFragment;
-import nie.translator.rtranslator.tools.CustomLocale;
 import nie.translator.rtranslator.tools.DownloaderTools;
-import nie.translator.rtranslator.tools.ErrorCodes;
+import nie.translator.rtranslator.tools.FileTools;
 import nie.translator.rtranslator.tools.ImageActivity;
 import nie.translator.rtranslator.voice_translation.VoiceTranslationActivity;
-import nie.translator.rtranslator.voice_translation.neural_networks.NeuralNetworkApi;
 import nie.translator.rtranslator.voice_translation.neural_networks.translation.Translator;
 
 
@@ -139,42 +134,93 @@ public class LoadingActivity extends GeneralActivity {
     }
 
     private boolean isFirstStart(){
-        if(!global.isFirstStart()){  //if first start == false, we check if it's the first start after an update from the version 2.0
-            // we check if there are some nllb files, if so we delete those and set foundNllb = true (this confirms that it's the first start after an update from the version 2.0)
-            boolean foundNllb = false;
+        if(!global.isFirstStart()){  //if first start == false, we check if it's the first start after an update from the version 2.0 or previous 3.0 beta versions
+            // we check if there are some NLLB files or if some of the initial downloads are missing and the downloadsStatus preference is not initialized,
+            // in that case we are updating from the 2.0 version, so we set fromVersion2 = true (this confirms that it's the first start after an update from the version 2.0)
+            //todo: evaluate if the use of just downloadsStatus check if sufficient compare to these checks
+            boolean fromVersion2 = false;
             DownloadGroupInfo nllbDownloadInfo = global.getNllbDownloadInfo();
             for(DownloadInfo download : nllbDownloadInfo.downloadsInfo){
                 File file = new File(download.getDestinationCompletePath());
                 if(file.exists()){
-                    if(file.delete()) {
-                        foundNllb = true;
-                    }
+                    fromVersion2 = true;
                 }
             }
-            // if foundNllb == true we add the initial download status to the saved download status in the preferences and then we set first start to true and return true,
-            // so the access activity will be started with the fragment started that will depend on the missing data.
-            if(foundNllb){
-                DownloadGroupInfo initialDownloadInfo = global.getInitialDownloadInfo();
-                int firsIncompleteDownload = -1;
-                if(!DownloadManager.getSavedDownloadStatus(this).contains(initialDownloadInfo)) {
-                    for (int i = 0; i < initialDownloadInfo.downloadsInfo.length; i++) {
-                        DownloadInfo download = initialDownloadInfo.downloadsInfo[i];
+            if(!fromVersion2){
+                SharedPreferences sharedPreferences = getSharedPreferences("default", Context.MODE_PRIVATE);
+                String downloadsStatusString = sharedPreferences.getString("downloadsStatus", "");
+                if(downloadsStatusString.isEmpty()) {
+                    DownloadGroupInfo initialDownloadInfo = global.getInitialDownloadInfo();
+                    for (DownloadInfo download : initialDownloadInfo.downloadsInfo) {
                         File file = new File(download.getDestinationCompletePath());
-                        if (file.exists()) {
-                            download.setDownloadCompleted(true);
-                            if(download.shouldUnzip()) download.setUnzipped(true);
-                            if(download.shouldTestIntegrity()) download.setIntegrityTested(true);
-                        }else if(firsIncompleteDownload == -1){
-                            firsIncompleteDownload = i;
+                        if (!file.exists()) {
+                            fromVersion2 = true;
                         }
                     }
                 }
-                initialDownloadInfo.setRunningDownloadIndex(firsIncompleteDownload);
-                DownloaderTools.addDownloadGroupInfoPreference(this, initialDownloadInfo);
+            }
+            // if fromVersion2 == true we delete all the files in the internal and external app storage, and then we set first start to true and return true,
+            // so the access activity will be started and the new files and models can be downloaded.
+            if(fromVersion2){
+                FileTools.clearDir(getFilesDir());
+                FileTools.clearDir(getExternalFilesDir(null));
                 global.setFirstStart(true);
                 return true;
             }else{
-                return false;
+                /*
+                * We check if there are old versions of the Whisper, Madlad or HyMt models from old beta versions of the 3.0 RTranslator
+                * (in case this is the first start after an update from one of these versions), if there are, we delete these resources
+                * and update the download status accordingly, plus we set first start to true and return true,
+                * so the access activity will be started and the new files and models can be downloaded.
+                */
+                ArrayList<DownloadGroupInfo> downloads = DownloadManager.getSavedDownloadStatus(this);
+                for(DownloadGroupInfo downloadGroup: downloads){
+                    // Whisper
+                    if(downloadGroup.equals(global.getOldInitialDownloadInfo())){
+                        //delete all the old whisper files (not the dictionaries)
+                        for(DownloadInfo download: downloadGroup.downloadsInfo){
+                            File file = new File(download.getDestinationCompletePath());
+                            if(file.getName().contains("Whisper")) {
+                                FileTools.deleteFile(file);
+                            }
+                        }
+                        //update the download status in the preferences
+                        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
+                        if(downloadGroup.isAllDownloadCompleted()) {
+                            // if the dictionaries are already downloaded we update the preferences accordingly, this way we won't re download those files
+                            DownloadGroupInfo newDownloadGroup = global.getInitialDownloadInfo();
+                            for (int i = 0; i < newDownloadGroup.downloadsInfo.length; i++) {
+                                DownloadInfo download = newDownloadGroup.downloadsInfo[i];
+                                File file = new File(download.getDestinationCompletePath());
+                                if (file.exists()) {
+                                    download.setDownloadCompleted(true);
+                                    if (download.shouldUnzip()) download.setUnzipped(true);
+                                    if (download.shouldTestIntegrity()) download.setIntegrityTested(true);
+                                }
+                            }
+                            DownloaderTools.addDownloadGroupInfoPreference(this, newDownloadGroup);
+                        }
+                        global.setFirstStart(true);
+                    }
+                    // HY MT
+                    if(downloadGroup.equals(global.getOldHyMtDownloadInfo())){
+                        //delete the old hy mt folder
+                        FileTools.deleteDir(new File(getFilesDir().getAbsolutePath() + "/Translation/HY-MT/"));
+                        //update the download status in the preferences
+                        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
+                        global.setFirstStart(true);
+                    }
+                    // Madlad
+                    if(downloadGroup.equals(global.getOldMadladDownloadInfo())){
+                        //delete the old madlad folder
+                        FileTools.deleteDir(new File(getFilesDir().getAbsolutePath() + "/Translation/Madlad/"));
+                        //update the download status in the preferences
+                        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
+                        global.setFirstStart(true);
+                    }
+                }
+
+                return global.isFirstStart();
             }
         }else{
             return true;

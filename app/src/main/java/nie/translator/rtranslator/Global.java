@@ -692,82 +692,11 @@ public class Global extends Application implements DefaultLifecycleObserver {
         });
     }
 
-    public DownloadGroupInfo getNllbDownloadInfo(){
-        String downloadFolder = getFilesDir().getAbsolutePath();
-        String baseUrl = "https://github.com/niedev/RTranslator/releases/download/2.0.0/";
-        return new DownloadGroupInfo(new DownloadInfo[]{
-                new DownloadInfo(
-                        "NLLB_cache_initializer.onnx",
-                        baseUrl + "NLLB_cache_initializer.onnx",
-                        downloadFolder,
-                        24000,
-                        true,
-                        false
-                ),
-                new DownloadInfo(
-                        "NLLB_decoder.onnx",
-                        baseUrl + "NLLB_decoder.onnx",
-                        downloadFolder,
-                        171000,
-                        true,
-                        false
-                ),
-                new DownloadInfo(
-                        "NLLB_embed_and_lm_head.onnx",
-                        baseUrl + "NLLB_embed_and_lm_head.onnx",
-                        downloadFolder,
-                        500000,
-                        true,
-                        false
-                ),
-                new DownloadInfo(
-                        "NLLB_encoder.onnx",
-                        baseUrl + "NLLB_encoder.onnx",
-                        downloadFolder,
-                        254000,
-                        true,
-                        false
-                ),
-        });
-    }
-
     public DownloadGroupInfo getInitialDownloadInfo(){
         String downloadFolder = getFilesDir().getAbsolutePath();
         String baseUrl = "https://github.com/niedev/RTranslator/releases/download/2.0.0/";
         String baseUrlAlt = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
         return new DownloadGroupInfo(new DownloadInfo[]{
-                /*new DownloadInfo(
-                        "NLLB_cache_initializer.onnx",
-                        baseUrl + "NLLB_cache_initializer.onnx",
-                        downloadFolder,
-                        24000,
-                        true,
-                        false
-                ),
-                new DownloadInfo(
-                        "NLLB_decoder.onnx",
-                        baseUrl + "NLLB_decoder.onnx",
-                        downloadFolder,
-                        171000,
-                        true,
-                        false
-                ),
-                new DownloadInfo(
-                        "NLLB_embed_and_lm_head.onnx",
-                        baseUrl + "NLLB_embed_and_lm_head.onnx",
-                        downloadFolder,
-                        500000,
-                        true,
-                        false
-                ),
-                new DownloadInfo(
-                        "NLLB_encoder.onnx",
-                        baseUrl + "NLLB_encoder.onnx",
-                        downloadFolder,
-                        254000,
-                        true,
-                        false
-                ),*/
                 new DownloadInfo(
                         "Whisper_cache_initializer.onnx",
                         baseUrlAlt + "Whisper_cache_initializer.onnx",
@@ -811,6 +740,140 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 new DownloadInfo(
                         "Whisper_initializer.onnx",
                         baseUrlAlt + "Whisper_initializer.onnx",
+                        downloadFolder,
+                        69,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "TranslationDictionaries.zip",
+                        baseUrlAlt + "TranslationDictionaries.zip",
+                        downloadFolder + "/Translation/",
+                        108000,
+                        false,
+                        true
+                ),
+        });
+    }
+
+
+
+    public DownloadGroupInfo getNllbDownloadInfo(){
+        String downloadFolder = getFilesDir().getAbsolutePath();
+        String baseUrl = "https://github.com/niedev/RTranslator/releases/download/2.0.0/";
+        return new DownloadGroupInfo(new DownloadInfo[]{
+                new DownloadInfo(
+                        "NLLB_cache_initializer.onnx",
+                        baseUrl + "NLLB_cache_initializer.onnx",
+                        downloadFolder,
+                        24000,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "NLLB_decoder.onnx",
+                        baseUrl + "NLLB_decoder.onnx",
+                        downloadFolder,
+                        171000,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "NLLB_embed_and_lm_head.onnx",
+                        baseUrl + "NLLB_embed_and_lm_head.onnx",
+                        downloadFolder,
+                        500000,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "NLLB_encoder.onnx",
+                        baseUrl + "NLLB_encoder.onnx",
+                        downloadFolder,
+                        254000,
+                        true,
+                        false
+                ),
+        });
+    }
+
+    public DownloadGroupInfo getOldHyMtDownloadInfo(){
+        String downloadFolder = getFilesDir().getAbsolutePath();
+        String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        return new DownloadGroupInfo(new DownloadInfo[]{
+                new DownloadInfo(
+                        "HY-MT.zip",
+                        baseUrl + "HY-MT.zip",
+                        downloadFolder + "/Translation/",
+                        1790000,
+                        true,
+                        true)
+        });
+    }
+
+    public DownloadGroupInfo getOldMadladDownloadInfo(){
+        String downloadFolder = getFilesDir().getAbsolutePath();
+        String baseUrl = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        return new DownloadGroupInfo(new DownloadInfo[]{
+                new DownloadInfo(
+                        "Madlad.zip",
+                        baseUrl + "Madlad.zip",
+                        downloadFolder + "/Translation/",
+                        1380000,
+                        true,
+                        true)
+
+        });
+    }
+
+    public DownloadGroupInfo getOldInitialDownloadInfo(){
+        String downloadFolder = getFilesDir().getAbsolutePath();
+        String baseUrl = "https://github.com/niedev/RTranslator/releases/download/2.0.0/";
+        String baseUrlAlt = "https://github.com/niedev/OnnxModelsEnhancer/releases/download/v1.0.0-beta/";
+        return new DownloadGroupInfo(new DownloadInfo[]{
+                new DownloadInfo(
+                        "Whisper_cache_initializer.onnx",
+                        baseUrl + "Whisper_cache_initializer.onnx",
+                        downloadFolder,
+                        14000,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "Whisper_cache_initializer_batch.onnx",
+                        baseUrl + "Whisper_cache_initializer_batch.onnx",
+                        downloadFolder,
+                        14000,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "Whisper_decoder.onnx",
+                        baseUrl + "Whisper_decoder.onnx",
+                        downloadFolder,
+                        173000,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "Whisper_detokenizer.onnx",
+                        baseUrl + "Whisper_detokenizer.onnx",
+                        downloadFolder,
+                        461,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "Whisper_encoder.onnx",
+                        baseUrl + "Whisper_encoder.onnx",
+                        downloadFolder,
+                        88000,
+                        true,
+                        false
+                ),
+                new DownloadInfo(
+                        "Whisper_initializer.onnx",
+                        baseUrl + "Whisper_initializer.onnx",
                         downloadFolder,
                         69,
                         true,

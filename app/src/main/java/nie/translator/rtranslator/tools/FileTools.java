@@ -11,6 +11,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.channels.FileChannel;
 
+import javax.annotation.Nullable;
+
 public class FileTools {
 
     public static void moveFile(File from, File to, MoveFileCallback callback) {
@@ -81,6 +83,55 @@ public class FileTools {
         int read;
         while ((read = in.read(buffer)) != -1) {
             out.write(buffer, 0, read);
+        }
+    }
+
+    public static boolean deleteFile(@Nullable File file) {
+        if(file != null) {
+            try {
+                return file.delete();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        return false;
+    }
+
+    public static void deleteDir(@Nullable File dir) {
+        if (dir != null) {
+            clearDir(dir);
+            try {
+                dir.delete();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public static void clearDir(@Nullable File dir){
+        if (dir != null) {
+            File[] children = dir.listFiles();
+            if (children == null) return;
+            for (File child : children) {
+                deleteRecursive(child);
+            }
+        }
+    }
+
+    private static boolean deleteRecursive(File target) {
+        if (target.isDirectory()) {
+            File[] children = target.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    deleteRecursive(child);
+                }
+            }
+        }
+        try {
+            return target.delete();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }
