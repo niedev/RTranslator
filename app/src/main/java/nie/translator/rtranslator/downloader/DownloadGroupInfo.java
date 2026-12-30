@@ -68,7 +68,8 @@ public class DownloadGroupInfo implements Parcelable{
             for(DownloadInfo info: downloadsInfo){
                 boolean found = false;
                 for(DownloadInfo infoTarget: downloadsInfoTarget){
-                    if(info.getDestinationCompletePath().equals(infoTarget.getDestinationCompletePath())){
+                    if(info.getDestinationCompletePath().equals(infoTarget.getDestinationCompletePath()) &&
+                            info.getUrl().equals(infoTarget.getUrl())){
                         found = true;
                     }
                 }

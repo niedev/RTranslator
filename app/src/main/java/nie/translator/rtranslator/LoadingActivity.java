@@ -220,8 +220,7 @@ public class LoadingActivity extends GeneralActivity {
             DownloadGroupInfo newDownloadGroup = global.getInitialDownloadInfo();
             for (int i = 0; i < newDownloadGroup.downloadsInfo.length; i++) {
                 DownloadInfo download = newDownloadGroup.downloadsInfo[i];
-                File file = new File(download.getDestinationCompletePath());
-                if (file.exists()) {
+                if (download.getName().contains("TranslationDictionaries")) {
                     download.setDownloadCompleted(true);
                     if (download.shouldUnzip()) download.setUnzipped(true);
                     if (download.shouldTestIntegrity()) download.setIntegrityTested(true);
