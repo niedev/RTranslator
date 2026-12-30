@@ -195,7 +195,7 @@
     <string name="description_fragment_download">現在 RTranslator 將下載翻譯和語音辨識所需的神經網路模型，完成後您可以開始使用應用程式（即使是離線狀態下）。</string>
     <string name="description_conversation">對話模式是 RTranslator 的主要功能，它允許您實時翻譯多個人之間的對話，為了更好的體驗，建議將藍牙耳機連接到手機，此外應用程式在背景運行和手機待機時也會繼續工作（然而，一些手機在應用程式背景運行時可能會有性能問題）</string>
     <string name="description_walkie_talkie">對講機模式是 RTranslator 的次要功能，它不支持實時翻譯，但設計成只需使用一部手機，它會自動檢測並將語音從一種語言翻譯成另一種語言，應用程式在背景運行和手機待機時也會繼續工作</string>
-    <string name="description_notice">RTranslator 使用 <a href="https://openai.com/index/whisper/">OpenAi 的 Whisper</a> 進行語音辨識，使用 <a href="https://ai.meta.com/research/no-language-left-behind/">Meta 的 NLLB</a> 進行翻譯，這些模型需要相當多的計算能力和至少 6GB 的記憶體來執行，所以請確保您使用的是現代智慧手機，以避免速度變慢或崩潰。更多有關 RTranslator 的資訊，請訪問應用程式的 GitHub 項目<a href="https://github.com/niedev/RTranslator">這裡</a></string>
+    <string name="description_notice">RTranslator 使用 <a href="https://openai.com/index/whisper/">OpenAI 的 Whisper</a> 進行語音辨識。翻譯方面，可在 <a href="https://hy.tencent.ai/model/open-source-model/detail?id=hy-mt15-18b">HY-MT</a>、Mozilla 的<a href="https://mozilla.github.io/translations/">翻譯模型</a>以及 Google 的 <a href="https://huggingface.co/google/madlad400-10b-mt">Madlad 400</a> 之間選擇。這些模型需要相當高的效能，且至少需要 4GB 記憶體才能執行，因此請確保使用較新的智慧型手機，以避免卡頓或當機。如需瞭解 RTranslator 的更多資訊，請<a href="https://github.com/niedev/RTranslator">點擊此處</a>前往該應用程式的 GitHub 專案。</string>
     <string name="description_download">正在下載 %1$s</string>
     <string name="description_transfer">正在將 %1$s 傳輸到內部記憶體</string>
     <string name="description_unzip">正在解壓縮 %1$s</string>

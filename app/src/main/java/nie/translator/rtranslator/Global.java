@@ -701,7 +701,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                         "Whisper_cache_initializer.onnx",
                         baseUrlAlt + "Whisper_cache_initializer.onnx",
                         downloadFolder,
-                        14000,
+                        13600,
                         true,
                         false
                 ),
@@ -709,7 +709,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                         "Whisper_cache_initializer_batch.onnx",
                         baseUrlAlt + "Whisper_cache_initializer_batch.onnx",
                         downloadFolder,
-                        14000,
+                        13600,
                         true,
                         false
                 ),
@@ -717,7 +717,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                         "Whisper_decoder.onnx",
                         baseUrlAlt + "Whisper_decoder.onnx",
                         downloadFolder,
-                        173000,
+                        172000,
                         true,
                         false
                 ),
@@ -725,7 +725,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                         "Whisper_detokenizer.onnx",
                         baseUrlAlt + "Whisper_detokenizer.onnx",
                         downloadFolder,
-                        461,
+                        462,
                         true,
                         false
                 ),
@@ -733,7 +733,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                         "Whisper_encoder.onnx",
                         baseUrlAlt + "Whisper_encoder.onnx",
                         downloadFolder,
-                        88000,
+                        88200,
                         true,
                         false
                 ),
@@ -741,7 +741,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                         "Whisper_initializer.onnx",
                         baseUrlAlt + "Whisper_initializer.onnx",
                         downloadFolder,
-                        69,
+                        66,
                         true,
                         false
                 ),
