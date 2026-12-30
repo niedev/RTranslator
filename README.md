@@ -74,6 +74,7 @@ Main changes of this version:
 - MLKit has been replaced with open-source alternatives ([FastText](https://github.com/facebookresearch/fasttext) and [Lingua](https://github.com/pemistahl/lingua)), making RTranslator 100% open source.
 - Various techniques have been added to improve translation quality, including: beam search, multilingual dictionaries, Tatoeba integration, and more.
 - Various improvements to WalkieTalkie and Conversation mode: Improved VAD, Bluetooth connection stability, Whisper accuracy (+12%), WalkieTalkie audio recognition and TTS management, and more.
+- Added dark theme.
 - The final version of the app will be released on Play Store and F-Droid.
 - A self-hosted web version of the app for text translation using Mozilla models has been released [here](https://github.com/niedev/RTranslator-Web).
 
