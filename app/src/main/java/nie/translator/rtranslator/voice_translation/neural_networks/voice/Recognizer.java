@@ -597,13 +597,14 @@ public class Recognizer extends NeuralNetworkApi {
                             }
                         }
 
-                        if(j >= maxTokens) {
-                            if (!finished1) {
+                        // The first three decoder calls consume prompt tokens, not speech.
+                        if (WhisperLimit.reached(j, decoderInitialInputIDs.length, maxTokens, MAX_TOKENS)) {
+                            if (!finished1 && max != eos) {
                                 Log.e("recognizer", "execution1 Hit Max Length");
                                 execution1HitMaxLength = true;
                                 max = eos;
                             }
-                            if (!finished2) {
+                            if (batchSize == 2 && !finished2 && max2 != eos) {
                                 Log.e("recognizer", "execution2 Hit Max Length");
                                 execution2HitMaxLength = true;
                                 max2 = eos;
