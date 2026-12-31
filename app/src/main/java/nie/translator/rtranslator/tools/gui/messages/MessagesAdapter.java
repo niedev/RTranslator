@@ -371,10 +371,15 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
         private void setText(String originalTextToBeTranslated, String text){
             if(originalTextToBeTranslated != null && !originalTextToBeTranslated.isEmpty()){
+                this.originalTextToBeTranslated.setVisibility(View.VISIBLE);
+                this.originalTextToBeTranslated.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_LTR);
+                this.originalTextToBeTranslated.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
                 this.originalTextToBeTranslated.setText(originalTextToBeTranslated);
             }else{
                 this.originalTextToBeTranslated.setVisibility(View.GONE);
             }
+            this.text.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_LTR);
+            this.text.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
             this.text.setText(text);
         }
 
