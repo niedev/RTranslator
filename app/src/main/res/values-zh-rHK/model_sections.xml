@@ -1,0 +1,4 @@
+<resources>
+    <string name="models_installed">已安裝</string>
+    <string name="models_available">可用</string>
+</resources>

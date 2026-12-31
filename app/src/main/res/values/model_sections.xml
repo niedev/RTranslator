@@ -1,0 +1,4 @@
+<resources>
+    <string name="models_installed">Installed</string>
+    <string name="models_available">Available</string>
+</resources>

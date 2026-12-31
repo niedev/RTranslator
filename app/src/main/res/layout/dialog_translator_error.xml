@@ -59,7 +59,7 @@
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="32dp"
-                android:text="There was an error loading the files of the models for translation, probably some files are corrupted, try restarting the app, if the problem persists then press the fix button to open the model manager page, where you can change model or re download the current one."
+                android:text="@string/error_models_loading_short"
                 app:layout_constraintBottom_toTopOf="@+id/fix_button"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

@@ -1,0 +1,4 @@
+<resources>
+    <string name="models_installed">Installerade</string>
+    <string name="models_available">Tillgängliga</string>
+</resources>

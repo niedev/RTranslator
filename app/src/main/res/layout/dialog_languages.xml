@@ -111,7 +111,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="32dp"
-            android:text="No languages found"
+            android:text="@string/dialog_no_languages"
             android:textAlignment="center"
             android:textColor="?attr/colorTextLevel6"
             android:textSize="16sp"

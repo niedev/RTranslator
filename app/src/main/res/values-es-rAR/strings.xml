@@ -1,0 +1,4 @@
+<resources>
+    <string name="title_activity_settings">Configuración</string>
+    <string name="delete">Borrar</string>
+</resources>

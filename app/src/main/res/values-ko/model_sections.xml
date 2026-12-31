@@ -1,0 +1,4 @@
+<resources>
+    <string name="models_installed">설치됨</string>
+    <string name="models_available">사용 가능</string>
+</resources>
