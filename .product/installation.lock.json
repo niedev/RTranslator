@@ -1,0 +1,43 @@
+{
+  "schema": "product-definition-as-code/installation-lock/v1alpha1",
+  "version": "0.26.1",
+  "providers": {
+    "copilot": {
+      "files": {
+        ".github/prompts/product-audit.prompt.md": "sha256:c1ee5af04b84328d6685c73f40ceff3ec3a6a4b8152ee1ce577cd869329e467a",
+        ".github/prompts/product-bind.prompt.md": "sha256:27560a3afedf0a1e6632c0cab9cb9277b2d2e80fd8b319e01d7dc7ded68d8ef5",
+        ".github/prompts/product-change.prompt.md": "sha256:e16acaf795a4eb5a16a5a2898b0f6a21fa14f908d49270cb7d78e6a101228a7e",
+        ".github/prompts/product-define.prompt.md": "sha256:e98562ca8a41a479cf27495eb8f1ec7bbce0691f97262fe8ab4d08907a4b807e",
+        ".github/prompts/product-explore.prompt.md": "sha256:1af1927098d5da16a4e8da40cddd7e00284dcc64f6580f860709ebb9476a9033",
+        ".github/prompts/product-impact.prompt.md": "sha256:4a8c807562b38e30ebca47572f49e7b1407f7f42c205fc2719dd73b8a413b1a4",
+        ".github/prompts/product-recover.prompt.md": "sha256:ff44744caed203b1ca57bc810938de043a461cb0f00cfa1683e07167f5caf5ea",
+        ".github/prompts/product-refine.prompt.md": "sha256:01ec76111303aaae3fcd1767cd899d8ba42f26248d609504a34afbd941d96774",
+        ".github/skills/analyze-product-change/references/change-template-guide.md": "sha256:cf6f5a8eb5a83e288d46585a80b065bb4beb8b8a1794dbb8029bc20529a71753",
+        ".github/skills/analyze-product-change/references/operations-checklist.md": "sha256:794847f99daebf337461e9c276082b66564bd08610f6ad4629807dff82e31f29",
+        ".github/skills/analyze-product-change/SKILL.md": "sha256:b7d973bda5d9aa2125d297619c1b60105af4e6f46b64681eed1d09abefb93a1f",
+        ".github/skills/audit-product-model/references/diagnostic-codes.md": "sha256:96740a650de6ffe54d9ac38b995d304597020fc0e837d786218b002d2e231358",
+        ".github/skills/audit-product-model/references/finding-classification.md": "sha256:7f3bbedb6584743bc48778d652889fa33cbc4c25eb89db5a7b9d0a8775f87cdb",
+        ".github/skills/audit-product-model/references/id-suffix-migration.md": "sha256:4a974854ab6fc0d6dd41d1188f5daddd50918a13523c5643da86848e9b9a4925",
+        ".github/skills/audit-product-model/SKILL.md": "sha256:79a6879ac80e2913eda1bdde6e115c39b4f8d6fe60c5553bb5adbe6269ae5f5d",
+        ".github/skills/bind-consumers/references/openspec.md": "sha256:447f3df5adb62f0474c433778c742c49f18af28219677f51bfc8abdc5fc0108c",
+        ".github/skills/bind-consumers/references/speckit.md": "sha256:4ed5921d0befcdacd0d0bfd834326304aa111d0d00e8a13db4fcf283f95fae3e",
+        ".github/skills/bind-consumers/SKILL.md": "sha256:12a07344c84490a02da846ca3b3feed5114fb879a12c4092afeabe1aefd47028",
+        ".github/skills/define-product/references/authoring-order.md": "sha256:44e640d986e947b17c186e88fdcc7d5011efe327a3b6ed79b449ae211758ef95",
+        ".github/skills/define-product/SKILL.md": "sha256:31c3ebababdd86ade44366a4e2b3c70bebf822e916caf5f18fdb33ef2a2d64e5",
+        ".github/skills/explore-product/references/exploration-heuristics.md": "sha256:1c300e90284b75815abd17acac716853861d5d0bbe68ae168c7164996587f4af",
+        ".github/skills/explore-product/SKILL.md": "sha256:e34728206fce997ef09b14ef483db5b3e9736105625d6e6625a75f06fa06143e",
+        ".github/skills/recover-product/references/artifact-extraction.md": "sha256:af43ff3c7f4ff4f67b1815d2545b67c4412984c6f58615404b8a5ed2d890b088",
+        ".github/skills/recover-product/references/completion-criteria.md": "sha256:6cfb2a2287d250d4382f5556e6332e7e042ef11178fc09669ca15782d5ac3370",
+        ".github/skills/recover-product/references/evidence-classification.md": "sha256:0fa9f0c25675e714e424b255db6a278776b98ba5ef7299a986ef5d3d91bc63a8",
+        ".github/skills/recover-product/references/evidence-sources.md": "sha256:54a0990937b19f56692d2a2ed7b778161cedf2487d7dd7b272a274f39bd3caba",
+        ".github/skills/recover-product/references/provenance-format.md": "sha256:f3f912662ba172e06bc69b389f4e033f583af964ac9e85510fa041f0880f6f4c",
+        ".github/skills/recover-product/references/reconciliation.md": "sha256:686127f2aaaf323940472fb2d0bc7e630a3a38261972413d31c5440568f48241",
+        ".github/skills/recover-product/references/recovery-workflow.md": "sha256:bc55d7cc9c2ee655bcd14222a101886a73a053de761d923c7a293187f25594ed",
+        ".github/skills/recover-product/SKILL.md": "sha256:289e929b856a7a1ea97d63ded44756cb64e92982a07c495b32cf91109b2f3d67",
+        ".github/skills/refine-product/references/host-adapter.md": "sha256:1432f69d2f951c5b881422fcfb2bb962715709d1af42654827a89671318e88a1",
+        ".github/skills/refine-product/references/question-writing.md": "sha256:8bc6839fd3aee69854bfaba7c3f58c1616db8f604cbb9ccf829a79dfa49de528",
+        ".github/skills/refine-product/SKILL.md": "sha256:71b86198407378d6ecc3a31bc249ad1120c100e2d0f6ddb7170c99e547e0b9f0"
+      }
+    }
+  }
+}
