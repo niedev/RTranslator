@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">মূল ভাষায় অনুবাদ করুন</string>
+    <string name="check_pending">বিপরীত অনুবাদ…</string>
+    <string name="check_result">মূল লেখা\n%1$s\n\nবিপরীত অনুবাদ\n%2$s</string>
+</resources>

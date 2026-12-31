@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Тарҷумаи баръакс</string>
+    <string name="check_pending">Тарҷумаи баръакс…</string>
+    <string name="check_result">Матни аслӣ\n%1$s\n\nТарҷумаи баръакс\n%2$s</string>
+</resources>

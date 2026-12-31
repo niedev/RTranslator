@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Yza terjime et</string>
+    <string name="check_pending">Yza terjime…</string>
+    <string name="check_result">Asyl tekst\n%1$s\n\nYza terjime\n%2$s</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">واپس ترجمہ کریں</string>
+    <string name="check_pending">واپسی ترجمہ…</string>
+    <string name="check_result">اصل متن\n%1$s\n\nواپسی ترجمہ\n%2$s</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Terjemahkan kembali</string>
+    <string name="check_pending">Terjemahan balik…</string>
+    <string name="check_result">Teks asli\n%1$s\n\nTerjemahan balik\n%2$s</string>
+</resources>

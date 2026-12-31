@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Qayta tarjima qilish</string>
+    <string name="check_pending">Teskari tarjima…</string>
+    <string name="check_result">Asl matn\n%1$s\n\nTeskari tarjima\n%2$s</string>
+</resources>

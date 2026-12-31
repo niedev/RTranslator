@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">แปลกลับ</string>
+    <string name="check_pending">คำแปลย้อนกลับ…</string>
+    <string name="check_result">ข้อความต้นฉบับ\n%1$s\n\nคำแปลย้อนกลับ\n%2$s</string>
+</resources>

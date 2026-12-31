@@ -566,6 +566,7 @@ public class Global extends Application implements DefaultLifecycleObserver {
                 int index = downloads.indexOf(langDownloadInfo.downloadGroupInfo);
                 if (index != -1 && downloads.get(index).isAllDownloadCompleted()) {
                     if(langDownloadInfo.lang.equalsLanguage(new CustomLocale(this, "zho"))){
+                        mozillaInstalledLanguages.add(CustomLocale.getInstance(this, "zho-HKG"));
                         mozillaInstalledLanguages.add(CustomLocale.getInstance(this, "zho-TWN"));  //traditional Chinese will be available together with simplified Chinese (we use the same model for both).
                     }
                     mozillaInstalledLanguages.add(langDownloadInfo.lang);

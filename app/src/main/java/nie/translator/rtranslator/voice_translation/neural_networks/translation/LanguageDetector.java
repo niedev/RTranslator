@@ -165,22 +165,22 @@ public class LanguageDetector {
 
     private String getChineseVariant(String text, CustomLocale[] languages){
         boolean containsSimplifiedChinese = false;
-        boolean containsTraditionChinese = false;
+        String traditional = null;
         for (CustomLocale lang : languages) {
-            if (lang.getCompleteCode().equalsIgnoreCase("zho-TWN")) {
-                containsTraditionChinese = true;
+            if (lang.isTraditionalChinese()) {
+                traditional = lang.getCompleteCode();
             } else if (lang.getCompleteCode().equalsIgnoreCase("zho")) {
                 containsSimplifiedChinese = true;
             }
         }
-        if(containsSimplifiedChinese && containsTraditionChinese){
+        if(containsSimplifiedChinese && traditional != null){
             if(ZhConverterUtil.isTraditional(text)){
-                return "zho-TWN";
+                return traditional;
             }else{
                 return "zho";
             }
-        } else if(containsTraditionChinese) {
-            return "zho-TWN";
+        } else if(traditional != null) {
+            return traditional;
         }else if(containsSimplifiedChinese){
             return "zho";
         }

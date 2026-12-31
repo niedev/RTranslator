@@ -72,6 +72,8 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
 
     public static CustomLocale getInstance(@Nullable Context context, String code) {
         CustomLocale locale = null;
+        if ("zho-HKG".equals(code)) code = "zho-HK";
+        if ("zho-TWN".equals(code)) code = "zho-TW";
         String[] languageCode = code.split("-");
         if (languageCode.length == 1) {
             locale = new CustomLocale(context, new Locale(languageCode[0]));
@@ -153,6 +155,10 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
         }
     }
 
+    public boolean isTraditionalChinese() {
+        return "zho".equals(getCode()) && ("TWN".equals(getISO3Country()) || "HKG".equals(getISO3Country()));
+    }
+
     public String getCompleteCode() {
         final StringBuilder language = new StringBuilder(locale.getISO3Language());
         final String country = locale.getISO3Country();
@@ -222,9 +228,11 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
         if(showVariant) {
             // for Chinese we distinguish the variants
             if (getCompleteCode().equals("zho")) {
-                name = ULocale.forLanguageTag("zh-Hans").getDisplayName();
+                name = ULocale.forLanguageTag("zh-Hans-CN").getDisplayName();
             } else if (getCompleteCode().equals("zho-TWN")) {
-                name = ULocale.forLanguageTag("zh-Hant").getDisplayName();
+                name = ULocale.forLanguageTag("zh-Hant-TW").getDisplayName();
+            } else if (getCompleteCode().equals("zho-HKG")) {
+                name = ULocale.forLanguageTag("zh-Hant-HK").getDisplayName();
             }
         }
         if(name.length() <= 3){  //if the name of the language is not provided by the locale (in this case we will have the 3 letter language code)

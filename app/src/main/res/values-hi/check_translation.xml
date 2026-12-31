@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">मूल भाषा में अनुवाद करें</string>
+    <string name="check_pending">वापसी अनुवाद…</string>
+    <string name="check_result">मूल पाठ\n%1$s\n\nवापसी अनुवाद\n%2$s</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Geri çevir</string>
+    <string name="check_pending">Geri çeviri…</string>
+    <string name="check_result">Özgün metin\n%1$s\n\nGeri çeviri\n%2$s</string>
+</resources>

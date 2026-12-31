@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">უკუთარგმნა</string>
+    <string name="check_pending">უკუთარგმანი…</string>
+    <string name="check_result">საწყისი ტექსტი\n%1$s\n\nუკუთარგმანი\n%2$s</string>
+</resources>

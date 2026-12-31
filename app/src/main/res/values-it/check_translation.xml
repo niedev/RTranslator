@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Ritraduci nella lingua originale</string>
+    <string name="check_pending">Ritraduzione in corso…</string>
+    <string name="check_result">Testo originale\n%1$s\n\nTraduzione inversa\n%2$s</string>
+</resources>
