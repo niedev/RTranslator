@@ -1,0 +1,5 @@
+<resources>
+    <string name="voice_data_title">Install offline voices</string>
+    <string name="voice_data_summary">Choose a voice in your speech engine, then restart RTranslator. Available languages depend on the engine.</string>
+    <string name="voice_data_unavailable">Open text-to-speech settings on your device to manage voices.</string>
+</resources>

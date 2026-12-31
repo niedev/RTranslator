@@ -94,6 +94,15 @@ public class TTS {
 
     public int speak(CharSequence text, int queueMode, Bundle params, String utteranceId) {
         if (isActive()) {
+            // Callers skip setLanguage when the current locale already matches.
+            Voice current = tts.getVoice();
+            if (current != null && current.getLocale() != null && current.isNetworkConnectionRequired()
+                    && isPersian(current.getLocale())) {
+                Voice local = preferredPersianVoice(tts.getVoices(), current.getLocale().getCountry());
+                if (local != null) {
+                    tts.setVoice(local);
+                }
+            }
             return tts.speak(text, queueMode, params, utteranceId);
         }
         return TextToSpeech.ERROR;
@@ -125,7 +134,7 @@ public class TTS {
     public int setLanguage(CustomLocale loc, Context context) {
         if (isActive()) {
             Locale requested = loc.getLocale();
-            if ("fa".equals(requested.getLanguage()) || "fas".equals(requested.getLanguage())) {
+            if (isPersian(requested)) {
                 Voice best = preferredPersianVoice(tts.getVoices(), requested.getCountry());
                 if (best != null && tts.setVoice(best) == TextToSpeech.SUCCESS) {
                     return TextToSpeech.LANG_AVAILABLE;
@@ -135,6 +144,10 @@ public class TTS {
             return tts.setLanguage(new Locale(requested.getLanguage()));
         }
         return TextToSpeech.ERROR;
+    }
+
+    private static boolean isPersian(Locale locale) {
+        return "fa".equals(locale.getLanguage()) || "fas".equals(locale.getLanguage());
     }
 
     private static Voice preferredPersianVoice(Set<Voice> voices, String country) {
@@ -148,8 +161,7 @@ public class TTS {
                     || (voice.getFeatures() != null && voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))) {
                 continue;
             }
-            String language = voice.getLocale().getLanguage();
-            if (!"fa".equals(language) && !"fas".equals(language)) {
+            if (!isPersian(voice.getLocale())) {
                 continue;
             }
             if (best == null || betterVoice(voice, best, region)) {

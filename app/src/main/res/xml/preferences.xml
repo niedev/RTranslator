@@ -77,6 +77,11 @@
             android:title="@string/preference_title_tts"
             android:summary="@string/preference_description_tts"
             app:iconSpaceReserved="false" />
+        <androidx.preference.Preference
+            android:key="installVoiceData"
+            android:title="@string/voice_data_title"
+            android:summary="@string/voice_data_summary"
+            app:iconSpaceReserved="false" />
     </androidx.preference.PreferenceCategory>
     <androidx.preference.PreferenceCategory
         android:key="AdvancedCategory"

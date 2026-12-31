@@ -157,6 +157,20 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         });
 
+        Preference voices = findPreference("installVoiceData");
+        voices.setOnPreferenceClickListener(preference -> {
+            try {
+                startActivity(new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA));
+            } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+                try {
+                    startActivity(new Intent("com.android.settings.TTS_SETTINGS"));
+                } catch (android.content.ActivityNotFoundException | SecurityException missing) {
+                    Toast.makeText(requireContext(), R.string.voice_data_unavailable, Toast.LENGTH_LONG).show();
+                }
+            }
+            return true;
+        });
+
         // link models manager initialization
         Preference modelsManagerPreference = findPreference("modelsManager");
         modelsManagerPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {

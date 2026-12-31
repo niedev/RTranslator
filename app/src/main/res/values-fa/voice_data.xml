@@ -1,0 +1,5 @@
+<resources>
+    <string name="voice_data_title">نصب صداهای آفلاین</string>
+    <string name="voice_data_summary">در موتور گفتار دستگاه یک صدا انتخاب کنید و سپس RTranslator را دوباره باز کنید. وجود صدای فارسی به موتور گفتار بستگی دارد.</string>
+    <string name="voice_data_unavailable">برای مدیریت صداها، تنظیمات تبدیل متن به گفتار دستگاه را باز کنید.</string>
+</resources>
