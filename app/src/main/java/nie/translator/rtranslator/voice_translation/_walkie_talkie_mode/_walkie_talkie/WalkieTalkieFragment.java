@@ -131,6 +131,16 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
         settingsButton = view.findViewById(R.id.settingsButton);
         progressBar = view.findViewById(R.id.progressBar);
         description.setText(R.string.description_walkie_talkie);
+        android.widget.TextView tableToggle = view.findViewById(R.id.title);
+        tableToggle.setText(R.string.table_enter);
+        tableToggle.setOnClickListener(v -> {
+            View panels = view.findViewById(R.id.tablePanels);
+            boolean enter = panels.getVisibility() != View.VISIBLE;
+            panels.setVisibility(enter ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.include4).setVisibility(enter ? View.INVISIBLE : View.VISIBLE);
+            tableToggle.setText(enter ? R.string.table_exit : R.string.table_enter);
+            refreshTable();
+        });
         deactivateInputs(DeactivableButton.DEACTIVATED_FOR_WAIT_ENGINE);
         //container.setVisibility(View.INVISIBLE);  //we make the UI invisible until the restore of the attributes from the service (to avoid instant changes of the UI).
         Global globalApp = (Global) requireActivity().getApplication();
@@ -139,6 +149,44 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
                 + globalApp.getFirstLanguage(true).getDisplayName() + " " + getResources().getString(R.string.to) + " "
                 + globalApp.getSecondLanguage(true).getDisplayName();
         view.setAccessibilityPaneTitle(accessibilityBrief);
+    }
+
+    private void refreshTable() {
+        View root = getView();
+        if (root == null || root.findViewById(R.id.tablePanels).getVisibility() != View.VISIBLE) {
+            return;
+        }
+        Global app = (Global) requireActivity().getApplication();
+        CustomLocale first = app.getFirstLanguage(true);
+        CustomLocale second = app.getSecondLanguage(true);
+        if (first == null || second == null) {
+            return;
+        }
+        String near = first.getDisplayName();
+        String far = second.getDisplayName();
+        if (mAdapter != null && mAdapter.getItemCount() > 0) {
+            GuiMessage last = mAdapter.getMessage(mAdapter.getItemCount() - 1);
+            if (last != null && !last.isError() && last.getMessage() != null
+                    && last.getSourceLanguage() != null && last.getContentLanguage() != null) {
+                String original = last.getMessage().getTextToTranslate();
+                String translated = last.getMessage().getText();
+                if (original == null) original = "";
+                if (translated == null) translated = "";
+                if (first.equalsLanguage(last.getSourceLanguage()) && second.equalsLanguage(last.getContentLanguage())) {
+                    near = original;
+                    far = translated;
+                } else if (second.equalsLanguage(last.getSourceLanguage()) && first.equalsLanguage(last.getContentLanguage())) {
+                    near = translated;
+                    far = original;
+                }
+            }
+        }
+        android.widget.TextView top = root.findViewById(R.id.tableFar);
+        android.widget.TextView bottom = root.findViewById(R.id.tableNear);
+        top.setText(far);
+        bottom.setText(near);
+        ((android.widget.ScrollView) top.getParent()).scrollTo(0, 0);
+        ((android.widget.ScrollView) bottom.getParent()).scrollTo(0, 0);
     }
 
     private String getViewName(View view) {
@@ -428,6 +476,7 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
                     }
                 });
                 mRecyclerView.setAdapter(mAdapter);
+                refreshTable();
                 Log.d("restore_attributes", "adapter");
                 // restore microphone and sound status
                 boolean animate = true;
@@ -660,6 +709,7 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
         // change language displayed
         firstLanguageSelector.setText(language.getDisplayName());
         leftMicLanguage.setText(language.getDisplayName());
+        refreshTable();
     }
 
     private void setSecondLanguage(CustomLocale language) {
@@ -670,6 +720,7 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
         // change language displayed
         secondLanguageSelector.setText(language.getDisplayName());
         rightMicLanguage.setText(language.getDisplayName());
+        refreshTable();
     }
 
     private void setManualMicClickListenerForAccessibility(ButtonMic buttonMic, Global.LanguageNumber languageNumber){
@@ -872,6 +923,7 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
                     }
                     mAdapter.addMessage(message);
                 }
+                refreshTable();
             }
         }
 
