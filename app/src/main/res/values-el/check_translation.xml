@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Αντίστροφη μετάφραση</string>
+    <string name="check_pending">Αντίστροφη μετάφραση…</string>
+    <string name="check_result">Αρχικό κείμενο\n%1$s\n\nΑντίστροφη μετάφραση\n%2$s</string>
+</resources>

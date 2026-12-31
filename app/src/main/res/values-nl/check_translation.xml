@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Terugvertalen</string>
+    <string name="check_pending">Terugvertaling…</string>
+    <string name="check_result">Oorspronkelijke tekst\n%1$s\n\nTerugvertaling\n%2$s</string>
+</resources>

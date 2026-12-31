@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">မူရင်းဘာသာသို့ ပြန်ဆိုရန်</string>
+    <string name="check_pending">မူရင်းဘာသာသို့ ပြန်ဆိုချက်…</string>
+    <string name="check_result">မူရင်းစာသား\n%1$s\n\nမူရင်းဘာသာသို့ ပြန်ဆိုချက်\n%2$s</string>
+</resources>

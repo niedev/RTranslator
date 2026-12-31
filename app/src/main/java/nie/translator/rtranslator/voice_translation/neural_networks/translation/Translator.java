@@ -975,10 +975,13 @@ public class Translator extends NeuralNetworkApi {
                         synchronized (langResourcesLock) {
                             if (finalResult == null) {
                                 String text = textToTranslate;
-                                if (inputLanguage.getISO3Country().equalsIgnoreCase("TWN")) {
+                                if (inputLanguage.isTraditionalChinese()) {
                                     text = ZhConverterUtil.toSimple(textToTranslate);  // if the input is traditional Chinese, we convert it to simplified (like the model we have)
                                 }
+                                text = ThaiInput.forMozilla(inputLanguage.getCode(), outputLanguage.getCode(), text);
                                 finalResult = BergamotTranslator.translateMultiple(new String[]{text}, inputLanguage, outputLanguage)[0];
+                                finalResult = TurkishNegation.correct(inputLanguage.getCode(),
+                                        outputLanguage.getCode(), text, finalResult);
                             } else {
                                 isTatoebaResult = true;
                             }
@@ -995,7 +998,7 @@ public class Translator extends NeuralNetworkApi {
                 } else {
                     resultType = TranslateListener.ResultType.NORMAL;
                 }
-                if(outputLanguage.getISO3Country().equalsIgnoreCase("TWN")){
+                if(outputLanguage.isTraditionalChinese()){
                     if(performMode != HY_MT || resultType != TranslateListener.ResultType.NORMAL){
                         long time = System.currentTimeMillis();
                         //we translate the result and the eventual synonyms from simplified Chinese to traditional
@@ -1013,7 +1016,7 @@ public class Translator extends NeuralNetworkApi {
                 if(inputLanguage.getCode().equals("zho") && !inputLanguage.getISO3Country().equals(outputLanguage.getISO3Country())){
                     long time = System.currentTimeMillis();
                     //if the languages are Chinese and the country is different we use OpenCC to translate simplified to traditional Chinese or vice versa
-                    if(outputLanguage.getISO3Country().equalsIgnoreCase("TWN")) {
+                    if(outputLanguage.isTraditionalChinese()) {
                         finalResult = ZhConverterUtil.toTraditional(textToTranslate);
                     }else{
                         finalResult = ZhConverterUtil.toSimple(textToTranslate);
@@ -1139,7 +1142,7 @@ public class Translator extends NeuralNetworkApi {
                 } else {
                     outputText = joinedStringOutput[0] + " " + translatedText;
                 }
-                if(outputLanguage.getISO3Country().equalsIgnoreCase("TWN") && mode != HY_MT) {
+                if(outputLanguage.isTraditionalChinese() && mode != HY_MT) {
                     outputText = ZhConverterUtil.toTraditional(outputText);
                 }
                 if (saveResults && !Thread.currentThread().isInterrupted()) {
@@ -2069,6 +2072,7 @@ public class Translator extends NeuralNetworkApi {
     private HyLanguageInfo getHyLanguageInfo(CustomLocale language){
         String languageCode = language.getCompleteCode();
         HyLanguageInfo hyLanguageInfo = hyLanguagesInfo.get(languageCode);
+        if (hyLanguageInfo == null) hyLanguageInfo = hyLanguagesInfo.get(language.getCode());
         if (hyLanguageInfo == null) {
             Log.e("error", "Error Converting Language code " + languageCode + " to HY language info");
             return new HyLanguageInfo(languageCode, languageCode);
@@ -2165,7 +2169,7 @@ public class Translator extends NeuralNetworkApi {
             for (int i = 0; i < listCodes.getLength(); i++) {
                 String langCode = listCodes.item(i).getTextContent();
                 int langSize = Integer.parseInt(listSizes.item(i).getTextContent());
-                if(!langCode.equals("zho-TWN")) {   //traditional Chinese will not be displayed as a separate language to download, but it will be available together with simplified Chinese (we use the same model for both).
+                if(!langCode.equals("zho-TWN") && !langCode.equals("zho-HKG")) {   //traditional Chinese will not be displayed as a separate language to download, but it will be available together with simplified Chinese (we use the same model for both).
                     languages.add(new MozillaLanguageInfo(CustomLocale.getInstance(context, langCode), langSize));
                 }
             }

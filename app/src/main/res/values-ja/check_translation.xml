@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">元の言語に再翻訳</string>
+    <string name="check_pending">逆翻訳…</string>
+    <string name="check_result">原文\n%1$s\n\n逆翻訳\n%2$s</string>
+</resources>

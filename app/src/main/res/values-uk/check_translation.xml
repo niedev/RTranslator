@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Перекласти назад</string>
+    <string name="check_pending">Зворотний переклад…</string>
+    <string name="check_result">Оригінал\n%1$s\n\nЗворотний переклад\n%2$s</string>
+</resources>

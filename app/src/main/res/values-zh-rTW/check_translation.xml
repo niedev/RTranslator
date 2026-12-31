@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">翻回原文語言</string>
+    <string name="check_pending">正在回譯…</string>
+    <string name="check_result">原文\n%1$s\n\n回譯結果\n%2$s</string>
+</resources>

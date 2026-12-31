@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">بېرته وژباړئ</string>
+    <string name="check_pending">بېرته ژباړه…</string>
+    <string name="check_result">اصلي متن\n%1$s\n\nبېرته ژباړه\n%2$s</string>
+</resources>

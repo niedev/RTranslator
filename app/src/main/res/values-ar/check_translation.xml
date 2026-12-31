@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">ترجمة عكسية</string>
+    <string name="check_pending">الترجمة العكسية…</string>
+    <string name="check_result">النص الأصلي\n%1$s\n\nالترجمة العكسية\n%2$s</string>
+</resources>

@@ -251,6 +251,11 @@
         <code_mozilla>zh</code_mozilla>
         <size>82600</size>
     </language>
+    <language>
+        <code>zho-HKG</code>
+        <code_mozilla>zh</code_mozilla>
+        <size>82600</size>
+    </language>
     <!--<language>
         <code_mozilla>zh_hant</code_mozilla>
     </language> todo: make traditional chinese model work -->

@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Zurückübersetzen</string>
+    <string name="check_pending">Rückübersetzung…</string>
+    <string name="check_result">Originaltext\n%1$s\n\nRückübersetzung\n%2$s</string>
+</resources>

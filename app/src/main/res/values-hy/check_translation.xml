@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Հետ թարգմանել</string>
+    <string name="check_pending">Հետադարձ թարգմանություն…</string>
+    <string name="check_result">Բնագիր\n%1$s\n\nՀետադարձ թարգմանություն\n%2$s</string>
+</resources>

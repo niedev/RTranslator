@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">Subiza mu rurimi rw’umwimerere</string>
+    <string name="check_pending">Ubuhinduzi busubiye mu rurimi rw’umwimerere…</string>
+    <string name="check_result">Umwandiko w’umwimerere\n%1$s\n\nUbuhinduzi busubiye mu rurimi rw’umwimerere\n%2$s</string>
+</resources>

@@ -182,6 +182,11 @@
         <zh_name>繁体中文</zh_name>
     </language>
     <language>
+        <code>zho-HKG</code>
+        <en_name>Traditional Chinese (Hong Kong)</en_name>
+        <zh_name>香港繁体中文</zh_name>
+    </language>
+    <language>
         <code>tur</code>
         <en_name>Turkish</en_name>
         <zh_name>土耳其语</zh_name>

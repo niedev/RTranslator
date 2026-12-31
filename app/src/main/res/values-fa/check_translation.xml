@@ -1,0 +1,5 @@
+<resources>
+    <string name="check_translation">ترجمهٔ برگشتی</string>
+    <string name="check_pending">در حال ترجمه به زبان اصلی…</string>
+    <string name="check_result">متن اصلی\n%1$s\n\nترجمهٔ برگشتی\n%2$s</string>
+</resources>
