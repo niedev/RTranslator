@@ -823,6 +823,7 @@ public class Recognizer extends NeuralNetworkApi {
     }
 
     public int getLanguageID(String language){
+        language = PersianTranscript.whisperCode(language);
         if(language.length() > 2){
             language = getWhisperLanguageCode(language);
         }
