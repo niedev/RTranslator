@@ -643,7 +643,7 @@ public class Recognizer extends NeuralNetworkApi {
                         }
 
                         finalText = correctText(finalText, data.language);
-                        if(data.language.getISO3Country().equalsIgnoreCase("TWN")){
+                        if(WhisperLocale.usesTraditionalScript(data.language.getCompleteCode())){
                             //we translate the result from simplified Chinese to traditional
                             finalText = ZhConverterUtil.toTraditional(finalText);
                         }
@@ -675,12 +675,12 @@ public class Recognizer extends NeuralNetworkApi {
                         }
 
                         firstText = correctText(firstText, data.language);
-                        if(data.language.getISO3Country().equalsIgnoreCase("TWN")){
+                        if(WhisperLocale.usesTraditionalScript(data.language.getCompleteCode())){
                             //we translate the result from simplified Chinese to traditional
                             firstText = ZhConverterUtil.toTraditional(firstText);
                         }
                         secondText = correctText(secondText, data.language2);
-                        if(data.language2.getISO3Country().equalsIgnoreCase("TWN")){
+                        if(WhisperLocale.usesTraditionalScript(data.language2.getCompleteCode())){
                             //we translate the result from simplified Chinese to traditional
                             secondText = ZhConverterUtil.toTraditional(secondText);
                         }
@@ -824,7 +824,7 @@ public class Recognizer extends NeuralNetworkApi {
     }
 
     public int getLanguageID(String language){
-        language = PersianTranscript.whisperCode(language);
+        language = WhisperLocale.whisperCode(language);
         if(language.length() > 2){
             language = getWhisperLanguageCode(language);
         }
