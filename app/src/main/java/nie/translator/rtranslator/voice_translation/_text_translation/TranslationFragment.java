@@ -80,6 +80,51 @@ public class TranslationFragment extends Fragment {
     private TextView conversationButtonText;
     private EditText inputText;
     private EditText outputText;
+    private android.app.AlertDialog checkDialog;
+    private View checkButton;
+
+    private void offerCheck(String original, String result, CustomLocale source, CustomLocale target) {
+        if (source == null || target == null || source.equalsLanguage(target)
+                || result == null || result.trim().isEmpty()) {
+            checkButton.setVisibility(View.GONE);
+            return;
+        }
+        checkButton.setVisibility(View.VISIBLE);
+        checkButton.setOnClickListener(v -> {
+            Translator engine = global.getTranslator();
+            if (engine == null || engine.isTranslating() || checkDialog != null) {
+                return;
+            }
+            android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.check_translation)
+                    .setMessage(R.string.check_pending)
+                    .setPositiveButton(android.R.string.ok, null).create();
+            checkDialog = dialog;
+            dialog.setOnDismissListener(d -> {
+                if (checkDialog == dialog) checkDialog = null;
+            });
+            dialog.show();
+            engine.translateQueued(result, target, source, global.getBeamSize(),
+                    Global.RTranslatorMode.TEXT_TRANSLATION_MODE, new Translator.TranslateListener() {
+                @Override
+                public void onTranslatedText(String input, String text, String[] synonyms, long id,
+                                             boolean isFinal, ResultType type, CustomLocale from, CustomLocale to) {
+                    if (isFinal && checkDialog == dialog && isAdded()) {
+                        dialog.setMessage(getString(R.string.check_result, original, text));
+                    }
+                }
+
+                @Override
+                public void onFailure(int[] reasons, long value) {
+                    v.post(() -> {
+                        if (checkDialog == dialog && isAdded()) {
+                            dialog.setMessage(getString(R.string.error_translating));
+                        }
+                    });
+                }
+            });
+        });
+    }
     private MaterialButton firstLanguageSelector;
     private MaterialButton secondLanguageSelector;
     private AppCompatImageButton invertLanguagesButton;
@@ -164,6 +209,7 @@ public class TranslationFragment extends Fragment {
         conversationButtonText = view.findViewById(R.id.textButton2);
         inputText = view.findViewById(R.id.multiAutoCompleteTextView);
         outputText = view.findViewById(R.id.multiAutoCompleteTextView2);
+        checkButton = view.findViewById(R.id.checkTranslation);
         lineSeparator = view.findViewById(R.id.lineSeparator);
         toolbarContainer = view.findViewById(R.id.toolbarTranslatorContainer);
         title = view.findViewById(R.id.title2);
@@ -227,7 +273,9 @@ public class TranslationFragment extends Fragment {
         translateListener = new Translator.TranslateListener() {
             @Override
             public void onTranslatedText(String textToTranslate, String translatedText, String[] synonyms, long resultID, boolean isFinal, ResultType resultType, CustomLocale inputLanguage, CustomLocale outputLanguage) {
+                checkButton.setVisibility(View.GONE);
                 outputText.setText(translatedText);
+                if (isFinal) offerCheck(textToTranslate, translatedText, inputLanguage, outputLanguage);
                 if(isFinal){
                     //eventually we show result type text
                     if(resultType != ResultType.NORMAL){
@@ -453,6 +501,7 @@ public class TranslationFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable s) {
+                checkButton.setVisibility(View.GONE);
                 if(!isRestoringOutputText) {
                     //we eventually make the result type disappear
                     if (isOutputTypeVisible) {
@@ -568,6 +617,7 @@ public class TranslationFragment extends Fragment {
             if (lastOutputText != null) {
                 isRestoringOutputText = true;
                 outputText.setText(lastOutputText.getMessage().getText());
+                checkButton.setVisibility(View.GONE);
             }
             //we attach the translate listener
             global.getTranslator().addCallback(translateListener);
@@ -954,6 +1004,10 @@ public class TranslationFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
+        if (checkDialog != null) {
+            checkDialog.dismiss();
+            checkDialog = null;
+        }
         if(getView() != null) {
             getView().getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
         }
