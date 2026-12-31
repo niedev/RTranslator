@@ -641,7 +641,7 @@ public class Recognizer extends NeuralNetworkApi {
                             detokenizerOutputs.close();
                         }
 
-                        finalText = correctText(finalText);
+                        finalText = correctText(finalText, data.language);
                         if(data.language.getISO3Country().equalsIgnoreCase("TWN")){
                             //we translate the result from simplified Chinese to traditional
                             finalText = ZhConverterUtil.toTraditional(finalText);
@@ -673,12 +673,12 @@ public class Recognizer extends NeuralNetworkApi {
                             detokenizerOutputs2.close();
                         }
 
-                        firstText = correctText(firstText);
+                        firstText = correctText(firstText, data.language);
                         if(data.language.getISO3Country().equalsIgnoreCase("TWN")){
                             //we translate the result from simplified Chinese to traditional
                             firstText = ZhConverterUtil.toTraditional(firstText);
                         }
-                        secondText = correctText(secondText);
+                        secondText = correctText(secondText, data.language2);
                         if(data.language2.getISO3Country().equalsIgnoreCase("TWN")){
                             //we translate the result from simplified Chinese to traditional
                             secondText = ZhConverterUtil.toTraditional(secondText);
@@ -730,7 +730,7 @@ public class Recognizer extends NeuralNetworkApi {
         }
     }
 
-    private String correctText(String text){
+    private String correctText(String text, CustomLocale language){
         String correctedText = text;
 
         //sometimes, even if timestamps are deactivated, Whisper insert those anyway (es. <|0.00|>), so we remove eventual timestamps
@@ -751,7 +751,7 @@ public class Recognizer extends NeuralNetworkApi {
             //if the correctedText contains a "..." we remove it
             correctedText = correctedText.replace("...", "");
         }
-        return correctedText;
+        return PersianTranscript.normalize(correctedText, language.getLocale().getLanguage());
     }
 
     // this method returns only the languages of Whisper-small that have a minimum quality (wer <= 37%)
