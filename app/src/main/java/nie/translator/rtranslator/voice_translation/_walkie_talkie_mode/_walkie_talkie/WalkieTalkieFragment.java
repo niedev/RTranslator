@@ -183,10 +183,19 @@ public class WalkieTalkieFragment extends VoiceTranslationFragment {
         }
         android.widget.TextView top = root.findViewById(R.id.tableFar);
         android.widget.TextView bottom = root.findViewById(R.id.tableNear);
+        configurePanel(top, second);
+        configurePanel(bottom, first);
         top.setText(far);
         bottom.setText(near);
         ((android.widget.ScrollView) top.getParent()).scrollTo(0, 0);
         ((android.widget.ScrollView) bottom.getParent()).scrollTo(0, 0);
+    }
+
+    private static void configurePanel(android.widget.TextView panel, CustomLocale language) {
+        panel.setTextLocale(language.getLocale());
+        boolean rtl = android.text.TextUtils.getLayoutDirectionFromLocale(language.getLocale())
+                == View.LAYOUT_DIRECTION_RTL;
+        panel.setTextDirection(rtl ? View.TEXT_DIRECTION_FIRST_STRONG_RTL : View.TEXT_DIRECTION_FIRST_STRONG_LTR);
     }
 
     private String getViewName(View view) {
