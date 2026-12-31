@@ -978,6 +978,7 @@ public class Translator extends NeuralNetworkApi {
                                 if (inputLanguage.isTraditionalChinese()) {
                                     text = ZhConverterUtil.toSimple(textToTranslate);  // if the input is traditional Chinese, we convert it to simplified (like the model we have)
                                 }
+                                text = ThaiInput.forMozilla(inputLanguage.getCode(), outputLanguage.getCode(), text);
                                 finalResult = BergamotTranslator.translateMultiple(new String[]{text}, inputLanguage, outputLanguage)[0];
                                 finalResult = TurkishNegation.correct(inputLanguage.getCode(),
                                         outputLanguage.getCode(), text, finalResult);
