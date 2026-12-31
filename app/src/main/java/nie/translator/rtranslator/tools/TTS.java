@@ -124,9 +124,53 @@ public class TTS {
 
     public int setLanguage(CustomLocale loc, Context context) {
         if (isActive()) {
-            return tts.setLanguage(new Locale(loc.getLocale().getLanguage()));
+            Locale requested = loc.getLocale();
+            if ("fa".equals(requested.getLanguage()) || "fas".equals(requested.getLanguage())) {
+                Voice best = preferredPersianVoice(tts.getVoices(), requested.getCountry());
+                if (best != null && tts.setVoice(best) == TextToSpeech.SUCCESS) {
+                    return TextToSpeech.LANG_AVAILABLE;
+                }
+                return tts.setLanguage(new Locale("fa", requested.getCountry()));
+            }
+            return tts.setLanguage(new Locale(requested.getLanguage()));
         }
         return TextToSpeech.ERROR;
+    }
+
+    private static Voice preferredPersianVoice(Set<Voice> voices, String country) {
+        if (voices == null) {
+            return null;
+        }
+        Voice best = null;
+        String region = country.isEmpty() ? "IR" : country;
+        for (Voice voice : voices) {
+            if (voice == null || voice.getLocale() == null || voice.isNetworkConnectionRequired()
+                    || (voice.getFeatures() != null && voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))) {
+                continue;
+            }
+            String language = voice.getLocale().getLanguage();
+            if (!"fa".equals(language) && !"fas".equals(language)) {
+                continue;
+            }
+            if (best == null || betterVoice(voice, best, region)) {
+                best = voice;
+            }
+        }
+        return best;
+    }
+
+    private static boolean betterVoice(Voice candidate, Voice current, String region) {
+        boolean matches = region.equals(candidate.getLocale().getCountry());
+        if (matches != region.equals(current.getLocale().getCountry())) {
+            return matches;
+        }
+        if (candidate.getQuality() != current.getQuality()) {
+            return candidate.getQuality() > current.getQuality();
+        }
+        if (candidate.getLatency() != current.getLatency()) {
+            return candidate.getLatency() < current.getLatency();
+        }
+        return candidate.getName().compareTo(current.getName()) < 0;
     }
 
     public int stop() {
