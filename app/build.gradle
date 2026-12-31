@@ -141,9 +141,9 @@ dependencies {
     //Download library
     implementation 'com.github.amitshekhariitbhu:PRDownloader:1.0.2'
     // DJL HuggingFace tokenizers wrapper
-    implementation "ai.djl.android:core:0.33.0"
-    implementation "ai.djl.huggingface:tokenizers:0.33.0"
-    implementation "ai.djl.android:tokenizer-native:0.33.0"
+    implementation files('libs/ai-djl-android-core-0_41.aar')   //implementation "ai.djl.android:core:0.33.0"
+    implementation "ai.djl.huggingface:tokenizers:0.41.0"
+    implementation files('libs/ai-djl-android-tokenizer-native-0_41.aar')  //implementation "ai.djl.android:tokenizer-native:0.33.0"
     //protobuf
     implementation "com.google.protobuf:protobuf-javalite:4.33.5"
     // bouncycastle crypto lib
