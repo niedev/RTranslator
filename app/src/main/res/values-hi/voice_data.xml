@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">ऑफ़लाइन आवाज़ें इंस्टॉल करें</string>
+    <string name="voice_data_summary">वॉइस इंजन में आवाज़ चुनें और RTranslator फिर से खोलें।</string>
+    <string name="voice_data_unavailable">सेटिंग → टेक्स्ट को आवाज़ में बदलना</string>
+    <string name="regional_voice">क्षेत्रीय आवाज़</string>
+    <string name="regional_voice_summary">हर भाषा के लिए ऑफ़लाइन आवाज़ चुनें। चयन हटाने के लिए फिर से टैप करें।</string>
+    <string name="no_regional_voice">कोई ऑफ़लाइन आवाज़ नहीं मिली। पहले आवाज़ें इंस्टॉल करें।</string>
+</resources>

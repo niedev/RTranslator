@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Shyiramo amajwi adakenera interineti</string>
+    <string name="voice_data_summary">Hitamo ijwi muri porogaramu isoma umwandiko, wongere ufungure RTranslator.</string>
+    <string name="voice_data_unavailable">Igenamiterere → Gusoma umwandiko mu ijwi</string>
+    <string name="regional_voice">Ijwi ry’akarere</string>
+    <string name="regional_voice_summary">Hitamo ijwi ridakenera interineti kuri buri rurimi. Ongera urikande kugira ngo ureke kurikoresha.</string>
+    <string name="no_regional_voice">Nta majwi akora nta interineti. Banza uyashyiremo.</string>
+</resources>

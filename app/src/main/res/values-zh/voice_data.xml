@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">安装离线语音</string>
+    <string name="voice_data_summary">在语音合成引擎中选择语音，然后重启 RTranslator。可用语言取决于引擎。</string>
+    <string name="voice_data_unavailable">请打开设备的文字转语音设置来管理语音。</string>
+    <string name="regional_voice">地区语音</string>
+    <string name="regional_voice_summary">选择已安装的离线语音进行播放。翻译语言不会改变。</string>
+    <string name="no_regional_voice">没有可用的离线语音。请先安装语音数据。</string>
+</resources>

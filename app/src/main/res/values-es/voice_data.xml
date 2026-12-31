@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Instalar voces sin conexión</string>
+    <string name="voice_data_summary">Elige una voz en el motor de síntesis y reinicia RTranslator.</string>
+    <string name="voice_data_unavailable">Ajustes → Síntesis de voz</string>
+    <string name="regional_voice">Voz regional</string>
+    <string name="regional_voice_summary">Elige una voz sin conexión por idioma. Tócala de nuevo para quitar la selección.</string>
+    <string name="no_regional_voice">No hay voces sin conexión. Instala primero los datos de voz.</string>
+</resources>

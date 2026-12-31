@@ -78,6 +78,11 @@
             android:summary="@string/preference_description_tts"
             app:iconSpaceReserved="false" />
         <androidx.preference.Preference
+            android:key="regionalVoice"
+            android:title="@string/regional_voice"
+            android:summary="@string/regional_voice_summary"
+            app:iconSpaceReserved="false" />
+        <androidx.preference.Preference
             android:key="installVoiceData"
             android:title="@string/voice_data_title"
             android:summary="@string/voice_data_summary"

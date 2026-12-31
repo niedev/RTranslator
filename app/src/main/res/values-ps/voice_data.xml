@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">افلاین غږونه نصب کړئ</string>
+    <string name="voice_data_summary">د وینا په سیسټم کې غږ وټاکئ او RTranslator بیا پرانیزئ.</string>
+    <string name="voice_data_unavailable">امستنې → متن په وینا بدلول</string>
+    <string name="regional_voice">سیمه‌ییز غږ</string>
+    <string name="regional_voice_summary">د هرې ژبې لپاره یو افلاین غږ وټاکئ. د لغوه کولو لپاره بیا پرې لنډ ټک وکړئ.</string>
+    <string name="no_regional_voice">افلاین غږ نشته. لومړی غږونه نصب کړئ.</string>
+</resources>

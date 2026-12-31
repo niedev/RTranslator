@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Усталяваць аўтаномныя галасы</string>
+    <string name="voice_data_summary">Выберыце голас у сінтэзатары маўлення і перазапусціце RTranslator.</string>
+    <string name="voice_data_unavailable">Налады → Сінтэз маўлення</string>
+    <string name="regional_voice">Рэгіянальны голас</string>
+    <string name="regional_voice_summary">Выберыце аўтаномны голас для кожнай мовы. Каб скасаваць выбар, націсніце яшчэ раз.</string>
+    <string name="no_regional_voice">Аўтаномных галасоў няма. Спачатку ўсталюйце іх.</string>
+</resources>

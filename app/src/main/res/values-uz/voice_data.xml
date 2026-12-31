@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Oflayn ovozlarni oʻrnatish</string>
+    <string name="voice_data_summary">Nutq sintezatorida ovoz tanlang va RTranslator ilovasini qayta ishga tushiring.</string>
+    <string name="voice_data_unavailable">Sozlamalar → Matnni ovozli oʻqish</string>
+    <string name="regional_voice">Mintaqaviy ovoz</string>
+    <string name="regional_voice_summary">Har bir til uchun oflayn ovoz tanlang. Bekor qilish uchun yana bosing.</string>
+    <string name="no_regional_voice">Oflayn ovoz topilmadi. Avval ovozlarni oʻrnating.</string>
+</resources>

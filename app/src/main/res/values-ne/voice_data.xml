@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">अफलाइन आवाजहरू स्थापना गर्नुहोस्</string>
+    <string name="voice_data_summary">आवाज इन्जिनमा आवाज छानेर RTranslator फेरि खोल्नुहोस्।</string>
+    <string name="voice_data_unavailable">सेटिङहरू → पाठलाई आवाजमा बदल्ने</string>
+    <string name="regional_voice">क्षेत्रीय आवाज</string>
+    <string name="regional_voice_summary">प्रत्येक भाषाका लागि अफलाइन आवाज छान्नुहोस्। हटाउन फेरि ट्याप गर्नुहोस्।</string>
+    <string name="no_regional_voice">अफलाइन आवाज छैन। पहिले आवाज स्थापना गर्नुहोस्।</string>
+</resources>

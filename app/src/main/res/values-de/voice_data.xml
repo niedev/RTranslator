@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Offline-Stimmen installieren</string>
+    <string name="voice_data_summary">Wähle eine Stimme in der Sprachausgabe und starte RTranslator neu.</string>
+    <string name="voice_data_unavailable">Einstellungen → Sprachausgabe</string>
+    <string name="regional_voice">Regionale Stimme</string>
+    <string name="regional_voice_summary">Wähle pro Sprache eine Offline-Stimme. Erneut antippen, um die Auswahl aufzuheben.</string>
+    <string name="no_regional_voice">Keine Offline-Stimmen gefunden. Installiere zuerst die Sprachdaten.</string>
+</resources>

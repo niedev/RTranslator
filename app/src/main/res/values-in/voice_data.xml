@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Instal suara offline</string>
+    <string name="voice_data_summary">Pilih suara pada mesin ucapan lalu mulai ulang RTranslator.</string>
+    <string name="voice_data_unavailable">Setelan → Teks ke ucapan</string>
+    <string name="regional_voice">Suara regional</string>
+    <string name="regional_voice_summary">Pilih suara offline untuk setiap bahasa. Ketuk lagi untuk membatalkan pilihan.</string>
+    <string name="no_regional_voice">Suara offline tidak ditemukan. Instal data suara terlebih dahulu.</string>
+</resources>

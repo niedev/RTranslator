@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Oflayn səsləri quraşdır</string>
+    <string name="voice_data_summary">Nitq sintezatorunda səs seçin və RTranslator tətbiqini yenidən başladın.</string>
+    <string name="voice_data_unavailable">Parametrlər → Mətni səsləndirmə</string>
+    <string name="regional_voice">Regional səs</string>
+    <string name="regional_voice_summary">Hər dil üçün oflayn səs seçin. Seçimi ləğv etmək üçün yenidən toxunun.</string>
+    <string name="no_regional_voice">Oflayn səs tapılmadı. Əvvəlcə səsləri quraşdırın.</string>
+</resources>

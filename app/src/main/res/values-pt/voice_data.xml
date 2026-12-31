@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Instalar vozes offline</string>
+    <string name="voice_data_summary">Escolha uma voz no motor de síntese de voz e reinicie o RTranslator.</string>
+    <string name="voice_data_unavailable">Definições → Síntese de voz</string>
+    <string name="regional_voice">Voz regional</string>
+    <string name="regional_voice_summary">Escolha uma voz offline por idioma. Toque novamente para anular a seleção.</string>
+    <string name="no_regional_voice">Não há vozes offline. Instale primeiro os dados de voz.</string>
+</resources>

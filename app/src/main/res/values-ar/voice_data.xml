@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">تثبيت أصوات تعمل دون اتصال</string>
+    <string name="voice_data_summary">اختر صوتًا في محرك تحويل النص إلى كلام ثم أعد تشغيل RTranslator.</string>
+    <string name="voice_data_unavailable">الإعدادات → تحويل النص إلى كلام</string>
+    <string name="regional_voice">صوت إقليمي</string>
+    <string name="regional_voice_summary">اختر صوتًا دون اتصال لكل لغة. اضغط عليه مجددًا لإلغاء الاختيار.</string>
+    <string name="no_regional_voice">لا تتوفر أصوات دون اتصال. ثبّت الأصوات أولًا.</string>
+</resources>

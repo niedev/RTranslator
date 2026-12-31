@@ -41,7 +41,10 @@ public class TTS {
     private static final ArrayList<CustomLocale> ttsLanguages = new ArrayList<>();
 
 
+    private final Context appContext;
+
     public TTS(Context context, final InitListener listener) {
+        appContext = context.getApplicationContext();
         tts = new TextToSpeech(context, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int status) {
@@ -96,7 +99,11 @@ public class TTS {
         if (isActive()) {
             // Callers skip setLanguage when the current locale already matches.
             Voice current = tts.getVoice();
-            if (current != null && current.getLocale() != null && current.isNetworkConnectionRequired()
+            Voice saved = current == null || current.getLocale() == null ? null
+                    : RegionalVoice.selected(appContext, tts, current.getLocale());
+            if (saved != null && !saved.equals(current)) {
+                tts.setVoice(saved);
+            } else if (current != null && current.getLocale() != null && current.isNetworkConnectionRequired()
                     && isPersian(current.getLocale())) {
                 Voice local = preferredPersianVoice(tts.getVoices(), current.getLocale().getCountry());
                 if (local != null) {
@@ -134,6 +141,10 @@ public class TTS {
     public int setLanguage(CustomLocale loc, Context context) {
         if (isActive()) {
             Locale requested = loc.getLocale();
+            Voice saved = RegionalVoice.selected(appContext, tts, requested);
+            if (saved != null && tts.setVoice(saved) == TextToSpeech.SUCCESS) {
+                return TextToSpeech.LANG_AVAILABLE;
+            }
             if (isPersian(requested)) {
                 Voice best = preferredPersianVoice(tts.getVoices(), requested.getCountry());
                 if (best != null && tts.setVoice(best) == TextToSpeech.SUCCESS) {

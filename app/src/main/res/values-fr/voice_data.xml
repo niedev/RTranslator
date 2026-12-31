@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Installer des voix hors ligne</string>
+    <string name="voice_data_summary">Choisissez une voix dans le moteur de synthèse vocale, puis redémarrez RTranslator.</string>
+    <string name="voice_data_unavailable">Paramètres → Synthèse vocale</string>
+    <string name="regional_voice">Voix régionale</string>
+    <string name="regional_voice_summary">Choisissez une voix hors ligne par langue. Touchez-la à nouveau pour annuler la sélection.</string>
+    <string name="no_regional_voice">Aucune voix hors ligne disponible. Installez d’abord les données vocales.</string>
+</resources>

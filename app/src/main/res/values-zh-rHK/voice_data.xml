@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">安裝離線語音</string>
+    <string name="voice_data_summary">在語音合成引擎中選擇語音，然後重新啟動 RTranslator。可用語言視乎引擎而定。</string>
+    <string name="voice_data_unavailable">請開啟裝置的文字轉語音設定以管理語音。</string>
+    <string name="regional_voice">地區語音</string>
+    <string name="regional_voice_summary">選擇已安裝的離線語音播放。翻譯語言不會改變。</string>
+    <string name="no_regional_voice">沒有可用的離線語音。請先安裝語音數據。</string>
+</resources>

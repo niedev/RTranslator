@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">অফলাইন কণ্ঠস্বর ইনস্টল করুন</string>
+    <string name="voice_data_summary">স্পিচ ইঞ্জিনে কণ্ঠস্বর বেছে নিয়ে RTranslator আবার চালু করুন।</string>
+    <string name="voice_data_unavailable">সেটিংস → টেক্সট থেকে স্পিচ</string>
+    <string name="regional_voice">আঞ্চলিক কণ্ঠস্বর</string>
+    <string name="regional_voice_summary">প্রতিটি ভাষার জন্য অফলাইন কণ্ঠস্বর বেছে নিন। নির্বাচন বাতিল করতে আবার ট্যাপ করুন।</string>
+    <string name="no_regional_voice">অফলাইন কণ্ঠস্বর পাওয়া যায়নি। আগে কণ্ঠস্বর ইনস্টল করুন।</string>
+</resources>

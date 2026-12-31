@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Installa voci offline</string>
+    <string name="voice_data_summary">Scegli una voce nel motore di sintesi vocale e riavvia RTranslator. Le lingue disponibili dipendono dal motore.</string>
+    <string name="voice_data_unavailable">Apri le impostazioni di sintesi vocale del dispositivo per gestire le voci.</string>
+    <string name="regional_voice">Voce regionale</string>
+    <string name="regional_voice_summary">Scegli una voce offline installata per la riproduzione. La lingua di traduzione non cambia.</string>
+    <string name="no_regional_voice">Nessuna voce offline disponibile. Installa prima i dati vocali.</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">အော့ဖ်လိုင်းအသံများ ထည့်သွင်းရန်</string>
+    <string name="voice_data_summary">အသံဖတ်စနစ်တွင် အသံရွေးပြီး RTranslator ကို ပြန်ဖွင့်ပါ။</string>
+    <string name="voice_data_unavailable">ဆက်တင်များ → စာသားကို အသံဖတ်ခြင်း</string>
+    <string name="regional_voice">ဒေသသုံးအသံ</string>
+    <string name="regional_voice_summary">ဘာသာစကားတစ်ခုစီအတွက် အော့ဖ်လိုင်းအသံကို ရွေးပါ။ ပယ်ဖျက်ရန် ထပ်နှိပ်ပါ။</string>
+    <string name="no_regional_voice">အော့ဖ်လိုင်းအသံ မရှိပါ။ အသံများကို အရင်ထည့်သွင်းပါ။</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Տեղադրել անցանց ձայներ</string>
+    <string name="voice_data_summary">Ընտրեք ձայն խոսքի սինթեզի համակարգում և վերագործարկեք RTranslator-ը։</string>
+    <string name="voice_data_unavailable">Կարգավորումներ → Տեքստից խոսք</string>
+    <string name="regional_voice">Տարածաշրջանային ձայն</string>
+    <string name="regional_voice_summary">Ընտրեք անցանց ձայն յուրաքանչյուր լեզվի համար։ Չեղարկելու համար կրկին հպեք։</string>
+    <string name="no_regional_voice">Անցանց ձայներ չկան։ Նախ տեղադրեք ձայնային տվյալները։</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Installera offlineröster</string>
+    <string name="voice_data_summary">Välj en röst i talsyntesen och starta om RTranslator.</string>
+    <string name="voice_data_unavailable">Inställningar → Text till tal</string>
+    <string name="regional_voice">Regional röst</string>
+    <string name="regional_voice_summary">Välj en offlineröst per språk. Tryck igen för att avmarkera.</string>
+    <string name="no_regional_voice">Inga offlineröster hittades. Installera röstdata först.</string>
+</resources>

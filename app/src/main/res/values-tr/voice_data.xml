@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Çevrimdışı sesleri yükle</string>
+    <string name="voice_data_summary">Konuşma motorunda bir ses seçin ve RTranslator uygulamasını yeniden başlatın.</string>
+    <string name="voice_data_unavailable">Ayarlar → Metin okuma</string>
+    <string name="regional_voice">Bölgesel ses</string>
+    <string name="regional_voice_summary">Her dil için çevrimdışı bir ses seçin. Seçimi kaldırmak için tekrar dokunun.</string>
+    <string name="no_regional_voice">Çevrimdışı ses bulunamadı. Önce ses verilerini yükleyin.</string>
+</resources>

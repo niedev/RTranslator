@@ -157,6 +157,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         });
 
+        Preference regional = findPreference("regionalVoice");
+        regional.setOnPreferenceClickListener(preference -> {
+            nie.translator.rtranslator.tools.RegionalVoice.show(requireActivity());
+            return true;
+        });
+
         Preference voices = findPreference("installVoiceData");
         voices.setOnPreferenceClickListener(preference -> {
             try {

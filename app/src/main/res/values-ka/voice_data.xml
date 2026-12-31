@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">ოფლაინ ხმების დაყენება</string>
+    <string name="voice_data_summary">აირჩიეთ ხმა მეტყველების სინთეზატორში და ხელახლა გაუშვით RTranslator.</string>
+    <string name="voice_data_unavailable">პარამეტრები → ტექსტის გახმოვანება</string>
+    <string name="regional_voice">რეგიონული ხმა</string>
+    <string name="regional_voice_summary">აირჩიეთ ოფლაინ ხმა თითოეული ენისთვის. გასაუქმებლად ისევ შეეხეთ.</string>
+    <string name="no_regional_voice">ოფლაინ ხმა ვერ მოიძებნა. ჯერ დააყენეთ ხმები.</string>
+</resources>
