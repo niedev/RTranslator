@@ -1,0 +1,11 @@
+<resources>
+    <string name="reset">Redefinir</string>
+    <string name="loading">Carregando…</string>
+    <string name="system_default">Padrão do sistema</string>
+    <string name="forward">Próximo</string>
+    <string name="btHeadset">Fone de ouvido Bluetooth</string>
+    <string name="title_activity_settings">Configurações</string>
+    <string name="delete">Excluir</string>
+    <string name="preference_title_language">Meu idioma</string>
+    <string name="preference_title_models_manager">Gerenciar modelos</string>
+</resources>

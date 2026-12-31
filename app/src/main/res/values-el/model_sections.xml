@@ -1,0 +1,4 @@
+<resources>
+    <string name="models_installed">Εγκατεστημένα</string>
+    <string name="models_available">Διαθέσιμα</string>
+</resources>

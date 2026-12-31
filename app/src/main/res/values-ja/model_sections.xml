@@ -1,0 +1,4 @@
+<resources>
+    <string name="models_installed">インストール済み</string>
+    <string name="models_available">利用可能</string>
+</resources>

@@ -356,6 +356,8 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
         public void bind(GuiMessage message, long playingMessageID, View.OnClickListener playListener){
             this.message = message;
+            configureDirection(originalTextToBeTranslated, message.getSourceLanguage());
+            configureDirection(text, message.getContentLanguage());
             // Bind message text
             setText(message.getMessage().getTextToTranslate(), message.getMessage().getText());
             // Bind tts button status and listener
@@ -369,16 +371,21 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             GuiTools.setTextLanguageInfoForAccessibility(text, message.getContentLanguage());
         }
 
+        private void configureDirection(android.widget.TextView view, CustomLocale language) {
+            java.util.Locale locale = language == null ? java.util.Locale.getDefault() : language.getLocale();
+            view.setTextLocale(locale);
+            boolean rtl = android.text.TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL;
+            view.setTextDirection(rtl ? View.TEXT_DIRECTION_FIRST_STRONG_RTL : View.TEXT_DIRECTION_FIRST_STRONG_LTR);
+        }
+
         private void setText(String originalTextToBeTranslated, String text){
             if(originalTextToBeTranslated != null && !originalTextToBeTranslated.isEmpty()){
                 this.originalTextToBeTranslated.setVisibility(View.VISIBLE);
-                this.originalTextToBeTranslated.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_LTR);
                 this.originalTextToBeTranslated.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
                 this.originalTextToBeTranslated.setText(originalTextToBeTranslated);
             }else{
                 this.originalTextToBeTranslated.setVisibility(View.GONE);
             }
-            this.text.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_LTR);
             this.text.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
             this.text.setText(text);
         }

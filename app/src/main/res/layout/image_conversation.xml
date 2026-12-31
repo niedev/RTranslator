@@ -366,7 +366,7 @@
                         android:gravity="center"
                         android:lines="1"
                         android:scrollHorizontally="true"
-                        android:text="Automatic"
+                        android:text="@string/automatic"
                         android:textSize="13sp"
                         android:visibility="invisible"
                         app:layout_constraintBottom_toBottomOf="parent"

@@ -1,0 +1,4 @@
+<resources>
+    <string name="models_installed">ইনস্টল করা হয়েছে</string>
+    <string name="models_available">উপলভ্য</string>
+</resources>
