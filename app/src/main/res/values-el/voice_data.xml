@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Εγκατάσταση φωνών εκτός σύνδεσης</string>
+    <string name="voice_data_summary">Επιλέξτε φωνή στη μηχανή σύνθεσης ομιλίας και επανεκκινήστε το RTranslator.</string>
+    <string name="voice_data_unavailable">Ρυθμίσεις → Σύνθεση ομιλίας</string>
+    <string name="regional_voice">Τοπική φωνή</string>
+    <string name="regional_voice_summary">Επιλέξτε φωνή εκτός σύνδεσης για κάθε γλώσσα. Πατήστε ξανά για αποεπιλογή.</string>
+    <string name="no_regional_voice">Δεν βρέθηκαν φωνές εκτός σύνδεσης. Εγκαταστήστε πρώτα τα δεδομένα φωνής.</string>
+</resources>

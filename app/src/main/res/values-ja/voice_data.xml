@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">オフライン音声をインストール</string>
+    <string name="voice_data_summary">読み上げエンジンで音声を選択し、RTranslator を再起動してください。</string>
+    <string name="voice_data_unavailable">設定 → テキスト読み上げ</string>
+    <string name="regional_voice">地域別の音声</string>
+    <string name="regional_voice_summary">言語ごとにオフライン音声を選択します。もう一度タップすると解除できます。</string>
+    <string name="no_regional_voice">オフライン音声がありません。先に音声データをインストールしてください。</string>
+</resources>

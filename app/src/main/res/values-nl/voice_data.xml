@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Offline stemmen installeren</string>
+    <string name="voice_data_summary">Kies een stem in de spraakengine en start RTranslator opnieuw.</string>
+    <string name="voice_data_unavailable">Instellingen → Tekst-naar-spraak</string>
+    <string name="regional_voice">Regionale stem</string>
+    <string name="regional_voice_summary">Kies per taal een offline stem. Tik nogmaals om de keuze te wissen.</string>
+    <string name="no_regional_voice">Geen offline stemmen gevonden. Installeer eerst de spraakgegevens.</string>
+</resources>

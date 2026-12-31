@@ -41,7 +41,10 @@ public class TTS {
     private static final ArrayList<CustomLocale> ttsLanguages = new ArrayList<>();
 
 
+    private final Context appContext;
+
     public TTS(Context context, final InitListener listener) {
+        appContext = context.getApplicationContext();
         tts = new TextToSpeech(context, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int status) {
@@ -94,6 +97,19 @@ public class TTS {
 
     public int speak(CharSequence text, int queueMode, Bundle params, String utteranceId) {
         if (isActive()) {
+            // Callers skip setLanguage when the current locale already matches.
+            Voice current = tts.getVoice();
+            Voice saved = current == null || current.getLocale() == null ? null
+                    : RegionalVoice.selected(appContext, tts, current.getLocale());
+            if (saved != null && !saved.equals(current)) {
+                tts.setVoice(saved);
+            } else if (current != null && current.getLocale() != null && current.isNetworkConnectionRequired()
+                    && isPersian(current.getLocale())) {
+                Voice local = preferredPersianVoice(tts.getVoices(), current.getLocale().getCountry());
+                if (local != null) {
+                    tts.setVoice(local);
+                }
+            }
             return tts.speak(text, queueMode, params, utteranceId);
         }
         return TextToSpeech.ERROR;
@@ -124,9 +140,60 @@ public class TTS {
 
     public int setLanguage(CustomLocale loc, Context context) {
         if (isActive()) {
-            return tts.setLanguage(new Locale(loc.getLocale().getLanguage()));
+            Locale requested = loc.getLocale();
+            Voice saved = RegionalVoice.selected(appContext, tts, requested);
+            if (saved != null && tts.setVoice(saved) == TextToSpeech.SUCCESS) {
+                return TextToSpeech.LANG_AVAILABLE;
+            }
+            if (isPersian(requested)) {
+                Voice best = preferredPersianVoice(tts.getVoices(), requested.getCountry());
+                if (best != null && tts.setVoice(best) == TextToSpeech.SUCCESS) {
+                    return TextToSpeech.LANG_AVAILABLE;
+                }
+                return tts.setLanguage(new Locale("fa", requested.getCountry()));
+            }
+            return tts.setLanguage(new Locale(requested.getLanguage()));
         }
         return TextToSpeech.ERROR;
+    }
+
+    private static boolean isPersian(Locale locale) {
+        return "fa".equals(locale.getLanguage()) || "fas".equals(locale.getLanguage());
+    }
+
+    private static Voice preferredPersianVoice(Set<Voice> voices, String country) {
+        if (voices == null) {
+            return null;
+        }
+        Voice best = null;
+        String region = country.isEmpty() ? "IR" : country;
+        for (Voice voice : voices) {
+            if (voice == null || voice.getLocale() == null || voice.isNetworkConnectionRequired()
+                    || (voice.getFeatures() != null && voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))) {
+                continue;
+            }
+            if (!isPersian(voice.getLocale())) {
+                continue;
+            }
+            if (best == null || betterVoice(voice, best, region)) {
+                best = voice;
+            }
+        }
+        return best;
+    }
+
+    private static boolean betterVoice(Voice candidate, Voice current, String region) {
+        boolean matches = region.equals(candidate.getLocale().getCountry());
+        if (matches != region.equals(current.getLocale().getCountry())) {
+            return matches;
+        }
+        if (candidate.getQuality() != current.getQuality()) {
+            return candidate.getQuality() > current.getQuality();
+        }
+        if (candidate.getLatency() != current.getLatency()) {
+            return candidate.getLatency() < current.getLatency();
+        }
+        return candidate.getName().compareTo(current.getName()) < 0;
     }
 
     public int stop() {

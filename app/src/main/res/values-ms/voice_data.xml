@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Pasang suara luar talian</string>
+    <string name="voice_data_summary">Pilih suara dalam enjin pertuturan dan mulakan semula RTranslator.</string>
+    <string name="voice_data_unavailable">Tetapan → Teks kepada pertuturan</string>
+    <string name="regional_voice">Suara serantau</string>
+    <string name="regional_voice_summary">Pilih suara luar talian bagi setiap bahasa. Ketik sekali lagi untuk membatalkan pilihan.</string>
+    <string name="no_regional_voice">Tiada suara luar talian. Pasang data suara dahulu.</string>
+</resources>

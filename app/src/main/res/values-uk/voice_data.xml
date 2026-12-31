@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Установити офлайн-голоси</string>
+    <string name="voice_data_summary">Виберіть голос у синтезаторі мовлення й перезапустіть RTranslator. Доступні мови залежать від синтезатора.</string>
+    <string name="voice_data_unavailable">Щоб керувати голосами, відкрийте налаштування синтезу мовлення на пристрої.</string>
+    <string name="regional_voice">Регіональний голос</string>
+    <string name="regional_voice_summary">Виберіть установлений офлайн-голос для відтворення. Мова перекладу не зміниться.</string>
+    <string name="no_regional_voice">Немає доступних офлайн-голосів. Спочатку встановіть голосові дані.</string>
+</resources>

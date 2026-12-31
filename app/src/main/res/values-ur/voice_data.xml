@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">آف لائن آوازیں انسٹال کریں</string>
+    <string name="voice_data_summary">آواز کے انجن میں آواز منتخب کریں، پھر RTranslator دوبارہ کھولیں۔</string>
+    <string name="voice_data_unavailable">ترتیبات → متن کو آواز میں بدلیں</string>
+    <string name="regional_voice">علاقائی آواز</string>
+    <string name="regional_voice_summary">ہر زبان کے لیے آف لائن آواز منتخب کریں۔ انتخاب ختم کرنے کے لیے دوبارہ ٹیپ کریں۔</string>
+    <string name="no_regional_voice">کوئی آف لائن آواز دستیاب نہیں۔ پہلے آوازیں انسٹال کریں۔</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Насби овозҳои офлайн</string>
+    <string name="voice_data_summary">Дар синтезатори нутқ овозеро интихоб кунед ва RTranslator-ро аз нав оғоз кунед.</string>
+    <string name="voice_data_unavailable">Танзимот → Табдили матн ба нутқ</string>
+    <string name="regional_voice">Овози минтақавӣ</string>
+    <string name="regional_voice_summary">Барои ҳар забон овози офлайн интихоб кунед. Барои бекор кардан онро дубора пахш кунед.</string>
+    <string name="no_regional_voice">Овози офлайн ёфт нашуд. Аввал овозҳоро насб кунед.</string>
+</resources>

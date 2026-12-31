@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Установить офлайн-голоса</string>
+    <string name="voice_data_summary">Выберите голос в синтезаторе речи и перезапустите RTranslator.</string>
+    <string name="voice_data_unavailable">Настройки → Синтез речи</string>
+    <string name="regional_voice">Региональный голос</string>
+    <string name="regional_voice_summary">Выберите офлайн-голос для каждого языка. Нажмите ещё раз, чтобы отменить выбор.</string>
+    <string name="no_regional_voice">Нет офлайн-голосов. Сначала установите голосовые данные.</string>
+</resources>

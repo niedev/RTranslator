@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">ติดตั้งเสียงออฟไลน์</string>
+    <string name="voice_data_summary">เลือกเสียงในระบบอ่านออกเสียง แล้วเปิด RTranslator ใหม่</string>
+    <string name="voice_data_unavailable">การตั้งค่า → การอ่านออกเสียงข้อความ</string>
+    <string name="regional_voice">เสียงตามภูมิภาค</string>
+    <string name="regional_voice_summary">เลือกเสียงออฟไลน์สำหรับแต่ละภาษา แตะอีกครั้งเพื่อยกเลิกการเลือก</string>
+    <string name="no_regional_voice">ไม่พบเสียงออฟไลน์ โปรดติดตั้งข้อมูลเสียงก่อน</string>
+</resources>

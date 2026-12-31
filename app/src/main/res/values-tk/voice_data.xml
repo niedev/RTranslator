@@ -1,0 +1,8 @@
+<resources>
+    <string name="voice_data_title">Oflayn sesleri gur</string>
+    <string name="voice_data_summary">Ses sintezatorynda ses saýlaň we RTranslator programmasyny täzeden açyň.</string>
+    <string name="voice_data_unavailable">Sazlamalar → Teksti seslendirmek</string>
+    <string name="regional_voice">Sebitleýin ses</string>
+    <string name="regional_voice_summary">Her dil üçin oflaýn ses saýlaň. Ýatyrmak üçin ýene basyň.</string>
+    <string name="no_regional_voice">Oflaýn ses ýok. Ilki sesleri guruň.</string>
+</resources>
