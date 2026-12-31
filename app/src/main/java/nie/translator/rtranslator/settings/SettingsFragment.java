@@ -27,11 +27,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -41,6 +43,7 @@ import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.R;
 import nie.translator.rtranslator.tools.ErrorCodes;
 import nie.translator.rtranslator.tools.GalleryImageSelector;
+import nie.translator.rtranslator.voice_translation.neural_networks.translation.Translator;
 
 
 public class SettingsFragment extends PreferenceFragmentCompat {
@@ -59,10 +62,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     private Global global;
     private SettingsActivity activity;
     private UserNamePreference userNamePreference;
-    private SupportLanguagesQuality supportLanguagesQualityPreference;
 
     private ShowOriginalTranscriptionMsgPreference showOriginalTranscriptionMsgPreference;
-    private SupportTtsQualityPreference supportTtsQualityPreference;
     private LanguagePreference languagePreference;
 
     private Handler selfHandler = new Handler(new Handler.Callback() {
@@ -71,29 +72,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             final Bundle data = message.getData();
             removeDownload();
             switch (data.getInt("type")) {
-                case ON_INTERNET_LACK: {
-                    //creation of the dialog.
-                    AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-                    builder.setCancelable(false);
-
-                    switch (data.getInt("action")) {
-                        case DOWNLOAD_LANGUAGES: {
-                            builder.setMessage(R.string.error_internet_lack_loading_languages);
-                            builder.setPositiveButton(R.string.retry, new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialogInterface, int i) {
-                                    supportTtsQualityPreference.downloadLanguages();
-                                }
-                            });
-                            builder.setNegativeButton(android.R.string.cancel, null);
-                            break;
-                        }
-                    }
-                    AlertDialog dialog = builder.create();
-                    dialog.setCanceledOnTouchOutside(false);
-                    dialog.show();
-                    break;
-                }
                 case ON_MISSING_GOOGLE_TTS:
                     activity.showMissingGoogleTTSDialog(null);
                     break;
@@ -157,17 +135,9 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         SeekBarPreference micSensibilityPreference = (SeekBarPreference) findPreference("micSensibilitySetting");
         micSensibilityPreference.initialize(activity, SeekBarPreference.MIC_SENSIBILITY_MODE);
 
-        // language support option with low quality initialization
-        supportLanguagesQualityPreference = (SupportLanguagesQuality) findPreference("languagesNNQualityLow");
-        supportLanguagesQualityPreference.setFragment(this);
-
         // show transcription option initialization
         showOriginalTranscriptionMsgPreference = (ShowOriginalTranscriptionMsgPreference) findPreference("ShowOriginalTranscriptionMsgPreference");
         showOriginalTranscriptionMsgPreference.setFragment(this);
-
-        // language support option with low quality tts initialization
-        supportTtsQualityPreference = (SupportTtsQualityPreference) findPreference("languagesQualityLow");
-        supportTtsQualityPreference.setFragment(this);
 
         // languages list initialization
         languagePreference = (LanguagePreference) findPreference("language");
@@ -199,7 +169,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         // change microphone sensibility initialization
         SeekBarPreference beamSizePreference = (SeekBarPreference) findPreference("BeamSizeSetting");
-        beamSizePreference.initialize(activity, SeekBarPreference.BEAM_SIZE_MODE);
+        if(global.getTranslationMode() != Translator.HY_MT && global.getTranslationMode() != Translator.MOZILLA) {
+            beamSizePreference.initialize(activity, SeekBarPreference.BEAM_SIZE_MODE);
+        }else{
+            PreferenceCategory mCategory = (PreferenceCategory) findPreference("AdvancedCategory");
+            mCategory.removePreference(beamSizePreference);
+        }
 
         // change microphone sensibility initialization
         SeekBarPreference speechTimeoutPreference = (SeekBarPreference) findPreference("SpeechTimeoutSetting");
@@ -213,6 +188,18 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
+        /*SeekBarPreference beamSizePreference = (SeekBarPreference) findPreference("BeamSizeSetting");
+        if(global.getTranslationMode() == Translator.HY_MT) {
+            beamSizePreference.setEnabled(false);
+            beamSizePreference.setSeekBarValue(0);
+            beamSizePreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    Toast.makeText(global, "Cannot use beam search on HY MT", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+            });
+        }*/
     }
 
     @Override
@@ -284,10 +271,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void onFailure(int[] reasons, long value, int action, @Nullable String data) {
         for (int aReason : reasons) {
             switch (aReason) {
-                case ErrorCodes.SAFETY_NET_EXCEPTION:
-                case ErrorCodes.MISSED_CONNECTION:
-                    notifyInternetLack(action, data);
-                    break;
                 case ErrorCodes.MISSING_GOOGLE_TTS:
                     notifyMissingGoogleTTSDialog();
                 default:

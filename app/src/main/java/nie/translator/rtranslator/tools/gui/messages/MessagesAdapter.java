@@ -17,6 +17,7 @@
 package nie.translator.rtranslator.tools.gui.messages;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
@@ -34,13 +35,19 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.cardview.widget.CardView;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.GestureDetectorCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.accessibility.AccessibilityViewCommand;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
 import java.util.Locale;
@@ -48,6 +55,7 @@ import java.util.Locale;
 import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.R;
 import nie.translator.rtranslator.tools.CustomLocale;
+import nie.translator.rtranslator.tools.Tools;
 import nie.translator.rtranslator.tools.gui.GuiTools;
 import nie.translator.rtranslator.voice_translation.FullScreenTextActivity;
 
@@ -59,10 +67,16 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private Callback callback;
     private long playingMessageID = -1;
     private static boolean showOriginalTranscriptionMsg;
+    private Activity activity;
+    @Nullable
+    private MessageActionsDialog actionsDialog;
+    @Nullable
+    private RecyclerView recyclerView;
 
-    public MessagesAdapter(ArrayList<GuiMessage> messages, Application application, long playingMessageID, @NonNull Callback callback) {
+    public MessagesAdapter(ArrayList<GuiMessage> messages, Activity activity, long playingMessageID, @NonNull Callback callback) {
         this.callback = callback;
         this.playingMessageID = playingMessageID;
+        this.activity = activity;
         if (messages != null) {
             if (!messages.isEmpty()) {
                 callback.onFirstItemAdded();
@@ -70,7 +84,7 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             this.messages.addAll(messages);
             notifyItemRangeInserted(0, messages.size() - 1);
         }
-        showOriginalTranscriptionMsg = application.getSharedPreferences("default", Context.MODE_PRIVATE).getBoolean("ShowOriginalTranscriptionMsgPreference", false);
+        showOriginalTranscriptionMsg = activity.getSharedPreferences("default", Context.MODE_PRIVATE).getBoolean("ShowOriginalTranscriptionMsgPreference", false);
     }
 
     @NonNull
@@ -78,11 +92,11 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         switch (viewType) {
             case MINE:
-                return new SendHolder(LayoutInflater.from(parent.getContext()), parent);
+                return new SendHolder(activity, LayoutInflater.from(parent.getContext()), parent);
             case NON_MINE:
-                return new ReceivedHolder(LayoutInflater.from(parent.getContext()), parent);
+                return new ReceivedHolder(activity, LayoutInflater.from(parent.getContext()), parent);
         }
-        return new SendHolder(LayoutInflater.from(parent.getContext()), parent);  // to not return null
+        return new SendHolder(activity, LayoutInflater.from(parent.getContext()), parent);  // to not return null
     }
 
     @Override
@@ -100,8 +114,25 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     }
                 }
             };
+            dismissActionsFor(messageHolder);
             messageHolder.bind(message, playingMessageID, playListener);
+            messageHolder.container.setOnLongClickListener(v -> showActions(messageHolder));
         }
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        this.recyclerView = recyclerView;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+        if (actionsDialog != null) {
+            actionsDialog.dismiss();
+        }
+        this.recyclerView = null;
+        super.onDetachedFromRecyclerView(recyclerView);
     }
 
     @Override
@@ -140,6 +171,10 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
         messages.add(message);
         notifyItemInserted(getItemCount() - 1);
+        //we do an eventual automatic scroll (only if we are at the bottom of the recyclerview)
+        if(((LinearLayoutManager) recyclerView.getLayoutManager()).findLastVisibleItemPosition() == getItemCount()-2){
+            recyclerView.smoothScrollToPosition(getItemCount()-1);
+        }
     }
 
     public void setMessage(int index, GuiMessage message) {
@@ -193,8 +228,12 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             }
             if(playingMessageID != -1){
                 int index = getMessageIndex(playingMessageID);
-                notifyItemChanged(index);
-                //todo: I can insert a scroll to the playing message here
+                if (index != -1) {
+                    notifyItemChanged(index);
+                    if (recyclerView != null) {
+                        recyclerView.smoothScrollToPosition(index);
+                    }
+                }
             }
         }
     }
@@ -202,10 +241,12 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     /** The layout for each item in the RecycleView list*/
     private static class ReceivedHolder extends MessageHolder {
         TextView sender;
+        protected FloatingActionButton errorButton;
 
-        ReceivedHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.component_message_received, parent, false));
+        ReceivedHolder(Activity activity, LayoutInflater inflater, ViewGroup parent) {
+            super(activity, inflater.inflate(R.layout.component_message_received, parent, false));
             sender = itemView.findViewById(R.id.text_sender);
+            errorButton = itemView.findViewById(R.id.error_button);
         }
 
         @Override
@@ -217,13 +258,24 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             }else{
                 sender.setVisibility(View.GONE);
             }
+            if(message.isError()) {
+                // Bind error button status and listener
+                ttsButton.setVisibility(View.GONE);
+                errorButton.setVisibility(View.VISIBLE);
+                errorButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showErrorMessageDialog(message.getSourceLanguage());
+                    }
+                });
+            }
         }
     }
 
     /** The layout for each item in the RecycleView list*/
     private static class SendHolder extends MessageHolder {
-        SendHolder(LayoutInflater inflater, ViewGroup parent) {
-            super(inflater.inflate(R.layout.component_message_send, parent, false));
+        SendHolder(Activity activity, LayoutInflater inflater, ViewGroup parent) {
+            super(activity, inflater.inflate(R.layout.component_message_send, parent, false));
         }
     }
 
@@ -232,12 +284,14 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         protected GuiMessage message;
         protected TextView originalTextToBeTranslated;
         protected TextView text;
-        protected ImageView ttsButton;
+        protected FloatingActionButton ttsButton;
         protected CardView container;
+        protected Activity activity;
 
         @SuppressLint("ClickableViewAccessibility")
-        public MessageHolder(@NonNull View itemView) {
+        public MessageHolder(Activity activity, @NonNull View itemView) {
             super(itemView);
+            this.activity = activity;
             container = itemView.findViewById(R.id.cardContainer);
             originalTextToBeTranslated = itemView.findViewById(R.id.original_text_to_be_translated);
             if (!showOriginalTranscriptionMsg) {
@@ -261,6 +315,11 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                         startFullScreenTextActivity(itemView.getContext(), message.getMessage().getText(), message.getContentLanguage());
                     }
                     return true;
+                }
+
+                @Override
+                public void onLongPress(@NonNull MotionEvent e) {
+                    container.performLongClick();
                 }
 
                 @Override
@@ -302,6 +361,9 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             // Bind tts button status and listener
             setIsPlayingTTS(message.getMessageID() == playingMessageID);
             ttsButton.setOnClickListener(playListener);
+            // Force remeasurement after updating the text
+            text.requestLayout();
+            originalTextToBeTranslated.requestLayout();
             // insert language infos in the views for accessibility
             GuiTools.setTextLanguageInfoForAccessibility(originalTextToBeTranslated, message.getSourceLanguage());
             GuiTools.setTextLanguageInfoForAccessibility(text, message.getContentLanguage());
@@ -329,6 +391,68 @@ public class MessagesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 ttsButton.setTag(R.drawable.sound_icon);
             }
         }
+
+        public void showErrorMessageDialog(CustomLocale sourceLanguage){
+            final View editDialogLayout = activity.getLayoutInflater().inflate(R.layout.dialog_error, null);
+
+            final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity, R.style.MyThemeOverlay_MaterialComponents_MaterialAlertDialog);
+            builder.setCancelable(true);
+
+            AlertDialog dialog = builder.create();
+            dialog.setView(editDialogLayout, 0, Tools.convertDpToPixels(activity, 16), 0, 0);
+            dialog.show();
+
+            TextView textView = editDialogLayout.findViewById(R.id.textView);
+            MaterialButton okButton = editDialogLayout.findViewById(R.id.ok_button);
+
+            //textView.setText(activity.getResources().getText(R.string.error_download));
+            textView.setText(activity.getString(R.string.error_message, sourceLanguage.getDisplayName()));
+
+            okButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    dialog.dismiss();
+                }
+            });
+        }
+    }
+
+    private boolean showActions(MessageHolder holder) {
+        if (holder.message == null || !holder.container.isAttachedToWindow()
+                || activity.isFinishing() || activity.isDestroyed()) {
+            return false;
+        }
+
+        if (actionsDialog != null) {
+            actionsDialog.dismiss();
+        }
+
+        MessageActionsDialog dialog = MessageActionsDialog.forCard(activity, holder.container, holder.message, showOriginalTranscriptionMsg);
+        if (dialog == null) {
+            return false;
+        }
+
+        actionsDialog = dialog;
+        dialog.setOnDismissListener(ignored -> {
+            if (actionsDialog == dialog) {
+                actionsDialog = null;
+            }
+        });
+        dialog.show();
+        return true;
+    }
+
+    private void dismissActionsFor(@NonNull RecyclerView.ViewHolder holder) {
+        if (actionsDialog != null && holder instanceof MessageHolder
+                && actionsDialog.isFor(((MessageHolder) holder).container)) {
+            actionsDialog.dismiss();
+        }
+    }
+
+    @Override
+    public void onViewDetachedFromWindow(@NonNull RecyclerView.ViewHolder holder) {
+        dismissActionsFor(holder);
+        super.onViewDetachedFromWindow(holder);
     }
 
     private static void startFullScreenTextActivity(Context context, String text, CustomLocale language) {

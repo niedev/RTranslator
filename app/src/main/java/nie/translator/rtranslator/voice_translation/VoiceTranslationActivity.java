@@ -28,6 +28,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -40,6 +41,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.TaskStackBuilder;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -52,11 +54,16 @@ import java.util.List;
 
 import nie.translator.rtranslator.GeneralActivity;
 import nie.translator.rtranslator.Global;
+import nie.translator.rtranslator.LoadingActivity;
 import nie.translator.rtranslator.R;
+import nie.translator.rtranslator.access.AccessActivity;
 import nie.translator.rtranslator.bluetooth.BluetoothCommunicator;
 import nie.translator.rtranslator.bluetooth.Peer;
+import nie.translator.rtranslator.settings.ModelManagerFragment;
+import nie.translator.rtranslator.settings.SettingsActivity;
 import nie.translator.rtranslator.tools.CustomLocale;
 import nie.translator.rtranslator.tools.CustomServiceConnection;
+import nie.translator.rtranslator.tools.DownloaderTools;
 import nie.translator.rtranslator.tools.Tools;
 import nie.translator.rtranslator.tools.gui.peers.GuiPeer;
 import nie.translator.rtranslator.tools.services_communication.ServiceCommunicatorListener;
@@ -99,7 +106,21 @@ public class VoiceTranslationActivity extends GeneralActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // This will maintain the splashscreen from the LoadingActivity and immediately drop it with
+        // a disappearing animation. This is the only way to have an animation for the disappearance of the splash screen.
+        SplashScreen splash = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+
+        splash.setOnExitAnimationListener(provider -> {
+            provider.getView()
+                    .animate()
+                    .alpha(0f)
+                    .setDuration(300L)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .withEndAction(provider::remove)
+                    .start();
+        });
+
         setContentView(R.layout.activity_main);
         global = (Global) getApplication();
         mainHandler = new Handler(Looper.getMainLooper());
@@ -432,7 +453,7 @@ public class VoiceTranslationActivity extends GeneralActivity {
         if(mode == PAIRING_FRAGMENT){
             icon.setImageDrawable(getResources().getDrawable(R.drawable.bluetooth));
         }else{
-            icon.setImageDrawable(getResources().getDrawable(R.drawable.mic));
+            icon.setImageDrawable(getResources().getDrawable(R.drawable.mic_icon));
         }
 
         //set text
@@ -779,6 +800,89 @@ public class VoiceTranslationActivity extends GeneralActivity {
                 for (int i = 0; i < clientsCallbacks.size(); i++) {
                     clientsCallbacks.get(i).onSearchPermissionGranted();
                 }
+            }
+        });
+    }
+
+    public void manageTTSError(){
+        Toast.makeText(this, getString(R.string.error_tts_toast), Toast.LENGTH_SHORT).show();
+    }
+
+    public void manageTranslatorError(){
+        showTranslatorLoadErrorDialog();
+    }
+
+    public void manageSpeechRecognizerError(){
+        showSpeechRecognizerLoadErrorDialog();
+    }
+
+    public void showTranslatorLoadErrorDialog(){
+        final View editDialogLayout = getLayoutInflater().inflate(R.layout.dialog_translator_error, null);
+
+        final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.MyThemeOverlay_MaterialComponents_MaterialAlertDialog);
+        builder.setCancelable(false);
+
+        AlertDialog dialog = builder.create();
+        dialog.setView(editDialogLayout, 0, Tools.convertDpToPixels(this, 16), 0, 0);
+        dialog.show();
+
+        MaterialButton fixButton = editDialogLayout.findViewById(R.id.fix_button);
+        MaterialButton cancelButton = editDialogLayout.findViewById(R.id.exit_button);
+
+        fixButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                // we start the SettingsActivity with the ModelManager Fragment
+                Intent intent = new Intent(VoiceTranslationActivity.this, SettingsActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.putExtra("start_mode", SettingsActivity.MODEL_MANAGER);
+                startActivity(intent);
+            }
+        });
+        cancelButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                finishAndRemoveTask(); //closes the app
+            }
+        });
+    }
+
+    public void showSpeechRecognizerLoadErrorDialog(){
+        final View editDialogLayout = getLayoutInflater().inflate(R.layout.dialog_speech_recognizer_error, null);
+
+        final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.MyThemeOverlay_MaterialComponents_MaterialAlertDialog);
+        builder.setCancelable(false);
+
+        AlertDialog dialog = builder.create();
+        dialog.setView(editDialogLayout, 0, Tools.convertDpToPixels(this, 16), 0, 0);
+        dialog.show();
+
+        MaterialButton textModeButton = editDialogLayout.findViewById(R.id.text_mode_button);
+        MaterialButton fixButton = editDialogLayout.findViewById(R.id.fix_button);
+        MaterialButton cancelButton = editDialogLayout.findViewById(R.id.exit_button);
+
+        textModeButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                Global.ONLY_TEXT_TRANSLATION_MODE = true;
+                setFragment(TRANSLATION_FRAGMENT);
+            }
+        });
+        fixButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                DownloaderTools.restartInitialDownload(global, VoiceTranslationActivity.this);
+            }
+        });
+        cancelButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                finishAndRemoveTask(); //closes the app
             }
         });
     }

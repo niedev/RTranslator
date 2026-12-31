@@ -16,6 +16,8 @@
 
 package nie.translator.rtranslator.voice_translation;
 
+import static nie.translator.rtranslator.voice_translation.neural_networks.voice.Recognizer.metaSymbols;
+
 import android.Manifest;
 import android.app.Notification;
 import android.app.Service;
@@ -41,6 +43,7 @@ import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.bluetooth.Message;
 import nie.translator.rtranslator.bluetooth.tools.Timer;
 import nie.translator.rtranslator.tools.CustomLocale;
+import nie.translator.rtranslator.tools.ErrorCodes;
 import nie.translator.rtranslator.tools.Tools;
 import nie.translator.rtranslator.tools.gui.messages.GuiMessage;
 import nie.translator.rtranslator.tools.services_communication.ServiceCallback;
@@ -79,6 +82,7 @@ public abstract class VoiceTranslationService extends GeneralService {
     public static final int ON_CONNECTED_BLUETOOTH_HEADSET = 15;
     public static final int ON_DISCONNECTED_BLUETOOTH_HEADSET = 16;
     public static final int ON_STOPPED = 6;
+    public static final int ON_ENGINE_LOADED = 27;
 
     // errors
     public static final int MISSING_MIC_PERMISSION = 400;
@@ -109,6 +113,7 @@ public abstract class VoiceTranslationService extends GeneralService {
     protected boolean manualRecognizingFirstLanguage = false;
     protected boolean manualRecognizingSecondLanguage = false;
     protected boolean manualRecognizingAutoLanguage = false;
+    protected Global global;
 
 
     @Override
@@ -116,6 +121,7 @@ public abstract class VoiceTranslationService extends GeneralService {
         super.onCreate();
         mainHandler = new Handler(this.getMainLooper());
         mainTTSHandler = new Handler(this.getMainLooper());
+        global = (Global) getApplication();
         //reset translator last input and last output text
         /*if(((Global) getApplication())!=null){
             Translator translator = ((Global) getApplication()).getTranslator();
@@ -154,7 +160,7 @@ public abstract class VoiceTranslationService extends GeneralService {
                                 notifyMicActivated();
                             }
                         }
-                    }, TIME_BEFORE_REACTIVATING_MIC_AFTER_TTS);  //4000
+                    }, TIME_BEFORE_REACTIVATING_MIC_AFTER_TTS);
                 }
             }
 
@@ -261,9 +267,9 @@ public abstract class VoiceTranslationService extends GeneralService {
 
     protected boolean isMetaText(String text){
         if(text.equals(Recognizer.UNDEFINED_TEXT)) return true;
-        //returns true if one of the first 3 characters is a '[' or a '('
+        //returns true if one of the first 3 characters is a meta character
         if(text.length() >= 3) {
-            return (text.charAt(0) == '[' || text.charAt(0) == '(') || (text.charAt(1) == '[' || text.charAt(1) == '(') || (text.charAt(2) == '[' || text.charAt(2) == '(');
+            return (metaSymbols.contains(text.charAt(0)) || metaSymbols.contains(text.charAt(1)) || metaSymbols.contains(text.charAt(2)));
         }else{
             return false;
         }
@@ -338,9 +344,19 @@ public abstract class VoiceTranslationService extends GeneralService {
         });
     }
 
+    protected void manageTranslatorError(){
+        notifyError(new int[]{ErrorCodes.ERROR_LOADING_TRANSLATOR}, 0);
+    }
+
+    protected void manageSpeechRecognizerError(){
+        notifyError(new int[]{ErrorCodes.ERROR_LOADING_TRANSLATOR}, 0);
+    }
+
     @Override
     public synchronized void onDestroy() {
         super.onDestroy();
+        // stop engine listener
+        global.setInitEngineListener(null);
         // Stop listening to voice
         stopVoiceRecorder();
         if(mVoiceRecorder != null) {
@@ -417,10 +433,10 @@ public abstract class VoiceTranslationService extends GeneralService {
                     return true;
                 case SPEAK_TEXT:
                     if (ttsEngine != null) {
-                        ttsEngine.stop();
+                        ttsEngine.stop(true);
                     }
                     String text = data.getString("text");
-                    CustomLocale language = nie.translator.rtranslator.tools.CustomLocale.getInstance(data.getString("languageCode"));
+                    CustomLocale language = nie.translator.rtranslator.tools.CustomLocale.getInstance(this, data.getString("languageCode"));
                     String id = data.getString("utteranceId");
                     if(id == null) id = String.valueOf(System.currentTimeMillis());
                     GuiMessage message = new GuiMessage(new Message(text, this, text), language, language, Long.parseLong(id), true, true);
@@ -432,17 +448,39 @@ public abstract class VoiceTranslationService extends GeneralService {
                     }
                     return true;
                 case GET_ATTRIBUTES:
+                    EngineStatus translatorEngineStatus;
+                    if(global.getTranslatorError() != null){
+                        translatorEngineStatus = EngineStatus.ERROR;
+                    }else{
+                        if(global.isTranslatorInitialized()){
+                            translatorEngineStatus = EngineStatus.INITIALIZED;
+                        }else{
+                            translatorEngineStatus = EngineStatus.INITIALIZING;
+                        }
+                    }
+                    EngineStatus speechRecognizerEngineStatus;
+                    if(global.getSpeechRecognizerError() != null){
+                        speechRecognizerEngineStatus = EngineStatus.ERROR;
+                    }else{
+                        if(global.isSpeechRecognizerInitialized()){
+                            speechRecognizerEngineStatus = EngineStatus.INITIALIZED;
+                        }else{
+                            speechRecognizerEngineStatus = EngineStatus.INITIALIZING;
+                        }
+                    }
                     Bundle bundle = new Bundle();
                     bundle.putInt("callback", ON_ATTRIBUTES);
                     bundle.putParcelableArrayList("messages", messages);
                     bundle.putBoolean("isMicMute", isMicMute);
                     bundle.putBoolean("isAudioMute", isAudioMute);
                     bundle.putBoolean("isTTSError", ttsEngine == null);
+                    bundle.putInt("translatorEngineStatus", translatorEngineStatus.ordinal());
+                    bundle.putInt("speechRecognizerEngineStatus", speechRecognizerEngineStatus.ordinal());
                     bundle.putBoolean("isEditTextOpen", isEditTextOpen);
                     bundle.putBoolean("isBluetoothHeadsetConnected", isBluetoothHeadsetConnected());
                     bundle.putBoolean("isMicAutomatic", isMicAutomatic);
                     bundle.putBoolean("isMicActivated", isMicActivated);
-                    bundle.putLong("speakingUtteranceId", ttsEngine != null && ttsEngine.getExecutingMessage() != null ? ttsEngine.getExecutingMessage().getMessageID() : -1);
+                    bundle.putLong("speakingUtteranceId", ttsEngine != null && ttsEngine.getExecutingMessageContent() != null ? ttsEngine.getExecutingMessageContent().getMessageID() : -1);
                     if(mVoiceRecorder != null && mVoiceRecorder.isRecording()){
                         if(manualRecognizingFirstLanguage) {
                             bundle.putInt("listeningMic", FIRST_LANGUAGE);
@@ -460,6 +498,13 @@ public abstract class VoiceTranslationService extends GeneralService {
             return false;
         }
         return true;
+    }
+
+    public void notifyEngineLoaded(){
+        Bundle bundle = new Bundle();
+        bundle.clear();
+        bundle.putInt("callback", ON_ENGINE_LOADED);
+        super.notifyToClient(bundle);
     }
 
     public void notifyMessage(GuiMessage message) {
@@ -551,6 +596,8 @@ public abstract class VoiceTranslationService extends GeneralService {
                         boolean isMicMute = data.getBoolean("isMicMute");
                         boolean isAudioMute = data.getBoolean("isAudioMute");
                         boolean isTTSError = data.getBoolean("isTTSError");
+                        EngineStatus translatorEngineStatus = EngineStatus.values()[data.getInt("translatorEngineStatus")];
+                        EngineStatus speechRecognizerEngineStatus = EngineStatus.values()[data.getInt("speechRecognizerEngineStatus")];
                         boolean isEditTextOpen = data.getBoolean("isEditTextOpen");
                         boolean isBluetoothHeadsetConnected = data.getBoolean("isBluetoothHeadsetConnected");
                         boolean isMicAutomatic = data.getBoolean("isMicAutomatic");
@@ -558,10 +605,15 @@ public abstract class VoiceTranslationService extends GeneralService {
                         long speakingUtteranceId = data.getLong("speakingUtteranceId");
                         int listeningMic = data.getInt("listeningMic");
                         while (!attributesListeners.isEmpty()) {
-                            attributesListeners.remove(0).onSuccess(messages, isMicMute, isAudioMute, isTTSError, isEditTextOpen, isBluetoothHeadsetConnected, isMicAutomatic, isMicActivated, speakingUtteranceId, listeningMic);
+                            attributesListeners.remove(0).onSuccess(messages, isMicMute, isAudioMute, isTTSError, translatorEngineStatus, speechRecognizerEngineStatus, isEditTextOpen, isBluetoothHeadsetConnected, isMicAutomatic, isMicActivated, speakingUtteranceId, listeningMic);
                         }
                         return true;
                     }
+                    case ON_ENGINE_LOADED:
+                        for (int i = 0; i < clientCallbacks.size(); i++) {
+                            clientCallbacks.get(i).onEngineLoaded();
+                        }
+                        return true;
                     case ON_VOICE_STARTED: {
                         int mode = data.getInt("mode");
                         for (int i = 0; i < clientCallbacks.size(); i++) {
@@ -726,6 +778,9 @@ public abstract class VoiceTranslationService extends GeneralService {
     }
 
     public static abstract class VoiceTranslationServiceCallback extends ServiceCallback {
+        public void onEngineLoaded(){
+        }
+
         public void onVoiceStarted(int mode) {
         }
 
@@ -758,7 +813,7 @@ public abstract class VoiceTranslationService extends GeneralService {
     }
 
     public interface AttributesListener {
-        void onSuccess(ArrayList<GuiMessage> messages, boolean isMicMute, boolean isAudioMute, boolean isTTSError, boolean isEditTextOpen, boolean isBluetoothHeadsetConnected, boolean isMicAutomatic, boolean isMicActivated, long speakingUtteranceId, int listeningMic);
+        void onSuccess(ArrayList<GuiMessage> messages, boolean isMicMute, boolean isAudioMute, boolean isTTSError, EngineStatus translatorEngineStatus, EngineStatus speechRecognizerEngineStatus, boolean isEditTextOpen, boolean isBluetoothHeadsetConnected, boolean isMicAutomatic, boolean isMicActivated, long speakingUtteranceId, int listeningMic);
     }
 
     protected abstract class VoiceTranslationServiceRecognizerListener implements RecognizerListener {
@@ -766,5 +821,11 @@ public abstract class VoiceTranslationService extends GeneralService {
         public void onError(int[] reasons, long value) {
             notifyError(reasons, value);
         }
+    }
+
+    public enum EngineStatus {
+        INITIALIZING,
+        INITIALIZED,
+        ERROR
     }
 }

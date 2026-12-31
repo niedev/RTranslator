@@ -32,7 +32,7 @@
     <string name="conversation">Conversation</string>
     <string name="connection">Connection</string>
     <string name="translate">Translate</string>
-    <string name="fix">fix</string>
+    <string name="fix">Fix</string>
     <string name="automatic">Automatic</string>
     <string name="chat">Chat</string>
     <string name="select_tts">Select TTS</string>
@@ -71,6 +71,16 @@
     <string name="system_default">System default</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
+    <string name="use_only_text_mode">Use Only Text Mode</string>
+    <string name="error">Error</string>
+    <string name="low_quality_language">Low quality language</string>
+    <string name="no_tts">No TTS</string>
+    <string name="selected_language">Selected Language</string>
+    <string name="info">Info</string>
+    <string name="preinstalled">Preinstalled</string>
+    <string name="copy_text">Copy</string>
+    <string name="copy_transcript">Copy Transcript</string>
+
 
     <string name="description_button_tts_manual">Manual message reading</string>
     <string name="description_button_tts_auto">Automatic message reading</string>
@@ -112,6 +122,7 @@
     <string name="toast_download_completed">Download completed</string>
     <string name="toast_download_error">There was an error with the download, open RTranslator to try again</string>
     <string name="toast_missing_notification_permission">To ensure this mode works properly in the background, enable notifications</string>
+    <string name="toast_cannot_change_name_conversation">Exit Conversation mode to change name</string>
 
     <string name="dialog_confirm_delete">Confirm cancellation</string>
     <string name="dialog_confirm_exit">Confirm exit</string>
@@ -137,8 +148,7 @@
     <string name="error_missing_location_permissions">It is not possible to use the Conversation mode without location and bluetooth permissions, go to the settings to grant them, or reinstall the app</string>
     <string name="error_missing_mic_permissions">Without the microphone permission the voice recognition does not work, go to the settings to grant the permission or reinstall the app</string>
     <string name="error_missing_mic_permissions_walkietalkie">It is not possible to use the WalkieTalkie mode without microphone permission, go to the settings to grant it, or reinstall the app</string>
-    <string name="error_tts_toast">Missing tts</string>
-    <string name="error_tts">There was an error with the tts initialization, do you want to continue without tts?</string>
+    <string name="error_tts_toast">Error connecting to TTS</string>
     <string name="error_missing_tts">In this device there is no google tts engine, download it to be able to use the tts</string>
     <string name="error_missing_bluetooth_le">It is not possible to use the Conversation mode because this device does not have Bluetooth Low Energy</string>
     <string name="error_internet_lack_loading">To start RTranslator an internet connection is required, check your connection</string>
@@ -157,11 +167,11 @@
     <string name="error_privacy_unchecked">You must have read the privacy policy to use the app</string>
     <string name="error_missing_username">Insert a name</string>
     <string name="error_wrong_username">The text contains illegal characters, only the following characters are allowed: </string>
-    <string name="error_models_loading">There was an error loading the files of the models for translation and speech recognition, probably some files are corrupted, try restarting the app, if the problem persists then press the fix button and only the corrupted files will be re-downloaded.</string>
+    <string name="error_models_loading">There was an error loading the files of the models for speech recognition, probably some files are corrupted, try restarting the app, if the problem persists then press the fix button and only the corrupted files will be re-downloaded.</string>
     <string name="error_models_loading_short">Error loading the new model</string>
     <string name="error_download">Error in the download, please ensure you have internet connection and retry:</string>
     <string name="error_transfer">Error in the transfer of the downloaded file from external to internal memory, please ensure you have not removed an sd card or other external storage devices and retry keeping the app open:</string>
-    <string name="error_ram">Your device has less than 6GB of RAM, the app needs at least 6GB of RAM to work, you can still try to use it, but it will most likely crash.</string>
+    <string name="error_ram">Your device has less than 4GB of RAM, the app needs at least 4GB of RAM to work, you can still try to use it, but it will most likely crash.</string>
     <string name="error_storage">Low storage space, the download may fail</string>
     <string name="error_missing_mozilla">You selected Mozilla as a translation model, but you haven\'t downloaded any of its language yet. Please download at least one language model before selecting Mozilla.</string>
     <string name="error_missing_hy">You selected HY-MT as a translation model, but it hasn\'t been downloaded yet. Please download the model before selecting it.</string>
@@ -172,9 +182,17 @@
     <string name="error_apply_unknown">Unknown error, please retry.</string>
     <string name="error_delete_last_download">This is the last downloaded translation model, you cannot delete all the translation models, please download another translation model before deleting this one.</string>
     <string name="error_bluetooth_off">It is not possible to use the Conversation mode because Bluetooth is turned off, please turn it on to start using this mode.</string>
+    <string name="error_text_mode">Only text translation mode is active</string>
+    <string name="error_tts_missing_lang">Language not supported by TTS</string>
+    <string name="error_translating">Error translating</string>
+    <string name="error_speech_recognizer">There was an error loading the files of the models for speech recognition, probably some files are corrupted, try restarting the app, if the problem persists then press the fix button and only the corrupted files will be re-downloaded.</string>
+    <string name="error_message">Error in the translation of the message from %1$s, check if the selected model supports this language</string>
 
+    <string name="title_languages_quality">Languages supported by Quality mode</string>
+    <string name="title_languages_versatility">Languages supported by Versatility mode</string>
+    <string name="title_languages_tatoeba">Languages supported by Tatoeba mode</string>
+    <string name="title_languages_dicts">Languages supported by Translation Dictionaries</string>
     <string name="title_image_selector">user image</string>
-
     <string name="home_walkietalkie_mode">WalkieTalkie Mode</string>
     <string name="home_conversation_mode">Conversation Mode</string>
     <string name="title_fragment_conversation">Conversation</string>
@@ -200,7 +218,7 @@
         furthermore the application will continue to work also in background and with the phone on standby (however, some phones may have performance issues when the app runs in the background)</string>
     <string name="description_walkie_talkie">WalkieTalkie mode is the secondary functionality of RTranslator, it does not allow real-time translation but is designed to work with just one phone,
         it automatically detects and translates a speech in a language into another language, and the application will continue to work in background and with the phone on standby</string>
-    <string name="description_notice">RTranslator uses <a href="https://openai.com/index/whisper/">OpenAi\'s Whisper</a> for speech recognition and <a href="https://ai.meta.com/research/no-language-left-behind/">Meta\'s NLLB</a> for translations, these models require quite a bit of power and at least 6GB of RAM to run, so make sure you\'re using a modern smartphone to avoid slowdowns or crashes. For more info on RTranslator visit the GitHub project of the app <a href="https://github.com/niedev/RTranslator">here</a></string>
+    <string name="description_notice">RTranslator uses <a href="https://openai.com/index/whisper/">OpenAi\'s Whisper</a> for speech recognition. For translation, you can choose between <a href="https://hy.tencent.ai/model/open-source-model/detail?id=hy-mt15-18b">HY-MT</a>, Mozilla\'s <a href="https://mozilla.github.io/translations/">translation models</a> and Google\'s <a href="https://huggingface.co/google/madlad400-10b-mt">Madlad 400</a>. These models require quite a bit of power and at least 4GB of RAM to run, so, make sure you\'re using a modern smartphone to avoid slowdowns or crashes. For more info on RTranslator visit the GitHub project of the app <a href="https://github.com/niedev/RTranslator">here</a>.</string>
     <string name="description_download">Downloading %1$s</string>
     <string name="description_transfer">Transferring %1$s in internal memory</string>
     <string name="description_unzip">Unzipping of %1$s</string>
@@ -226,7 +244,6 @@
     <string name="preference_title_mic_sensitivity">Microphone sensitivity</string>
     <string name="preference_title_languages_quality">Support low quality languages</string>
     <string name="preference_title_show_original_transcription">Show original transcriptions beyond the translation</string>
-    <string name="preference_title_support_tts_quality">Support languages with low quality tts</string>
     <string name="preference_title_language">Personal language</string>
     <string name="preference_title_tts">Text to speech</string>
     <string name="preference_title_speech_timeout">End of voice timeout</string>
@@ -237,7 +254,6 @@
     <string name="preference_description_mic_sensitivity">Select the volume level you need to start and maintain voice recognition</string>
     <string name="preference_description_languages_quality">It allow to also supports languages that have low translation or speech recognition quality</string>
     <string name="preference_description_show_original_transcription_msg_preference">It allows to show the original transcription beyond the translation of the message.</string>
-    <string name="preference_description_support_tts_quality">It allow to also supports languages that have a low quality speech synthesizer</string>
     <string name="preference_description_tts">System settings of tts, an eventual change of the preferred engine will be applied only after the restart of the app</string>
     <string name="preference_description_speech_timeout">Select the time after you stop talking to send the transcribed text</string>
     <string name="preference_description_prev_voice_duration">Select the length of the recording before you start speaking that will be included in the voice recognition</string>
@@ -249,4 +265,68 @@
     <string name="walkietalkie_mode" >WalkieTalkie</string>
     <string name="walkietalkie_mode_running" >WalkieTalkie mode is running...</string>
 
+    <string name="acf">Saint Lucian Creole French</string>
+    <string name="akb">Batak Angkola</string>
+    <string name="bim">Bimoba</string>
+    <string name="bru">Eastern Bru</string>
+    <string name="bts">Batak Simalungun</string>
+    <string name="btx">Batak Karo</string>
+    <string name="bzj">Belize Kriol English</string>
+    <string name="cab">Garifuna</string>
+    <string name="cac">Chuj</string>
+    <string name="cbk">Chavacano</string>
+    <string name="cce">Chopi</string>
+    <string name="cfm">Falam Chin</string>
+    <string name="cnh">Hakha Chin</string>
+    <string name="djk">Eastern Maroon Creole</string>
+    <string name="dln">Darlong</string>
+    <string name="dov">Dombe</string>
+    <string name="dwr">Dawro</string>
+    <string name="ffm">Maasina Fulfulde</string>
+    <string name="fuv">Nigerian Fulfulde</string>
+    <string name="gbm">Garhwali</string>
+    <string name="gub">Guajajára</string>
+    <string name="gui">Eastern Bolivian Guaraní</string>
+    <string name="gvl">Gulay</string>
+    <string name="gym">Ngäbere</string>
+    <string name="hne">Chhattisgarhi</string>
+    <string name="hvn">Sabu</string>
+    <string name="iso">Isoko</string>
+    <string name="jac">Popti’ (Jakaltek)</string>
+    <string name="jvn">Caribbean Javanese</string>
+    <string name="knj">Western Kanjobal</string>
+    <string name="mbt">Matigsalug Manobo</string>
+    <string name="meo">Kedah Malay</string>
+    <string name="meu">Motu</string>
+    <string name="mkn">Kupang Malay</string>
+    <string name="msb">Masbatenyo</string>
+    <string name="msi">Sabah Malay</string>
+    <string name="ngu">Guerrero Nahuatl</string>
+    <string name="nhe">Eastern Huasteca Nahuatl</string>
+    <string name="nij">Ngaju</string>
+    <string name="nnb">Nande</string>
+    <string name="nzi">Nzima</string>
+    <string name="pck">Paite Chin</string>
+    <string name="qub">Huallaga Huánuco Quechua</string>
+    <string name="quh">South Bolivian Quechua</string>
+    <string name="qup">Southern Pastaza Quechua</string>
+    <string name="qvi">Imbabura Highland Quichua</string>
+    <string name="quy">Ayacucho Quechua</string>
+    <string name="qxr">Cañar Highland Quichua</string>
+    <string name="rcf">Réunion Creole French</string>
+    <string name="rmc">Carpathian Romani</string>
+    <string name="rwo">Rawa</string>
+    <string name="sda">Toraja-Sa’dan</string>
+    <string name="skr">Saraiki</string>
+    <string name="smt">Simte</string>
+    <string name="srm">Saramaccan</string>
+    <string name="taq">Tamasheq</string>
+    <string name="tdx">Tandroy-Mahafaly Malagasy</string>
+    <string name="tks">Takestani</string>
+    <string name="tzj">Tz’utujil</string>
+    <string name="tzo">Tzotzil</string>
+    <string name="yua">Yucatec Maya (Yucateco)</string>
+    <string name="zne">Zande</string>
+    <string name="ber">Berber languages</string>
+    <string name="noa">Woun Meu</string>
 </resources>

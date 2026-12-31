@@ -27,7 +27,8 @@ public class ResourceManagerView extends ConstraintLayout {
         EMPTY,
         PAUSED,
         DOWNLOADING,
-        DOWNLOADED
+        DOWNLOADED,
+        PREINSTALLED
     };
 
     public static final int BUTTON_DELETE_LEFT_MARGIN = 0;
@@ -50,6 +51,9 @@ public class ResourceManagerView extends ConstraintLayout {
     private ImageView playIcon;
     private ImageView pauseIcon;
     private ImageView errorIcon;
+    private ImageView infoIcon;
+    private boolean infoIconEnabled = false;
+    private OnClickListener infoIconListener;
     private CustomAnimator animator = new CustomAnimator();
     private Animator animation;
 
@@ -83,6 +87,7 @@ public class ResourceManagerView extends ConstraintLayout {
         playIcon = findViewById(R.id.playImage);
         pauseIcon = findViewById(R.id.pauseImage);
         errorIcon = findViewById(R.id.errorIcon);
+        infoIcon = findViewById(R.id.infoIcon);
 
         //initialize buttonDelete reduced measures
         ConstraintLayout.LayoutParams layoutParams = (ConstraintLayout.LayoutParams) buttonDelete.getLayoutParams();
@@ -120,8 +125,18 @@ public class ResourceManagerView extends ConstraintLayout {
                     setState(State.values()[stateIndex], false);
                 }
             }
+            if (a.hasValue(R.styleable.ResourceManagerView_infoIconEnabled)) {
+                infoIconEnabled = a.getBoolean(R.styleable.ResourceManagerView_infoIconEnabled, false);
+            }
 
             a.recycle();
+        }
+
+        if(infoIconEnabled){
+            infoIcon.setVisibility(VISIBLE);
+        }else{
+            infoIcon.setVisibility(INVISIBLE);
+            infoIcon.setOnClickListener(null);
         }
 
         // Set up callbacks
@@ -174,6 +189,14 @@ public class ResourceManagerView extends ConstraintLayout {
 
     // Public APIs to manipulate the component from the Activity/Fragment ---
 
+    public void setInfoIconClickListener(OnClickListener infoIconListener){
+        if(infoIconEnabled) {
+            this.infoIconListener = infoIconListener;
+            if (infoIcon.getVisibility() == VISIBLE) {
+                infoIcon.setOnClickListener(infoIconListener);  //here we set the click listener
+            }
+        }
+    }
 
     public void setState(State state, boolean animate) {
         State oldState = this.state;
@@ -186,8 +209,12 @@ public class ResourceManagerView extends ConstraintLayout {
             //we delete the eventual text progress and restore the normal text that show the size of the model
             setModelSize(modelSizeMb);
         }
+        if(state != State.PREINSTALLED){
+            //we reset the padding of the textDownload
+            textDownload.setPadding(0, 0, 0, 0);
+        }
         if(animate) {
-            if(this.state != oldState) {
+            if(this.state != oldState && oldState != State.PREINSTALLED) {  //the preinstalled state cannot be changed
                 switch (state) {
                     case DOWNLOADING:
                         if (oldState == State.EMPTY) {
@@ -203,7 +230,7 @@ public class ResourceManagerView extends ConstraintLayout {
                             GuiTools.requestAccessibilityFocus(pauseIcon);
                         }
                         if (errorIcon.getVisibility() != INVISIBLE) {   //we eventually remove the error
-                            errorIcon.setVisibility(INVISIBLE);
+                            changeErrorIconVisibility(false);
                         }
                         break;
                     case PAUSED:
@@ -213,7 +240,7 @@ public class ResourceManagerView extends ConstraintLayout {
                         }
                         break;
                     case EMPTY:
-                        if (oldState == State.DOWNLOADING || oldState == State.DOWNLOADED) {
+                        if (oldState == State.DOWNLOADING || oldState == State.PAUSED || oldState == State.DOWNLOADED) {
                             ImageView pauseOrResumeIcon;
                             if (pauseIcon.getVisibility() == View.VISIBLE) {
                                 pauseOrResumeIcon = pauseIcon;
@@ -229,7 +256,7 @@ public class ResourceManagerView extends ConstraintLayout {
                             });
                         }
                         if (errorIcon.getVisibility() != INVISIBLE) {   //we eventually remove the error
-                            errorIcon.setVisibility(INVISIBLE);
+                            changeErrorIconVisibility(false);
                         }
                         break;
                     case DOWNLOADED:
@@ -257,7 +284,7 @@ public class ResourceManagerView extends ConstraintLayout {
                 case DOWNLOADING:
                     applyStateDownloading();
                     if (errorIcon.getVisibility() != INVISIBLE) {   //we eventually remove the error
-                        errorIcon.setVisibility(INVISIBLE);
+                        changeErrorIconVisibility(false);
                     }
                     break;
                 case PAUSED:
@@ -266,11 +293,14 @@ public class ResourceManagerView extends ConstraintLayout {
                 case EMPTY:
                     applyStateEmpty();
                     if (errorIcon.getVisibility() != INVISIBLE) {   //we eventually remove the error
-                        errorIcon.setVisibility(INVISIBLE);
+                        changeErrorIconVisibility(false);
                     }
                     break;
                 case DOWNLOADED:
                     applyStateDownloaded();
+                    break;
+                case PREINSTALLED:
+                    applyStatePreinstalled();
                     break;
             }
         }
@@ -369,6 +399,23 @@ public class ResourceManagerView extends ConstraintLayout {
         buttonDelete.setClickable(true);
     }
 
+    private void applyStatePreinstalled(){
+        buttonDownload.setVisibility(INVISIBLE);
+        progressBarDownload.setVisibility(INVISIBLE);
+        pauseIcon.setVisibility(INVISIBLE);
+        playIcon.setVisibility(INVISIBLE);
+        buttonDelete.setVisibility(INVISIBLE);
+        setButtonDeleteSize(true, false);
+        setButtonDownloadAndProgressBarSize(true);
+        buttonDownload.setClickable(false);
+        pauseIcon.setClickable(false);
+        playIcon.setClickable(false);
+        buttonDelete.setClickable(false);
+        textDownload.setText(getContext().getString(R.string.preinstalled));
+        int preinstalledTextPadding = Tools.convertDpToPixels(getContext(), 10);
+        textDownload.setPadding(0, 0, preinstalledTextPadding, 0);
+    }
+
     private void setButtonDeleteSize(boolean reduced, boolean marginsReduced){
         int buttonDeleteLeftMargin = marginsReduced ? ResourceManagerView.BUTTON_DELETE_LEFT_MARGIN_REDUCED_PX : Tools.convertDpToPixels(getContext(), ResourceManagerView.BUTTON_DELETE_LEFT_MARGIN);
         if(reduced) {
@@ -424,13 +471,13 @@ public class ResourceManagerView extends ConstraintLayout {
                     float modelSizeGb = (float) modelSizeMb / 1000F;
                     // even when the file downloaded is compressed (the size of the model is larger than the size downloaded),
                     // we show the progress considering the percentage on the final uncompressed size, to make the compression transparent.
-                    float modelDownloadedGb = (progress * modelSizeGb) / 100;
+                    float modelDownloadedGb = Math.max(0.000001f, (progress * modelSizeGb) / 100);   //the value will be minimum 0.00001 to avoid having -0 in the final text.
                     textDownload.setText(df.format(modelDownloadedGb) + "/" + df.format(modelSizeGb) + " GB");
                 } else {
                     DecimalFormat df = new DecimalFormat("0");
                     // even when the file downloaded is compressed (the size of the model is larger than the size downloaded),
                     // we show the progress considering the percentage on the final uncompressed size, to make the compression transparent.
-                    float modelDownloadedMb = (float) (progress * modelSizeMb) / 100;
+                    float modelDownloadedMb = Math.max(0.000001f, (float) (progress * modelSizeMb) / 100);   //the value will be minimum 0.00001 to avoid having -0 in the final text.
                     textDownload.setText(df.format(modelDownloadedMb) + "/" + df.format(modelSizeMb) + " MB");
                 }
             }
@@ -453,7 +500,12 @@ public class ResourceManagerView extends ConstraintLayout {
     }
 
     public void setError(int reason){
-        if(reason != -1){
+        changeErrorIconVisibility(reason != -1);
+    }
+
+    public void changeErrorIconVisibility(boolean visible){
+        if(visible){
+            // make error icon visible and clickable
             errorIcon.setVisibility(VISIBLE);
             errorIcon.setOnClickListener(new OnClickListener() {
                 @Override
@@ -463,9 +515,18 @@ public class ResourceManagerView extends ConstraintLayout {
                     }
                 }
             });
-        }else{
+            // make info icon invisible and not clickable
+            infoIcon.setVisibility(INVISIBLE);
+            infoIcon.setOnClickListener(null);
+        }else {
+            // make error icon invisible and not clickable
             errorIcon.setVisibility(INVISIBLE);
             errorIcon.setOnClickListener(null);
+            // make info icon visible and clickable
+            if(infoIconEnabled) {
+                infoIcon.setVisibility(VISIBLE);
+                infoIcon.setOnClickListener(infoIconListener);
+            }
         }
     }
 

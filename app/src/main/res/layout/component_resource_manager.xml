@@ -14,8 +14,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp"
-        android:text="HY-MT"
-        app:layout_constraintWidth_percent="0.35"
+        tools:text="HY-MT"
+        app:layout_constraintWidth_percent="0.30"
         android:textColor="?attr/colorTextLevel2"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -34,7 +34,7 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="8dp"
-        android:text="Middleweight model, it has the best quality, comparable to Deepseek."
+        tools:text="Middleweight model, it has the best quality, comparable to Deepseek."
         android:focusable="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -97,8 +97,9 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
         android:layout_marginEnd="4dp"
-        android:text="2 GB"
+        tools:text="2 GB"
         android:focusable="false"
+        android:padding="0dp"
         app:layout_constrainedWidth="true"
         app:layout_constraintBottom_toBottomOf="@+id/titleResource"
         app:layout_constraintEnd_toStartOf="@+id/buttonDownload"
@@ -134,9 +135,11 @@
 
     <ImageView
         android:id="@+id/errorIcon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="2dp"
+        android:padding="11dp"
         app:layout_constraintBottom_toBottomOf="@+id/titleResource"
         app:layout_constraintEnd_toStartOf="@+id/textDownload"
         app:layout_constraintHorizontal_bias="1.0"
@@ -146,5 +149,22 @@
         android:tint="?attr/colorError"
         android:visibility="invisible"
         android:contentDescription="@string/description_download_error"/>
+
+    <ImageView
+        android:id="@+id/infoIcon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="2dp"
+        android:padding="11dp"
+        android:src="@drawable/info_icon"
+        android:tint="?attr/colorTextLevel3"
+        android:contentDescription="@string/info"
+        android:visibility="visible"
+        app:layout_constraintBottom_toBottomOf="@+id/titleResource"
+        app:layout_constraintEnd_toStartOf="@+id/textDownload"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toEndOf="@+id/titleResource"
+        app:layout_constraintTop_toTopOf="@+id/titleResource" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

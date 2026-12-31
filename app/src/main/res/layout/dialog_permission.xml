@@ -21,18 +21,16 @@
 
         <ImageView
             android:id="@+id/dialogIcon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginBottom="16dp"
             android:tint="?attr/colorPrimaryStrong"
-            android:src="@drawable/mic"
+            android:src="@drawable/mic_icon"
             android:focusable="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/mic"
-            app:tint="?attr/colorPrimaryStrong" />
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <com.google.android.material.card.MaterialCardView

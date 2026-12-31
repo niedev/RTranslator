@@ -72,11 +72,11 @@ std::vector<std::string> translateMultiple(std::vector<std::string> &&inputs, co
     if(srcLang == trgLang) return inputs;
 
     // Assume models are already loaded in cache
-    if (srcLang != "en") {
+    if (srcLang != "eng") {
         if(model_cache.find(srcLang) == model_cache.end()) throw std::runtime_error("Missing loaded src model: "+srcLang);
         firstModel = model_cache[srcLang]->toEnglishModel;
     }
-    if (trgLang != "en") {
+    if (trgLang != "eng") {
         if(model_cache.find(trgLang) == model_cache.end()) throw std::runtime_error("Missing loaded trg model: "+trgLang);
         secondModel = model_cache[trgLang]->fromEnglishModel;
     }
@@ -174,8 +174,7 @@ Java_nie_translator_rtranslator_voice_1translation_neural_1networks_translation_
         std::string lang_str(c_lang);
         unloadModelFromCache(lang_str);
     } catch(const std::exception &e) {
-        jclass exceptionClass = env->FindClass("java/lang/RuntimeException");
-        env->ThrowNew(exceptionClass, e.what());
+        __android_log_print(ANDROID_LOG_ERROR, "bergamot", "C++ Exception in unloadModelFromCacheNative: %s", e.what());
     }
 
     env->ReleaseStringUTFChars(lang, c_lang);

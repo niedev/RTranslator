@@ -164,20 +164,32 @@ public class TTS {
     }
 
     private static void notifyGetSupportedLanguagesSuccess(ArrayList<CustomLocale> languages) {
+
+        ArrayList<SupportedLanguagesListener> listeners;
+
         synchronized (lock) {
-            while (supportedLanguagesListeners.peekFirst() != null) {
-                supportedLanguagesListeners.pollFirst().onLanguagesListAvailable(languages);
-            }
+            listeners = new ArrayList<>(supportedLanguagesListeners);
+            supportedLanguagesListeners.clear();
             getSupportedLanguageThread = null;
+        }
+
+        for (SupportedLanguagesListener listener : listeners) {
+            listener.onLanguagesListAvailable(languages);
         }
     }
 
     private static void notifyGetSupportedLanguagesFailure(final int reasons) {
+
+        ArrayList<SupportedLanguagesListener> listeners;
+
         synchronized (lock) {
-            while (supportedLanguagesListeners.peekFirst() != null) {
-                supportedLanguagesListeners.pollFirst().onError(reasons);
-            }
+            listeners = new ArrayList<>(supportedLanguagesListeners);
+            supportedLanguagesListeners.clear();
             getSupportedLanguageThread = null;
+        }
+
+        for (SupportedLanguagesListener listener : listeners) {
+            listener.onError(reasons);
         }
     }
 
@@ -197,29 +209,25 @@ public class TTS {
 
         @Override
         public void run() {
+            long time = System.currentTimeMillis();
             tempTts = new TTS((context), new TTS.InitListener() {    // tts initialization (to be improved, automatic package installation)
                 @Override
                 public void onInit() {
+                    android.util.Log.i("performance_lang", "TTS init: " + (System.currentTimeMillis() - time) + "ms");
                     Set<Voice> set = tempTts.getVoices();
-                    SharedPreferences sharedPreferences = context.getSharedPreferences("default", Context.MODE_PRIVATE);
-                    boolean qualityLow = sharedPreferences.getBoolean("languagesQualityLow", false);
-                    int quality;
-                    if (qualityLow) {
-                        quality = Voice.QUALITY_VERY_LOW;
-                    } else {
-                        quality = Voice.QUALITY_NORMAL;
-                    }
+                    int quality = Voice.QUALITY_VERY_LOW;
                     boolean foundLanguage = false; // if there is available languages
                     if (set != null) {
                         // we filter the languages that have a tts that reflects the quality characteristics we want
                         for (Voice aSet : set) {
-                            if (aSet.getQuality() >= quality && (qualityLow || !aSet.getFeatures().contains("legacySetLanguageVoice"))) {
+                            if (aSet.getQuality() >= quality) {
+                                aSet.getFeatures();
                                 CustomLocale language;
-                                if(aSet.getLocale() != null){
-                                    language = new CustomLocale(aSet.getLocale()); // Use .getLocale() for google
+                                if (aSet.getLocale() != null) {
+                                    language = new CustomLocale(context, aSet.getLocale()); // Use .getLocale() for google
                                     foundLanguage = true;
-                                }else{
-                                    language = CustomLocale.getInstance(aSet.getName()); // Use .getName() for samsung/huawei (maybe others also)
+                                } else {
+                                    language = CustomLocale.getInstance(context, aSet.getName()); // Use .getName() for samsung/huawei (maybe others also)
                                     foundLanguage = true;
                                 }
 

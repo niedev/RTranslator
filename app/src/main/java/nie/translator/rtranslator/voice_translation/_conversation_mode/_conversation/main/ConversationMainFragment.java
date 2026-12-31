@@ -21,6 +21,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,6 +39,7 @@ import java.util.ArrayList;
 
 import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.R;
+import nie.translator.rtranslator.tools.CustomLocale;
 import nie.translator.rtranslator.tools.ErrorCodes;
 import nie.translator.rtranslator.tools.Tools;
 import nie.translator.rtranslator.tools.gui.ButtonKeyboard;
@@ -113,9 +115,9 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
         sound = view.findViewById(R.id.buttonSound);
         editText = view.findViewById(R.id.editText);
         micPlaceHolder = view.findViewById(R.id.buttonPlaceHolder);
-        microphone.initialize(this, view.findViewById(R.id.leftLine), view.findViewById(R.id.centerLine), view.findViewById(R.id.rightLine));
+        microphone.initialize(this, false, view.findViewById(R.id.leftLine), view.findViewById(R.id.centerLine), view.findViewById(R.id.rightLine));
         microphone.setEditText(editText);
-        deactivateInputs(DeactivableButton.DEACTIVATED);
+        deactivateInputs(DeactivableButton.DEACTIVATED_FOR_WAIT_ENGINE);
         editText.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
@@ -146,6 +148,18 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
             @Override
             public void onClick(View v) {
                 //Toast.makeText(activity, getResources().getString(R.string.error_wait_initialization), Toast.LENGTH_SHORT).show();
+            }
+        };
+        final View.OnClickListener waitingEngineLoadClickListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Toast.makeText(activity, getResources().getString(R.string.error_wait_initialization), Toast.LENGTH_SHORT).show();
+            }
+        };
+        final View.OnClickListener errorEngineLoadClickListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
             }
         };
         sound.setOnClickListenerForDeactivated(deactivatedClickListener);
@@ -229,6 +243,18 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                 }
             }
         });
+        microphone.setOnClickListenerForEngineWait(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (microphone.getState() == ButtonMic.STATE_RETURN) {
+                    isEditTextOpen = false;
+                    conversationServiceCommunicator.setEditTextOpen(false);
+                    microphone.deleteEditText(activity, ConversationMainFragment.this, keyboard, editText, micPlaceHolder);
+                } else {
+                    waitingEngineLoadClickListener.onClick(v);
+                }
+            }
+        });
     }
 
     /*@Override
@@ -283,10 +309,12 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
     public void restoreAttributesFromService() {
         conversationServiceCommunicator.getAttributes(new VoiceTranslationService.AttributesListener() {
             @Override
-            public void onSuccess(ArrayList<GuiMessage> messages, boolean isMicMute, boolean isAudioMute, boolean isTTSError, final boolean isEditTextOpen, boolean isBluetoothHeadsetConnected, boolean isMicAutomatic, boolean isMicActivated, long speakingUtteranceId, int listeningMic) {
+            public void onSuccess(ArrayList<GuiMessage> messages, boolean isMicMute, boolean isAudioMute, boolean isTTSError,
+                                  VoiceTranslationService.EngineStatus translatorEngineStatus, VoiceTranslationService.EngineStatus speechRecognizerEngineStatus,
+                                  final boolean isEditTextOpen, boolean isBluetoothHeadsetConnected, boolean isMicAutomatic, boolean isMicActivated, long speakingUtteranceId, int listeningMic) {
                 container.setVisibility(View.VISIBLE);
                 // initialization with service values
-                mAdapter = new MessagesAdapter(messages, global, speakingUtteranceId, new MessagesAdapter.Callback() {
+                mAdapter = new MessagesAdapter(messages, activity, speakingUtteranceId, new MessagesAdapter.Callback() {
                     @Override
                     public void onFirstItemAdded() {
                         descriptionContainer.setVisibility(View.GONE);
@@ -298,8 +326,22 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                         if(play){
                             final String textToSpeak = message.getMessage().getText();
                             final String utteranceId = String.valueOf(message.getMessageID());
-                            String localeCode = global.getLanguage(true).getCode();
-                            conversationServiceCommunicator.speakText(textToSpeak, localeCode, utteranceId);
+                            CustomLocale language = message.getContentLanguage();
+                            global.getTTSLanguages(true, false, new Global.GetLocalesListListener() {
+                                @Override
+                                public void onSuccess(ArrayList<CustomLocale> ttsLanguages) {
+                                    if (CustomLocale.containsLanguage(ttsLanguages, language)) { // check if the language can be spoken
+                                        conversationServiceCommunicator.speakText(textToSpeak, language.getCode(), utteranceId);
+                                    }else{
+                                        Toast.makeText(activity, getString(R.string.error_tts_missing_lang), Toast.LENGTH_SHORT).show();
+                                    }
+                                }
+
+                                @Override
+                                public void onFailure(int[] reasons, long value) {
+                                    activity.manageTTSError();
+                                }
+                            });
                         }else{
                             conversationServiceCommunicator.stopSpeakingText();
                         }
@@ -319,6 +361,7 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                 }
                 sound.setMute(isAudioMute);
                 if(isTTSError){
+                    activity.manageTTSError();
                     sound.deactivate(DeactivableButton.DEACTIVATED_FOR_TTS_ERROR);
                 }
                 // restore editText
@@ -335,18 +378,28 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                 if(!Tools.hasPermissions(activity, Global.REQUIRED_PERMISSIONS_VOICE)){
                     deactivateInputs(DeactivableButton.DEACTIVATED_FOR_MISSING_MIC_PERMISSION);
                 } else {
-                    if (isMicActivated) {
-                        if (!microphone.isMute() && !isEditTextOpen) {
-                            activateInputs(true);
-                        } else {
-                            activateInputs(false);
-                        }
-                    } else {
-                        deactivateInputs(DeactivableButton.DEACTIVATED);
+                    if(translatorEngineStatus == VoiceTranslationService.EngineStatus.INITIALIZED && speechRecognizerEngineStatus == VoiceTranslationService.EngineStatus.INITIALIZED) {
+                        initializeInputs(isMicActivated);
+                    } else if(translatorEngineStatus == VoiceTranslationService.EngineStatus.ERROR){
+                        manageTranslatorError();
+                    } else if(speechRecognizerEngineStatus == VoiceTranslationService.EngineStatus.ERROR){
+                        manageSpeechRecognizerError();
                     }
                 }
             }
         });
+    }
+
+    public void initializeInputs(boolean isMicActivated){
+        if (isMicActivated) {
+            if (!microphone.isMute() && !isEditTextOpen) {
+                activateInputs(true);
+            } else {
+                activateInputs(false);
+            }
+        } else {
+            deactivateInputs(DeactivableButton.DEACTIVATED);
+        }
     }
 
     @Override
@@ -422,9 +475,23 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
         super.onDestroy();
     }
 
+    private void manageSpeechRecognizerError() {
+        activity.manageSpeechRecognizerError();
+    }
+
+    private void manageTranslatorError(){
+        activity.manageTranslatorError();
+    }
+
 
 
     public class ConversationServiceCallback extends VoiceTranslationService.VoiceTranslationServiceCallback {
+        @Override
+        public void onEngineLoaded() {
+            Log.d("engine", "onEngineLoaded");
+            initializeInputs(true);
+        }
+
         @Override
         public void onTTSStarted(String utteranceId) {
             super.onTTSStarted(utteranceId);
@@ -499,10 +566,6 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                         mRecyclerView.getItemAnimator().endAnimations();
                     }
                     mAdapter.addMessage(message);
-                    //we do an eventual automatic scroll (only if we are at the bottom of the recyclerview)
-                    if(((LinearLayoutManager) mRecyclerView.getLayoutManager()).findLastVisibleItemPosition() == mAdapter.getItemCount()-2){
-                        mRecyclerView.smoothScrollToPosition(mAdapter.getItemCount()-1);
-                    }
                 }
             }
         }
@@ -516,12 +579,12 @@ public class ConversationMainFragment extends VoiceTranslationFragment {
                         activity.showInternetLackDialog(R.string.error_internet_lack_services, null);
                         break;
                     case ErrorCodes.MISSING_GOOGLE_TTS:
-                        sound.deactivate(DeactivableButton.DEACTIVATED_FOR_TTS_ERROR);
-                        //activity.showMissingGoogleTTSDialog();
-                        break;
                     case ErrorCodes.GOOGLE_TTS_ERROR:
+                        activity.manageTTSError();
                         sound.deactivate(DeactivableButton.DEACTIVATED_FOR_TTS_ERROR);
-                        //activity.showGoogleTTSErrorDialog();
+                        break;
+                    case ErrorCodes.ERROR_EXECUTING_MODEL:
+                        Toast.makeText(activity, getString(R.string.error_translating), Toast.LENGTH_SHORT).show();
                         break;
                     /*case ErrorCodes.MISSING_MIC_PERMISSION: {
                         if(getContext() != null) {

@@ -16,6 +16,8 @@
 
 package nie.translator.rtranslator.tools;
 
+import android.content.Context;
+import android.icu.util.ULocale;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
@@ -34,36 +36,49 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
     private String cachedDisplayName;
     @Nullable
     private String cachedIso3Language = null;
+    @Nullable
+    private final transient Context context;
 
-    public CustomLocale(String language, String country, String variant) {
+    public CustomLocale(@Nullable Context context, String language, String country, String variant) {
         locale = new Locale(language, country, variant);
+        this.context = context;
         initCacheValues();
     }
 
-    public CustomLocale(String languageCode, String countryCode) {
+    public CustomLocale(@Nullable Context context, String languageCode, String countryCode) {
         locale = new Locale(languageCode, countryCode);
+        this.context = context;
         initCacheValues();
     }
 
-    public CustomLocale(String languageCode){
+    public CustomLocale(@Nullable Context context, String languageCode){
         locale = new Locale(languageCode);
+        this.context = context;
         initCacheValues();
     }
 
-    public CustomLocale(@NonNull Locale locale) {
+    public CustomLocale(@Nullable Context context, @NonNull Locale locale) {
         this.locale = locale;
+        this.context = context;
         initCacheValues();
     }
 
-    public static CustomLocale getInstance(String code) {
+    public CustomLocale(CustomLocale language){
+        this.context = language.context;
+        this.locale = language.locale;
+        this.cachedDisplayName = language.cachedDisplayName;
+        this.cachedIso3Language = language.cachedIso3Language;
+    }
+
+    public static CustomLocale getInstance(@Nullable Context context, String code) {
         CustomLocale locale = null;
         String[] languageCode = code.split("-");
         if (languageCode.length == 1) {
-            locale = new CustomLocale(new Locale(languageCode[0]));
+            locale = new CustomLocale(context, new Locale(languageCode[0]));
         } else if (languageCode.length == 2) {
-            locale = new CustomLocale(new Locale(languageCode[0], languageCode[1]));
+            locale = new CustomLocale(context, new Locale(languageCode[0], languageCode[1]));
         } else if (languageCode.length >= 3) {
-            locale = new CustomLocale(new Locale(languageCode[0], languageCode[1], languageCode[2]));
+            locale = new CustomLocale(context, new Locale(languageCode[0], languageCode[1], languageCode[2]));
         }
         return locale;
     }
@@ -113,8 +128,13 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
         return locale.toLanguageTag();
     }
 
-    public String getISO3Language() throws MissingResourceException {
-        /**
+    /**
+     * This method returns the ISO3 language code of this CustomLocale.
+     * @return ISO3 language code
+     * @throws MissingResourceException
+     */
+    public String getCode() throws MissingResourceException {
+        /*
          * This method is cached because locale.getISO3Language() is a relatively heavy operation (circa 0.5 ms),
          * and without cache this can impact the performance where this method
          * is called for operations regarding a lot of languages (> 400), for example in the languages list dialogs.
@@ -125,13 +145,17 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
         return cachedIso3Language;
     }
 
-    public String getISO3Country() throws MissingResourceException {
-        return locale.getISO3Country();
+    public String getISO3Country() {
+        try {
+            return locale.getISO3Country();
+        }catch (Exception e){
+            return "";
+        }
     }
 
-    public String getCode() {
-        final StringBuilder language = new StringBuilder(locale.getLanguage());
-        final String country = locale.getCountry();
+    public String getCompleteCode() {
+        final StringBuilder language = new StringBuilder(locale.getISO3Language());
+        final String country = locale.getISO3Country();
         if (!TextUtils.isEmpty(country)) {
             language.append("-");
             language.append(country);
@@ -140,7 +164,7 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
     }
 
     public String getDisplayLanguage() {
-        return locale.getDisplayLanguage();
+        return locale.getDisplayName();
     }
 
     public String getDisplayLanguage(Locale locale) {
@@ -171,8 +195,8 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
         return locale.getDisplayVariant(inLocale);
     }
 
-    public String getDisplayName(ArrayList<CustomLocale> ttsLanguages) {
-        String name = getDisplayNameWithoutTTS();
+    public String getDisplayNameWithTTS(ArrayList<CustomLocale> ttsLanguages) {
+        String name = getDisplayName();
         if (containsLanguage(ttsLanguages, this)) {
             return name;
         } else {
@@ -180,17 +204,39 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
         }
     }
 
-    public String getDisplayNameWithoutTTS() {
+    public String getDisplayName() {
+        return getDisplayName(true);
+    }
+
+    public String getDisplayName(boolean showVariant) {
         /**
          * This method is cached because locale.getDisplayName() and the conversion of the first letter to uppercase, together,
          * are relatively heavy operations (circa 1 ms), and without cache this can impact the performance where this method
          * is called for operations regarding a lot of languages (> 400), for example in the languages list dialogs.
          */
-        if (cachedDisplayName != null) {
+        if (cachedDisplayName != null && showVariant) {
             return cachedDisplayName;
         }
 
         String name = locale.getDisplayName();
+        if(showVariant) {
+            // for Chinese we distinguish the variants
+            if (getCompleteCode().equals("zho")) {
+                name = ULocale.forLanguageTag("zh-Hans").getDisplayName();
+            } else if (getCompleteCode().equals("zho-TWN")) {
+                name = ULocale.forLanguageTag("zh-Hant").getDisplayName();
+            }
+        }
+        if(name.length() <= 3){  //if the name of the language is not provided by the locale (in this case we will have the 3 letter language code)
+            int resId = context != null ?
+                    context.getResources().getIdentifier(getCode(), "string", context.getPackageName())
+                    : 0;
+            if(resId != 0){
+                name = context.getString(resId);
+            }else{
+                name = locale.getDisplayName(new Locale("eng"));
+            }
+        }
         if (!name.isEmpty()) {
             cachedDisplayName = name.substring(0, 1).toUpperCase(locale) + name.substring(1);   //we convert the first letter to uppercase
         } else {
@@ -202,13 +248,6 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
 
     public String getDisplayName(Locale locale) {
         return locale.getDisplayName(locale);
-        /*String displayLanguage;
-        if (locale.getDisplayCountry().isEmpty()) {
-            displayLanguage = locale.getDisplayLanguage();
-        } else {
-            displayLanguage = locale.getDisplayLanguage() + " (" + locale.getDisplayCountry() + ")";
-        }
-        return displayLanguage;*/
     }
 
     @Override
@@ -218,23 +257,23 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
 
     @Override
     public int compareTo(CustomLocale o) {
-        return getDisplayNameWithoutTTS().compareTo(((CustomLocale) o).getDisplayNameWithoutTTS());
+        return getDisplayName().compareTo(((CustomLocale) o).getDisplayName());
     }
 
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof CustomLocale) {
             CustomLocale locale = (CustomLocale) obj;
-            if (equalsLanguage(locale) && getCountry() != null && locale.getCountry() != null) {  // if the language matches and the country is present in both
-                return getCountry().equals(locale.getCountry());
+            if (equalsLanguage(locale)) {  //compare of the languages
+                return getCountry().equals(locale.getCountry());  //we compare also the countries (if they are both undefined they will be equal)
             }
         }
         return false;
     }
 
     public boolean equalsLanguage(CustomLocale locale) {
-        if (getLanguage() != null && locale != null && locale.getLanguage() != null) {
-            return getISO3Language().equals(locale.getISO3Language());
+        if (getCode() != null && locale != null && locale.getCode() != null) {
+            return getCode().equals(locale.getCode());
         } else {
             return false;
         }
@@ -273,12 +312,12 @@ public class CustomLocale implements Comparable<CustomLocale>, Serializable {
         return locale;
     }
 
-    public static CustomLocale getDefault() {
-        return new CustomLocale(Locale.getDefault().getLanguage());
+    public static CustomLocale getDefault(Context context) {
+        return new CustomLocale(context, Locale.getDefault().getLanguage());
     }
 
     private void initCacheValues(){
-        getDisplayNameWithoutTTS();
-        getISO3Language();
+        getDisplayName();
+        getCode();
     }
 }

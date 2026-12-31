@@ -206,7 +206,7 @@ public class AccessActivity extends GeneralActivity {
             startFragment(MODEL_MANAGER, null);
             return;
         }
-        finishAndRemoveTask(); //todo: test if this closes the app when we are in the model manager fragment
+        finishAndRemoveTask();
         //super.onBackPressed();
     }
 

@@ -29,6 +29,7 @@ import java.nio.file.Paths;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.tools.DownloaderTools;
 import nie.translator.rtranslator.voice_translation.neural_networks.NeuralNetworkApi;
 
@@ -36,7 +37,7 @@ public class Downloader {
     public static final int GENERAL_ERROR = 1;
     public static final int UNZIP_FAILED = 2;
     public static final int INTEGRITY_CHECK_FAILED = 3;
-    private Context context;
+    private Global global;
     private final DownloadGroupInfo downloadGroupInfo;
     private ClientCallback callback;
     private int lastDownloadSuccessIndex = -1;
@@ -47,12 +48,14 @@ public class Downloader {
     private Thread unzipThread = null;
     @Nullable
     private Thread testIntegrityThread = null;
+    private Integer lastProg = null;
+    private Long lastTime = null;
 
-    public Downloader(DownloadGroupInfo downloadGroupInfo, Context context, int id, ClientCallback callback) {
+    public Downloader(DownloadGroupInfo downloadGroupInfo, Global global, int id, ClientCallback callback) {
         this.downloadGroupInfo = downloadGroupInfo;
         this.mainHandler = new android.os.Handler(Looper.getMainLooper());
         //this.downloadGroupInfo.setRunningDownloadIndex(-1);
-        this.context = context;
+        this.global = global;
         this.id = id;
         this.callback = callback;
     }
@@ -63,9 +66,9 @@ public class Downloader {
             // eventual resume of the download based on the previous ones that have been completed
             // (or start from 0 if none of the previous ones are completed)
             int startIndex = downloadGroupInfo.getRunningDownloadIndex() != -1 ? downloadGroupInfo.getRunningDownloadIndex() : findFirstIncompletedDownload();
-            DownloadInfo startDownload = downloadGroupInfo.downloadsInfo[startIndex];
-            if(startIndex > 0) lastDownloadSuccessIndex = startIndex-1;
             if(startIndex < downloadGroupInfo.downloadsInfo.length) {
+                DownloadInfo startDownload = downloadGroupInfo.downloadsInfo[startIndex];
+                if(startIndex > 0) lastDownloadSuccessIndex = startIndex-1;
                 downloadGroupInfo.setRunningDownloadIndex(startIndex);
                 int percentageTotalProgress = calculateTotalProgress(lastDownloadSuccessIndex + 1, 0);
                 if (!startDownload.isDownloadCompleted()) {
@@ -124,6 +127,16 @@ public class Downloader {
             }else if(downloadGroupInfo.getRunningDownload().isTestingIntegrity()){
                 if(testIntegrityThread != null){
                     testIntegrityThread.interrupt();
+                }
+            }
+        } else {
+            // in case the download is paused, we still cancel it
+            int index = findFirstIncompletedDownload();
+            if (index < downloadGroupInfo.downloadsInfo.length) {
+                DownloadInfo startDownload = downloadGroupInfo.downloadsInfo[index];
+                if (startDownload != null && startDownload.isDownloading()) {
+                    // we cancel the current download
+                    PRDownloader.cancel(startDownload.getDownloadId());
                 }
             }
         }
@@ -191,11 +204,18 @@ public class Downloader {
                 .setOnProgressListener(new OnProgressListener() {
                     @Override
                     public void onProgress(Progress progress) {
-                        //here we return a value between 0 and 100 that represents the total progress made so far with the download
+                        long currentTime = System.currentTimeMillis();
+                        // Here we return a value between 0 and 100 that represents the total progress made so far with the download
                         int runningDownloadIndex = downloadGroupInfo.getRunningDownloadIndex();
                         if(runningDownloadIndex != -1 && !downloadGroupInfo.getRunningDownload().isDownloadCompleted()) {
-                            int percentageTotalProgress = calculateTotalProgress(lastDownloadSuccessIndex, progress.currentBytes/1000);
                             int percentageProgress = calculateProgress(runningDownloadIndex, progress.currentBytes / 1000);
+                            // Only update if progress percentage changed OR 500ms has passed (if paused is false)
+                            if (lastProg != null && lastProg == percentageProgress) return;
+                            if (lastTime != null && (currentTime - lastTime < 100) && percentageProgress < 100) return;
+                            lastProg = percentageProgress;
+                            lastTime = currentTime;
+                            // Notify onProgress
+                            int percentageTotalProgress = calculateTotalProgress(lastDownloadSuccessIndex, progress.currentBytes/1000);
                             downloadGroupInfo.setCurrentProgress(percentageTotalProgress);
                             if (runningDownloadIndex >= 0) {
                                 downloadGroupInfo.downloadsInfo[runningDownloadIndex].setCurrentProgress(percentageProgress);
@@ -310,7 +330,7 @@ public class Downloader {
                 testIntegrityThread = new Thread(new Runnable() {
                     @Override
                     public void run() {
-                        NeuralNetworkApi.testModelIntegrity(finishedDownload.getDestinationCompletePath(), listener);
+                        NeuralNetworkApi.testModelIntegrity(global, finishedDownload.getDestinationCompletePath(), listener);
                     }
                 });
                 testIntegrityThread.start();
@@ -324,7 +344,7 @@ public class Downloader {
                         } else {
                             folderPath = finishedDownload.getDestinationPath();
                         }
-                        NeuralNetworkApi.testFolderIntegrity(folderPath, listener);
+                        NeuralNetworkApi.testFolderIntegrity(global, folderPath, listener);
                     }
                 });
                 testIntegrityThread.start();
@@ -337,10 +357,27 @@ public class Downloader {
     private void startNextDownload(){
         int runningDownloadIndex = downloadGroupInfo.getRunningDownloadIndex();
         if (runningDownloadIndex < downloadGroupInfo.downloadsInfo.length - 1) {
-            //we start the next download and notify the end of the current one
+            // we start the next download and notify the end of the current one
             lastDownloadSuccessIndex = runningDownloadIndex;
             callback.onCompleted(downloadGroupInfo, downloadGroupInfo.downloadsInfo[runningDownloadIndex]);
-            startDownload(runningDownloadIndex+1);
+            // we eventually skip already completed operations (this will only be done for fixes of already completed downloads, normally this will execute startDownload(startIndex))
+            int startIndex = runningDownloadIndex+1;
+            DownloadInfo startDownload = downloadGroupInfo.downloadsInfo[startIndex];
+            downloadGroupInfo.setRunningDownloadIndex(startIndex);
+            int percentageTotalProgress = calculateTotalProgress(lastDownloadSuccessIndex + 1, 0);
+            if (!startDownload.isDownloadCompleted()) {
+                startDownload(startIndex);
+            } else {
+                if (startDownload.shouldUnzip() && !startDownload.isUnzipped()) {
+                    unzipRunningDownloadAndTestIntegrity(percentageTotalProgress);
+                } else {
+                    if (startDownload.shouldTestIntegrity() && !startDownload.isIntegrityTested()) {
+                        testRunningDownloadIntegrity(percentageTotalProgress, startDownload.getInternalFolder());
+                    } else {
+                        startNextDownload();
+                    }
+                }
+            }
         } else {
             //we notify the end of all downloads
             downloadGroupInfo.setAllDownloadCompleted(true);
@@ -360,8 +397,8 @@ public class Downloader {
                 baseSize = baseSize + downloadGroupInfo.downloadsInfo[i].getSize();
             }
             baseProgress = (int) ((baseSize * 100) / totalSize);
-            int currentProgress = (int) (((downloadedKb) * 100) / totalSize);
-            return baseProgress + currentProgress;
+            int currentProgress = Math.max((int) (((downloadedKb) * 100) / totalSize), 0);
+            return Math.min(baseProgress + currentProgress, 100);
         }else{
             return 100;
         }
@@ -370,7 +407,8 @@ public class Downloader {
     private int calculateProgress(int downloadIndex, long downloadedKb){
         if(downloadIndex >= 0 && downloadIndex < downloadGroupInfo.downloadsInfo.length) {
             double totalSizeKb = downloadGroupInfo.downloadsInfo[downloadIndex].getSize();
-            return (int) ((downloadedKb * 100) / totalSizeKb);
+            int currentProgress = Math.max((int) (downloadedKb * 100 / totalSizeKb), 0);
+            return Math.min(currentProgress, 100);
         }else{
             return 0;
         }

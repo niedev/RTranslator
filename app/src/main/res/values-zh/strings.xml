@@ -52,6 +52,15 @@
     <string name="system_default">跟随系统</string>
     <string name="light">浅色</string>
     <string name="dark">深色</string>
+    <string name="use_only_text_mode">仅使用文本模式</string>
+    <string name="error">错误</string>
+    <string name="low_quality_language">低质量语言</string>
+    <string name="no_tts">无 TTS</string>
+    <string name="selected_language">已选语言</string>
+    <string name="info">信息</string>
+    <string name="preinstalled">预装</string>
+    <string name="copy_text">复制</string>
+    <string name="copy_transcript">复制转录文本</string>
 
     <string name="description_button_tts_manual">手动朗读消息</string>
     <string name="description_button_tts_auto">自动朗读消息</string>
@@ -93,7 +102,7 @@
     <string name="toast_download_completed">下载完成</string>
     <string name="toast_download_error">下载时出现错误，请打开 RTranslator 重试</string>
     <string name="toast_missing_notification_permission">为确保此模式在后台正常运行，请启用通知</string>
-
+    <string name="toast_cannot_change_name_conversation">退出对话模式后才能更改名称</string>
 
     <string name="dialog_confirm_delete">确认取消</string>
     <string name="dialog_confirm_exit">确认退出</string>
@@ -119,8 +128,7 @@
     <string name="error_missing_location_permissions">无法在没有位置和蓝牙权限的情况下使用对话模式，请在设置中授予权限，或重新安装应用程序</string>
     <string name="error_missing_mic_permissions">没有麦克风权限，语音识别无法运作，请在设置中授予权限或重新安装应用程序</string>
     <string name="error_missing_mic_permissions_walkietalkie">未授予麦克风权限，无法使用 WalkieTalkie 模式。请前往设置授予权限，或重新安装应用</string>
-    <string name="error_tts_toast">缺少 TTS</string>
-    <string name="error_tts">TTS 初始化时出现错误，是否要在没有 TTS 的情况下继续？</string>
+    <string name="error_tts_toast">连接 TTS 时出错</string>
     <string name="error_missing_tts">此设备上没有 Google TTS 引擎，请下载以使用 TTS</string>
     <string name="error_missing_bluetooth_le">此设备不支持低功耗蓝牙，无法使用交互方式</string>
     <string name="error_internet_lack_loading">启动 RTranslator 需要网络连接，请检查您的网络</string>
@@ -139,11 +147,11 @@
     <string name="error_privacy_unchecked">您必须阅读隐私政策才能使用此应用程序</string>
     <string name="error_missing_username">请输入名字</string>
     <string name="error_wrong_username">文字包含非法字符，仅允许以下字符：</string>
-    <string name="error_models_loading">加载翻译和语音识别模型档案时出错，部分档案可能损坏，请尝试重新启动应用程序，如果问题仍然存在，请点击修复按钮，这将重新下载损坏的档案。</string>
+    <string name="error_models_loading">加载语音识别模型文件时出错，可能是部分文件已损坏。请尝试重启应用；如果问题仍然存在，请点击“修复”按钮，系统将仅重新下载损坏的文件。</string>
     <string name="error_models_loading_short">加载新模型时出错</string>
     <string name="error_download">下载时出错，请确保您有因特网联机并重试：</string>
     <string name="error_transfer">从外部内存到内部存储器传输下载文件时出错，请确保您没有取出 SD 卡或其他外部存储设备，并保持应用程序开启重新尝试：</string>
-    <string name="error_ram">您的设备内存小于 6GB，应用程序至少需要 6GB 内存才能运行，您仍然可以尝试使用，但应用可能会崩溃。</string>
+    <string name="error_ram">您的设备内存小于 4GB，应用程序至少需要 4GB 内存才能运行，您仍然可以尝试使用，但应用可能会崩溃。</string>
     <string name="error_storage">存储空间不足，下载可能失败</string>
     <string name="error_missing_mozilla">您已选择 Mozilla 作为翻译模型，但尚未下载其任何语言。请先下载至少一个语言模型，再选择 Mozilla。</string>
     <string name="error_missing_hy">您已选择 HY-MT 作为翻译模型，但尚未下载。请先下载该模型，再进行选择。</string>
@@ -154,9 +162,17 @@
     <string name="error_apply_unknown">未知错误，请重试。</string>
     <string name="error_delete_last_download">这是最后一个已下载的翻译模型，无法删除所有翻译模型。请先下载另一个翻译模型，再删除此模型。</string>
     <string name="error_bluetooth_off">蓝牙已关闭，无法使用对话模式，请开启蓝牙后再使用此模式。</string>
+    <string name="error_text_mode">当前仅启用文本翻译模式</string>
+    <string name="error_tts_missing_lang">TTS 不支持该语言</string>
+    <string name="error_translating">翻译出错</string>
+    <string name="error_speech_recognizer">加载语音识别模型文件时出错，可能是部分文件已损坏。请尝试重启应用；如果问题仍然存在，请点击“修复”按钮，系统将仅重新下载损坏的文件。</string>
+    <string name="error_message">翻译来自 %1$s 的消息时出错，请检查所选模型是否支持该语言</string>
 
+    <string name="title_languages_quality">质量模式支持的语言</string>
+    <string name="title_languages_versatility">多功能模式支持的语言</string>
+    <string name="title_languages_tatoeba">Tatoeba 模式支持的语言</string>
+    <string name="title_languages_dicts">翻译词典支持的语言</string>
     <string name="title_image_selector">用户头像</string>
-
     <string name="home_walkietalkie_mode">对讲机模式</string>
     <string name="home_conversation_mode">对话模式</string>
     <string name="title_fragment_conversation">对话</string>
@@ -179,7 +195,7 @@
     <string name="description_fragment_download">现在 RTranslator 将下载翻译和语音识别所需的神经网络模型，完成后您可以开始使用应用程序（即使是在没有网络的状态下）。</string>
     <string name="description_conversation">对话模式是 RTranslator 的主要功能，它允许您实时翻译多个人之间的对话，为了更好的体验，建议将手机连接到蓝牙耳机，此外应用程序在后台运行和手机待机时也会继续工作（然而，一些手机在后台运行应用程序时可能会有性能问题）</string>
     <string name="description_walkie_talkie">对讲机模式是 RTranslator 的次要功能，它不支持实时翻译，但只需要使用一部手机，它会自动检测并将语音从一种语言翻译成另一种语言，应用程序在后台运行和手机待机时也会继续工作</string>
-    <string name="description_notice">RTranslator 使用 <a href="https://openai.com/index/whisper/">OpenAI 的 Whisper</a> 进行语音识别，使用 <a href="https://ai.meta.com/research/no-language-left-behind/">Meta 的 NLLB</a> 进行翻译，这些模型需要相当多的计算能力和至少 6GB 的内存来执行，所以请确保您使用的是现代智能手机，以避免速度变慢或崩溃。更多有关 RTranslator 的信息，请访问应用程序的 GitHub 项目<a href="https://github.com/niedev/RTranslator">点击这里</a></string>
+    <string name="description_notice">RTranslator 使用 <a href="https://openai.com/index/whisper/">OpenAI 的 Whisper</a> 进行语音识别。翻译方面，可在 <a href="https://hy.tencent.ai/model/open-source-model/detail?id=hy-mt15-18b">HY-MT</a>、Mozilla 的<a href="https://mozilla.github.io/translations/">翻译模型</a>以及 Google 的 <a href="https://huggingface.co/google/madlad400-10b-mt">Madlad 400</a> 之间选择。这些模型对性能要求较高，运行至少需要 4GB 内存，因此请确保使用较新的智能手机，以避免卡顿或崩溃。如需了解 RTranslator 的更多信息，请<a href="https://github.com/niedev/RTranslator">点击此处</a>访问该应用的 GitHub 项目。</string>
     <string name="description_download">正在下载 %1$s</string>
     <string name="description_transfer">正在将 %1$s 传输到内部存储器</string>
     <string name="description_unzip">正在解压 %1$s</string>
@@ -204,7 +220,6 @@
 
     <string name="preference_title_mic_sensitivity">麦克风灵敏度</string>
     <string name="preference_title_languages_quality">支持低质量语言</string>
-    <string name="preference_title_support_tts_quality">支持低质量 TTS 语言</string>
     <string name="preference_title_language">个人语言</string>
     <string name="preference_title_tts">文字转语音</string>
     <string name="preference_title_speech_timeout">语音超时结束</string>
@@ -216,7 +231,6 @@
     <string name="preference_description_languages_quality">它还允许支持翻译或语音识别质量较低的语言</string>
     <string name="preference_title_show_original_transcription">显示翻译之外的原始转录内容</string>
     <string name="preference_description_show_original_transcription_msg_preference">它允许显示消息翻译之外的原始转录内容。</string>
-    <string name="preference_description_support_tts_quality">此选项允许支持语音合成器质量较低的语言</string>
     <string name="preference_description_tts">TTS 的系统设定，优先引擎的变更将仅在重新启动应用程序后生效</string>
     <string name="preference_description_speech_timeout">选择您停止说话后发送转录文字的时间</string>
     <string name="preference_description_prev_voice_duration">选择开始说话前的录音长度，将包括在语音识别中</string>
@@ -228,5 +242,69 @@
     <string name="walkietalkie_mode" >对讲机模式</string>
     <string name="walkietalkie_mode_running" >对讲机模式正在运行...</string>
 
+    <string name="acf">圣卢西亚法语克里奥尔语</string>
+    <string name="akb">昂科拉巴塔克语</string>
+    <string name="bim">比莫巴语</string>
+    <string name="bru">东布鲁语</string>
+    <string name="bts">西马隆贡巴塔克语</string>
+    <string name="btx">卡罗巴塔克语</string>
+    <string name="bzj">伯利兹英语克里奥尔语</string>
+    <string name="cab">加里富纳语</string>
+    <string name="cac">丘赫语</string>
+    <string name="cbk">查瓦卡诺语</string>
+    <string name="cce">乔皮语</string>
+    <string name="cfm">法兰钦语</string>
+    <string name="cnh">哈卡钦语</string>
+    <string name="djk">东马龙克里奥尔语</string>
+    <string name="dln">达尔隆语</string>
+    <string name="dov">东贝语</string>
+    <string name="dwr">道洛语</string>
+    <string name="ffm">马西纳富拉语</string>
+    <string name="fuv">尼日利亚富拉语</string>
+    <string name="gbm">加瓦利语</string>
+    <string name="gub">瓜哈哈拉语</string>
+    <string name="gui">东玻利维亚瓜拉尼语</string>
+    <string name="gvl">古莱语</string>
+    <string name="gym">恩加贝勒语</string>
+    <string name="hne">恰蒂斯加尔语</string>
+    <string name="hvn">萨布语</string>
+    <string name="iso">伊索科语</string>
+    <string name="jac">波普提语（雅卡尔特克语）</string>
+    <string name="jvn">加勒比爪哇语</string>
+    <string name="knj">西坎霍巴尔语</string>
+    <string name="mbt">马蒂格萨卢格马诺博语</string>
+    <string name="meo">吉打马来语</string>
+    <string name="meu">莫图语</string>
+    <string name="mkn">古邦马来语</string>
+    <string name="msb">马斯巴特语</string>
+    <string name="msi">沙巴马来语</string>
+    <string name="ngu">格雷罗纳瓦特尔语</string>
+    <string name="nhe">东瓦斯特卡纳瓦特尔语</string>
+    <string name="nij">恩加朱语</string>
+    <string name="nnb">南德语</string>
+    <string name="nzi">恩济马语</string>
+    <string name="pck">派特钦语</string>
+    <string name="qub">瓦努科瓦亚加克丘亚语</string>
+    <string name="quh">南玻利维亚克丘亚语</string>
+    <string name="qup">南帕斯塔萨克丘亚语</string>
+    <string name="qvi">因巴布拉高地基丘瓦语</string>
+    <string name="quy">阿亚库乔克丘亚语</string>
+    <string name="qxr">卡尼亚尔高地基丘瓦语</string>
+    <string name="rcf">留尼汪法语克里奥尔语</string>
+    <string name="rmc">喀尔巴阡罗姆语</string>
+    <string name="rwo">拉瓦语</string>
+    <string name="sda">托拉查萨丹语</string>
+    <string name="skr">萨拉伊基语</string>
+    <string name="smt">西姆特语</string>
+    <string name="srm">萨拉马卡语</string>
+    <string name="taq">塔马舍克语</string>
+    <string name="tdx">坦德罗伊马哈法利马达加斯加语</string>
+    <string name="tks">塔凯斯坦语</string>
+    <string name="tzj">楚图奇尔语</string>
+    <string name="tzo">措齐尔语</string>
+    <string name="yua">尤卡坦玛雅语</string>
+    <string name="zne">赞德语</string>
+    <string name="ber">柏柏尔语族</string>
+    <string name="noa">温缪语</string>
 </resources>
 

@@ -23,7 +23,6 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.FragmentActivity;
 
 import javax.annotation.Nullable;
 
@@ -35,13 +34,14 @@ public abstract class GeneralActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@androidx.annotation.Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // if the models are not loaded and an activity different than LoadingActivity or AccessActivity is created,
+        // if the models are not loading or are null, don't have errors, and an activity different than LoadingActivity or AccessActivity is created,
         // that means that the system has killed the app, and now it is launching the app with the last activity (restoring it).
         // In this case we start the loading activity instead, otherwise the app will crash for the lack of loaded models.
         // After the loading of the models, the app will handle itself the restore of the latest opened fragment (using the "fragment" key in sharedPreferences).
         boolean isLoadingActivity = this instanceof LoadingActivity;
         boolean isAccessActivity = this instanceof AccessActivity;
-        if(!isLoadingActivity && !isAccessActivity && !((Global) getApplication()).areModelsLoaded()){
+        Global global = (Global) getApplication();
+        if(!isLoadingActivity && !isAccessActivity && !(global.doModelsExist() || global.areModelsLoading() || global.getTranslatorError() != null || global.getSpeechRecognizerError() != null)){
             //start LoadingActivity
             Intent intent = new Intent(this, LoadingActivity.class);
             intent.putExtra("activity", "general");
@@ -71,26 +71,6 @@ public abstract class GeneralActivity extends AppCompatActivity {
         if(continueListener != null){
             builder.setNegativeButton(R.string.continue_without_tts, continueListener);
         }
-        builder.create().show();
-    }
-
-    public void showGoogleTTSErrorDialog() {
-        final AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setMessage(R.string.error_tts);
-        builder.setPositiveButton(android.R.string.ok, null);
-        builder.create().show();
-    }
-
-    public void showGoogleTTSErrorDialog(DialogInterface.OnClickListener continueListener) {
-        final AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setMessage(R.string.error_tts);
-        builder.setPositiveButton(R.string.continue_without_tts, continueListener);
-        builder.setNegativeButton(R.string.exit, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                finish();
-            }
-        });
         builder.create().show();
     }
 

@@ -17,9 +17,10 @@
 package nie.translator.rtranslator.voice_translation.neural_networks.voice;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.util.Log;
+
+import com.github.houbb.opencc4j.util.ZhConverterUtil;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
@@ -29,9 +30,16 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -48,17 +56,41 @@ import nie.translator.rtranslator.tools.ErrorCodes;
 import nie.translator.rtranslator.tools.nn.TensorUtils;
 import nie.translator.rtranslator.tools.nn.Utils;
 import nie.translator.rtranslator.voice_translation.neural_networks.NeuralNetworkApi;
+import nie.translator.rtranslator.voice_translation.neural_networks.translation.Translator;
 
 
 public class Recognizer extends NeuralNetworkApi {
+    private static final boolean LOG_PERF_DETAILS = false;
     private static final int MAX_TOKENS_PER_SECOND = 30;
     private static final int MAX_TOKENS = 445;   //if we generate more than this quantity of tokens for a transcription we have an error
     public static final String UNDEFINED_TEXT = "[(und)]";
+    public static final ArrayList<Character> metaSymbols = new ArrayList<>(Arrays.asList('[', '(', '*'));
     private ArrayList<RecognizerListener> callbacks = new ArrayList<>();
     private ArrayList<RecognizerMultiListener> multiCallbacks = new ArrayList<>();
     private boolean recognizing = false;
     private ArrayDeque<DataContainer> dataToRecognize = new ArrayDeque<>();
     private final Object lock = new Object();
+    private static final int[] SUPPRESSED_TOKENS = {
+            // simple annotation symbols
+            1, 2, 10, 14, 25, 26, 27,
+            28, 29, 31, 59, 61, 62, 63, 90,
+            91, 92, 93,
+            // meta symbols: [, ], (, ), * (with and without space), the characters used to identify meta text, we will not suppress those
+            /*58, 60, 542, 4183, 7, 8, 522, 9, 1853, */
+            // special annotation symbols
+            359, 503, 873, 893, 902,
+            918, 922, 931, 1350, 1982, 2460, 2627, 3246, 3253,
+            3268, 3536, 3846, 3961, 4667, 6585, 6647, 7273, 9061,
+            9383, 10428, 10929, 11938, 12033, 12331, 12562, 13793, 14157, 14635,
+            15265, 15618, 16553, 16604, 18362, 18956, 20075, 21675, 22520, 26130,
+            26161, 26435, 28279, 29464, 31650, 32302, 32470, 36865, 42863, 47425,
+            49870,
+            // special control tokens
+            50254, 50258, 50358, 50359, 50360, 50361, 50362
+    };
+
+    private static final int BLANK_TOKEN_ID = 220;
+    private static final int EOS_TOKEN_ID = 50257;
 
     private static final String[] LANGUAGES = {
             "en",
@@ -160,14 +192,13 @@ public class Recognizer extends NeuralNetworkApi {
             "ba",
             "jw",
             "su",
-            "yue"
     };
+    private static final Map<String, String> whisperLanguagesCodes = new HashMap<>();
 
     private final int START_TOKEN_ID = 50258;
     private final int TRANSCRIBE_TOKEN_ID = 50359;
     private final int NO_TIMESTAMPS_TOKEN_ID = 50363;
 
-    private OrtSession session;
     private OrtSession initSession;
     private OrtSession encoderSession;
     private OrtSession cacheInitSession;
@@ -175,12 +206,15 @@ public class Recognizer extends NeuralNetworkApi {
     private OrtSession decoderSession;
     private OrtSession detokenizerSession;
     private OrtEnvironment onnxEnv;
+    private static ArrayList<CustomLocale> cachedHighQualityLanguages = null;
 
 
     public Recognizer(Global global, final boolean returnResultOnlyAtTheEnd, final NeuralNetworkApi.InitListener initListener) {
         this.global = global;
         //onnxEnv = OrtEnvironment.getEnvironment(OrtLoggingLevel.ORT_LOGGING_LEVEL_VERBOSE);
         onnxEnv = OrtEnvironment.getEnvironment();
+
+        initializeWhisperLanguagesCodes(global);
 
         String modelInitPath = global.getFilesDir().getPath() + "/Whisper_initializer.onnx";
         String decoderPath = global.getFilesDir().getPath() + "/Whisper_decoder.onnx";
@@ -191,45 +225,112 @@ public class Recognizer extends NeuralNetworkApi {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                String[] paths = {
+                        modelInitPath, cacheInitPath, cacheInitBatchPath,
+                        decoderPath, detokenizerPath
+                };
+
+                ExecutorService executor = Executors.newFixedThreadPool(6);
+                List<CompletableFuture<OrtSession>> loads = new ArrayList<>(6);
+                boolean initialized = false;
+
+                // we load the models (in parallel)
                 try {
-                    OrtSession.SessionOptions initSessionOptions = new OrtSession.SessionOptions();
-                    initSessionOptions.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
-                    initSessionOptions.setCPUArenaAllocator(false);
-                    initSessionOptions.setMemoryPatternOptimization(false);
-                    initSessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
-                    initSession = onnxEnv.createSession(modelInitPath, initSessionOptions);
+                    // Submit ALL loads before waiting for any of them.
+                    for (int i = 0; i < paths.length+1; i++) {
+                        final int index = i;
+                        loads.add(CompletableFuture.supplyAsync(() -> {
+                            try {
+                                // Load the encoder alongside the other models.
+                                if (index == 5) {
+                                    initializeEncoderSession();
+                                    return encoderSession;
+                                }
 
-                    initializeEncoderSession();
+                                try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
+                                    //options.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
+                                    options.setCPUArenaAllocator(false);
+                                    options.setMemoryPatternOptimization(false);
+                                    options.addConfigEntry("session.prepack.enable_parallel", "1");
+                                    options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
+                                    // Custom op registration for the detokenizer.
+                                    if (index == 4) {
+                                        options.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
+                                    }
+                                    return onnxEnv.createSession(paths[index], options);
+                                }
+                            } catch (OrtException e) {
+                                throw new CompletionException(e);
+                            }
+                        }, executor));
+                    }
 
-                    OrtSession.SessionOptions cacheSessionOptions = new OrtSession.SessionOptions();
-                    cacheSessionOptions.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
-                    cacheSessionOptions.setCPUArenaAllocator(false);
-                    cacheSessionOptions.setMemoryPatternOptimization(false);
-                    cacheSessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
-                    cacheInitSession = onnxEnv.createSession(cacheInitPath, cacheSessionOptions);
-                    cacheInitBatchSession = onnxEnv.createSession(cacheInitBatchPath, cacheSessionOptions);
+                    // Wait for all six models before notifying the listener.
+                    CompletableFuture.allOf(loads.toArray(new CompletableFuture<?>[0])).join();
+                    initSession = loads.get(0).join();
+                    cacheInitSession = loads.get(1).join();
+                    cacheInitBatchSession = loads.get(2).join();
+                    decoderSession = loads.get(3).join();
+                    detokenizerSession = loads.get(4).join();
 
-                    OrtSession.SessionOptions decoderSessionOptions = new OrtSession.SessionOptions();
-                    decoderSessionOptions.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
-                    decoderSessionOptions.setCPUArenaAllocator(false);
-                    decoderSessionOptions.setMemoryPatternOptimization(false);
-                    decoderSessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
-                    decoderSession = onnxEnv.createSession(decoderPath, decoderSessionOptions);
-
-                    OrtSession.SessionOptions detokenizerSessionOptions = new OrtSession.SessionOptions();
-                    detokenizerSessionOptions.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
-                    detokenizerSessionOptions.setCPUArenaAllocator(false);
-                    detokenizerSessionOptions.setMemoryPatternOptimization(false);
-                    //detokenizerSessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
-                    detokenizerSession = onnxEnv.createSession(detokenizerPath, detokenizerSessionOptions);
-
+                    initialized = true;
                     initListener.onInitializationFinished();
                 } catch (Exception e) {
+                    if (!initialized) {
+                        // Finish pending loads and close every successfully loaded session.
+                        CompletableFuture.allOf(loads.toArray(new CompletableFuture<?>[0]))
+                                .handle((result, error) -> null).join();
+
+                        for (CompletableFuture<OrtSession> load : loads) {
+                            if (!load.isCompletedExceptionally()) {
+                                try {
+                                    load.join().close();
+                                } catch (OrtException closeFailure) {
+                                    e.addSuppressed(closeFailure);
+                                }
+                            }
+                        }
+
+                        // The encoder method assigns this field before the other loads finish.
+                        if (loads.size() == 6 && !loads.get(5).isCompletedExceptionally()) {
+                            encoderSession = null;
+                        }
+                    }
+
                     e.printStackTrace();
-                    initListener.onError(new int[]{ErrorCodes.ERROR_LOADING_MODEL},0);
+                    initListener.onError(new int[]{ErrorCodes.ERROR_LOADING_MODEL}, 0);
+                } finally {
+                    executor.shutdown();
                 }
             }
         }).start();
+    }
+
+    public static void initializeWhisperLanguagesCodes(Context context){
+        if(whisperLanguagesCodes.isEmpty()) {
+            DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
+            try {
+                DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
+                Document document = documentBuilder.parse(context.getResources().openRawResource(R.raw.whisper_supported_languages_all));
+                NodeList listCode = document.getElementsByTagName("code");
+                NodeList listCodeModel = document.getElementsByTagName("code_whisper");
+                for (int i = 0; i < listCode.getLength(); i++) {
+                    whisperLanguagesCodes.put(listCode.item(i).getTextContent(), listCodeModel.item(i).getTextContent());
+                }
+            } catch (IOException | SAXException | ParserConfigurationException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public static String getWhisperLanguageCode(String languageCode){
+        String modelCode = whisperLanguagesCodes.get(languageCode);
+        if (modelCode == null) {
+            Log.e("error", "Error Converting Language code " + languageCode + " to Whisper code");
+            return languageCode;
+        } else {
+            return modelCode;
+        }
     }
 
     public void initializeEncoderSession() throws OrtException {
@@ -237,20 +338,17 @@ public class Recognizer extends NeuralNetworkApi {
         if(encoderSession != null){
             encoderSession.close();
         }
+
         // encoder session initialization
         String encoderPath = global.getFilesDir().getPath() + "/Whisper_encoder.onnx";
-        OrtSession.SessionOptions encoderSessionOptions = new OrtSession.SessionOptions();
-        encoderSessionOptions.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
-        if(global.isWhisperReducedRam()){
+        try (OrtSession.SessionOptions encoderSessionOptions = new OrtSession.SessionOptions()) {
+            //encoderSessionOptions.registerCustomOpLibrary(OrtxPackage.getLibraryPath());
             encoderSessionOptions.setCPUArenaAllocator(false);
             encoderSessionOptions.setMemoryPatternOptimization(false);
-        }else {
-            encoderSessionOptions.setCPUArenaAllocator(true);
-            encoderSessionOptions.setMemoryPatternOptimization(true);
+            encoderSessionOptions.setSymbolicDimensionValue("batch_size", 1);
+            encoderSessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
+            encoderSession = onnxEnv.createSession(encoderPath, encoderSessionOptions);
         }
-        encoderSessionOptions.setSymbolicDimensionValue("batch_size", 1);
-        encoderSessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT);
-        encoderSession = onnxEnv.createSession(encoderPath, encoderSessionOptions);
     }
 
     /**
@@ -259,7 +357,7 @@ public class Recognizer extends NeuralNetworkApi {
      *
      * @param data The audio data.
      */
-    public void recognize(final float[] data, int beamSize, final String languageCode) {
+    public void recognize(final float[] data, int beamSize, final CustomLocale language) {
         new Thread("recognizer"){
             @Override
             public void run() {
@@ -267,7 +365,7 @@ public class Recognizer extends NeuralNetworkApi {
                 synchronized (lock) {
                     Log.e("recognizer","recognizingCalled");
                     if (data != null) {
-                        dataToRecognize.addLast(new DataContainer(data, beamSize, languageCode));
+                        dataToRecognize.addLast(new DataContainer(data, beamSize, language));
                         if (dataToRecognize.size() >= 1 && !recognizing) {
                             recognize();
                         }
@@ -277,7 +375,7 @@ public class Recognizer extends NeuralNetworkApi {
         }.start();
     }
 
-    public void recognize(final float[] data, int beamSize, final String languageCode1, final String languageCode2) {
+    public void recognize(final float[] data, int beamSize, final CustomLocale language1, final CustomLocale language2) {
         new Thread("recognizer"){
             @Override
             public void run() {
@@ -285,7 +383,7 @@ public class Recognizer extends NeuralNetworkApi {
                 synchronized (lock) {
                     Log.e("recognizer","recognizingCalled");
                     if (data != null) {
-                        dataToRecognize.addLast(new DataContainer(data, beamSize, languageCode1, languageCode2));
+                        dataToRecognize.addLast(new DataContainer(data, beamSize, language1, language2));
                         if (dataToRecognize.size() >= 1 && !recognizing) {
                             recognize();
                         }
@@ -306,7 +404,7 @@ public class Recognizer extends NeuralNetworkApi {
                     OnnxTensor audioTensor = OnnxTensor.createTensor(onnxEnv, floatAudioDataBuffer, TensorUtils.tensorShape(1L, (long) data.data.length));
 
                     // if we generate more than this number of tokens it means that we have an infinite loop due to the fact that the sound cannot be transcribed with the language selected
-                    int maxTokens = (data.data.length / Recorder.SAMPLE_RATE_CANDIDATES[0]) * MAX_TOKENS_PER_SECOND;
+                    int maxTokens = (int) ((data.data.length / (float) Recorder.SAMPLE_RATE_CANDIDATES[0]) * MAX_TOKENS_PER_SECOND);
                     if(maxTokens > MAX_TOKENS){
                         maxTokens = MAX_TOKENS;
                     }
@@ -320,7 +418,7 @@ public class Recognizer extends NeuralNetworkApi {
                     initInputs.put("audio_pcm", audioTensor);
                     OrtSession.Result outputsInit = initSession.run(initInputs);
                     OnnxTensor outputInit = (OnnxTensor) outputsInit.get(0);
-                    android.util.Log.i("performance", "pre ops done in: " + (System.currentTimeMillis()-time) + "ms");
+                    if(LOG_PERF_DETAILS) android.util.Log.i("performance", "pre ops done in: " + (System.currentTimeMillis()-time) + "ms");
                     audioTensor.close();
 
                     //execution of the encoder
@@ -328,7 +426,7 @@ public class Recognizer extends NeuralNetworkApi {
                     inputs.put("input_features", outputInit);
                     OrtSession.Result outputs = encoderSession.run(inputs);
                     OnnxTensor outputEncoder = (OnnxTensor) outputs.get(0);
-                    android.util.Log.i("performance", "Encoder done in: " + (SystemClock.elapsedRealtime() - startTimeInMs) + "ms");
+                    if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder done in: " + (SystemClock.elapsedRealtime() - startTimeInMs) + "ms");
 
                     //execution of decoder
                     final int eos = 50257;
@@ -348,7 +446,7 @@ public class Recognizer extends NeuralNetworkApi {
                     float[] outputValues2 = null;
                     int batchSize = 1;
 
-                    if(data.languageCode2 != null){
+                    if(data.language2 != null){
                         batchSize = 2;
                     }
 
@@ -359,22 +457,22 @@ public class Recognizer extends NeuralNetworkApi {
                         initInput.put("encoder_hidden_states", outputEncoder);
                         time = System.currentTimeMillis();
                         initResult = cacheInitSession.run(initInput);
-                        android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
                     }else{
                         long timeInner = System.currentTimeMillis();
                         float[][] outputEncoderValue = ((float[][][]) outputEncoder.getValue())[0];
-                        android.util.Log.i("performance", "Encoder batch extract done in: " + (System.currentTimeMillis()-timeInner) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder batch extract done in: " + (System.currentTimeMillis()-timeInner) + "ms");
                         timeInner = System.currentTimeMillis();
                         float[][][] outputEncoderFlatBatched = TensorUtils.batchTensor(outputEncoderValue, 2);
-                        android.util.Log.i("performance", "Encoder batch batching done in: " + (System.currentTimeMillis()-timeInner) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder batch batching done in: " + (System.currentTimeMillis()-timeInner) + "ms");
                         timeInner = System.currentTimeMillis();
                         OnnxTensor outputEncoderBatched = TensorUtils.createFloatTensor(onnxEnv, outputEncoderFlatBatched, new long[]{2, outputEncoderValue.length, outputEncoderValue[0].length}, new long[]{0});
-                        android.util.Log.i("performance", "Encoder batch creation done in: " + (System.currentTimeMillis()-timeInner) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Encoder batch creation done in: " + (System.currentTimeMillis()-timeInner) + "ms");
                         initInput.put("encoder_hidden_states", outputEncoderBatched);
                         time = System.currentTimeMillis();
                         initResult = cacheInitBatchSession.run(initInput);
                         outputEncoderBatched.close();
-                        android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Cache initialization done in: " + (System.currentTimeMillis() - time) + "ms");
                     }
 
                     //We start the iterative execution of the decoder
@@ -385,10 +483,10 @@ public class Recognizer extends NeuralNetworkApi {
                     boolean isFirstIteration = true;  //It is used to avoid closing initialResult
                     int j = 1;
                     //first we run the decoder with the first 3 fixed values (START_TOKEN_ID, languageID, TRANSCRIBE_TOKEN_ID, NO_TIMESTAMPS_TOKEN_ID)
-                    int languageID = getLanguageID(data.languageCode);
+                    int languageID = getLanguageID(data.language.getCompleteCode());
                     int languageID2 = -1;
                     if(batchSize == 2){
-                        languageID2 = getLanguageID(data.languageCode2);
+                        languageID2 = getLanguageID(data.language2.getCompleteCode());
                     }
                     int[] decoderInitialInputIDs = {START_TOKEN_ID, languageID, TRANSCRIBE_TOKEN_ID, NO_TIMESTAMPS_TOKEN_ID};
                     int[] decoderInitialInputIDs2 = {START_TOKEN_ID, languageID2, TRANSCRIBE_TOKEN_ID, NO_TIMESTAMPS_TOKEN_ID};
@@ -426,30 +524,58 @@ public class Recognizer extends NeuralNetworkApi {
                             }
                         }
                         oldResult = result;
-                        android.util.Log.i("performance", "pre-execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "pre-execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
                         time = System.currentTimeMillis();
                         //execution of decoder (with cache)
                         result = decoderSession.run(decoderInput);
-                        android.util.Log.i("performance", "execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "execution of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
                         time = System.currentTimeMillis();
 
                         if (oldResult != null) {
                             oldResult.close(); //serve a rilasciare la memoria occupata dal risultato (altrimenti di accumula e aumenta molto)
-                            android.util.Log.i("performance", "release RAM of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                            if(LOG_PERF_DETAILS) android.util.Log.i("performance", "release RAM of " + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
                         }
                         inputIDsTensor.close();
                         if(decoderPastTensor != null) decoderPastTensor.close();
+
+                        // if we are generating the first 4 special tokens, we calculate eventual scores and skip directly to the next iteration
+                        if (j < 4) {
+                            if (j == 1 && batchSize == 2) {
+                                // The score of the logit of the selected language (the one that we will forcefully pass later) represents how much confident the model is that the input audio
+                                // belongs to that language token.
+                                // This is the result of the fact that in this iteration, the Whisper built in language detection takes place,
+                                // producing logits that represent the probability distribution of the possible languages of the audio input.
+                                // In the future I will update the language detection to take full advantage of this feature, but for now this
+                                // will determine how much Whisper is confident on the fact that the audio belongs to the passed language.
+                                decoderOutput = (OnnxTensor) result.get("logits").get();
+                                value = (float[][][]) decoderOutput.getValue();
+
+                                float[] languageLogits = value[0][0];
+
+                                double logSumExp = Utils.logSumExpFast(languageLogits);
+
+                                outputProbability1 += languageLogits[languageID] - logSumExp;
+                                outputProbability2 += languageLogits[languageID2] - logSumExp;
+                            }
+
+                            j++;
+                            continue;
+                        }
+
                         //we extract the logits and the highest value
                         decoderOutput = (OnnxTensor) result.get("logits").get();
                         value = (float[][][]) decoderOutput.getValue();
                         outputValues = value[0][0];
+
                         if(!finished1) {
+                            suppressTokens(outputValues, j == 4);
                             max = Utils.getIndexOfLargest(outputValues);
                             completeOutput.add(max);
                         }
                         if(batchSize == 2){
                             outputValues2 = value[1][0];
                             if(!finished2) {
+                                suppressTokens(outputValues2, j == 4);
                                 max2 = Utils.getIndexOfLargest(outputValues2);
                                 completeOutput2.add(max2);
                             }
@@ -463,21 +589,22 @@ public class Recognizer extends NeuralNetworkApi {
 
                         if(batchSize == 2){
                             //we calculate and update the probabilities of the two output sentences
-                            double softmax = Utils.softmax(outputValues[max], outputValues);
-                            if(!finished1) {
-                                outputProbability1 = outputProbability1 + Math.log(softmax);
+                            if (!finished1) {
+                                outputProbability1 += outputValues[max] - Utils.logSumExpFast(outputValues);
                             }
-                            if(!finished2) {
-                                outputProbability2 = outputProbability2 + Math.log(Utils.softmax(outputValues2[max2], outputValues2));
+                            if (!finished2) {
+                                outputProbability2 += outputValues2[max2] - Utils.logSumExpFast(outputValues2);
                             }
                         }
 
                         if(j >= maxTokens) {
                             if (!finished1) {
+                                Log.e("recognizer", "execution1 Hit Max Length");
                                 execution1HitMaxLength = true;
                                 max = eos;
                             }
                             if (!finished2) {
+                                Log.e("recognizer", "execution2 Hit Max Length");
                                 execution2HitMaxLength = true;
                                 max2 = eos;
                             }
@@ -489,16 +616,16 @@ public class Recognizer extends NeuralNetworkApi {
                         if(max2 == eos){
                             finished2 = true;
                         }
-                        android.util.Log.i("performance", "post-execution of" + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
-                        android.util.Log.i("performance", "Generation of" + j + "th word done in: " + (System.currentTimeMillis() - initialTime) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "post-execution of" + j + "th word done in: " + (System.currentTimeMillis() - time) + "ms");
+                        if(LOG_PERF_DETAILS) android.util.Log.i("performance", "Generation of" + j + "th word done in: " + (System.currentTimeMillis() - initialTime) + "ms");
 
                         j++;
                     }
 
                     if(batchSize == 2) {
                         //we normalize the scores based on the number of tokens of the respective sequence
-                        outputProbability1 = outputProbability1 / completeOutput.size();
-                        outputProbability2 = outputProbability2 / completeOutput2.size();
+                        outputProbability1 = outputProbability1 / completeOutput.size() + 1;
+                        outputProbability2 = outputProbability2 / completeOutput2.size() + 1;
                     }
 
                     //execution of the detokenizer
@@ -513,11 +640,16 @@ public class Recognizer extends NeuralNetworkApi {
                             finalText = ((String[][]) finalTextResult)[0][0];
                             detokenizerOutputs.close();
                         }
-                        android.util.Log.i("result", "result: " + correctText(finalText));
-                        android.util.Log.i("score", "score: " + outputProbability1);
 
-                        outputs.close();
-                        notifyResult(correctText(finalText), data.languageCode, outputProbability1, true);
+                        finalText = correctText(finalText);
+                        if(data.language.getISO3Country().equalsIgnoreCase("TWN")){
+                            //we translate the result from simplified Chinese to traditional
+                            finalText = ZhConverterUtil.toTraditional(finalText);
+                        }
+                        android.util.Log.i("recognizer_result", "result: " + finalText);
+                        android.util.Log.i("recognizer_score", "score: " + outputProbability1);
+
+                        notifyResult(finalText, data.language, outputProbability1, true);
 
                     }else{
                         String firstText = UNDEFINED_TEXT;
@@ -541,17 +673,31 @@ public class Recognizer extends NeuralNetworkApi {
                             detokenizerOutputs2.close();
                         }
 
-                        android.util.Log.i("result", "result 1: " + correctText(firstText));
-                        android.util.Log.i("result", "result 2: " + correctText(secondText));
+                        firstText = correctText(firstText);
+                        if(data.language.getISO3Country().equalsIgnoreCase("TWN")){
+                            //we translate the result from simplified Chinese to traditional
+                            firstText = ZhConverterUtil.toTraditional(firstText);
+                        }
+                        secondText = correctText(secondText);
+                        if(data.language2.getISO3Country().equalsIgnoreCase("TWN")){
+                            //we translate the result from simplified Chinese to traditional
+                            secondText = ZhConverterUtil.toTraditional(secondText);
+                        }
+
+                        android.util.Log.i("result", "result 1: " + firstText);
+                        android.util.Log.i("result", "result 2: " + secondText);
                         android.util.Log.i("result", "score 1: " + outputProbability1);
                         android.util.Log.i("result", "score 2: " + outputProbability2);
 
-                        notifyMultiResult(correctText(firstText), data.languageCode, outputProbability1, correctText(secondText), data.languageCode2, outputProbability2);
+                        notifyMultiResult(firstText, data.language, outputProbability1, secondText, data.language2, outputProbability2);
                     }
                     //closing all results
                     outputs.close();
-                    outputInit.close();
+                    outputsInit.close();
                     initResult.close();
+                    if (result != null) {
+                        result.close();
+                    }
 
                     android.util.Log.i("performance", "SPEECH RECOGNITION DONE IN: " + (SystemClock.elapsedRealtime() - startTimeInMs) + "ms");
 
@@ -565,6 +711,22 @@ public class Recognizer extends NeuralNetworkApi {
             recognize();
         }else {
             recognizing = false;
+        }
+    }
+
+    /**
+     * We exclude some special tokens from the logits like in the official inference implementation of whisper
+     * @param logits
+     * @param firstTextToken
+     */
+    private static void suppressTokens(float[] logits, boolean firstTextToken) {
+        for (int token : SUPPRESSED_TOKENS) {
+            logits[token] = Float.NEGATIVE_INFINITY;
+        }
+
+        if (firstTextToken) {
+            logits[BLANK_TOKEN_ID] = Float.NEGATIVE_INFINITY;
+            logits[EOS_TOKEN_ID] = Float.NEGATIVE_INFINITY;
         }
     }
 
@@ -594,27 +756,31 @@ public class Recognizer extends NeuralNetworkApi {
 
     // this method returns only the languages of Whisper-small that have a minimum quality (wer <= 37%)
     // LANGUAGES instead contains all languages supported by Whisper and it is needed for generating the language ID
-    public static ArrayList<CustomLocale> getSupportedLanguages(Context context) {
+    public static ArrayList<CustomLocale> getSupportedLanguages(Context context, boolean qualityLow) {
+        long time = System.currentTimeMillis();
         ArrayList<CustomLocale> languages = new ArrayList<>();
-        SharedPreferences sharedPreferences = context.getSharedPreferences("default", Context.MODE_PRIVATE);
-        boolean qualityLow = sharedPreferences.getBoolean("languagesNNQualityLow", false);
         if(!qualityLow) {
             DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
             try {
-                DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
-                Document document = documentBuilder.parse(context.getResources().openRawResource(R.raw.whisper_supported_languages));
-                NodeList list = document.getElementsByTagName("code");
-                for (int i = 0; i < list.getLength(); i++) {
-                    languages.add(CustomLocale.getInstance(list.item(i).getTextContent()));
+                if(cachedHighQualityLanguages != null){
+                    languages = cachedHighQualityLanguages;
+                }else {
+                    DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
+                    Document document = documentBuilder.parse(context.getResources().openRawResource(R.raw.whisper_supported_languages));
+                    NodeList list = document.getElementsByTagName("code");
+                    for (int i = 0; i < list.getLength(); i++) {
+                        languages.add(CustomLocale.getInstance(context, list.item(i).getTextContent()));
+                    }
                 }
             } catch (IOException | SAXException | ParserConfigurationException e) {
                 e.printStackTrace();
             }
         }else{
             for (String language : LANGUAGES) {
-                languages.add(CustomLocale.getInstance(language));
+                languages.add(CustomLocale.getInstance(context, language));
             }
         }
+        android.util.Log.i("performance_lang", "Recognizer language loading: " + (System.currentTimeMillis() - time) + "ms");
         return languages;
     }
 
@@ -623,10 +789,43 @@ public class Recognizer extends NeuralNetworkApi {
     }
 
     public void destroy() {
-        //eventually if in the future I decide to load Whisper only for WalkieTalkie and Conversation then all the resources will be released here
+        // all the resources are released here
+        try {
+            initSession.close();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+        try {
+            encoderSession.close();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+        try {
+            cacheInitSession.close();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+        try {
+            cacheInitBatchSession.close();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+        try {
+            decoderSession.close();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+        try {
+            detokenizerSession.close();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
     }
 
     public int getLanguageID(String language){
+        if(language.length() > 2){
+            language = getWhisperLanguageCode(language);
+        }
         for (int i = 0; i < LANGUAGES.length; i++) {
             if (LANGUAGES[i].equals(language)) {
                 return START_TOKEN_ID + i + 1;
@@ -652,15 +851,15 @@ public class Recognizer extends NeuralNetworkApi {
         multiCallbacks.remove(callback);
     }
 
-    private void notifyResult(String text, String languageCode, double confidenceScore, boolean isFinal) {
+    private void notifyResult(String text, CustomLocale language, double confidenceScore, boolean isFinal) {
         for (int i = 0; i < callbacks.size(); i++) {
-            callbacks.get(i).onSpeechRecognizedResult(text, languageCode, confidenceScore, isFinal);
+            callbacks.get(i).onSpeechRecognizedResult(text, language, confidenceScore, isFinal);
         }
     }
 
-    private void notifyMultiResult(String text1, String languageCode1, double confidenceScore1, String text2, String languageCode2, double confidenceScore2) {
+    private void notifyMultiResult(String text1, CustomLocale language1, double confidenceScore1, String text2, CustomLocale language2, double confidenceScore2) {
         for (int i = 0; i < multiCallbacks.size(); i++) {
-            multiCallbacks.get(i).onSpeechRecognizedResult(text1, languageCode1, confidenceScore1, text2, languageCode2, confidenceScore2);
+            multiCallbacks.get(i).onSpeechRecognizedResult(text1, language1, confidenceScore1, text2, language2, confidenceScore2);
         }
     }
 
@@ -676,21 +875,21 @@ public class Recognizer extends NeuralNetworkApi {
 
     private static class DataContainer{
         private float[] data;
-        private String languageCode;
-        private String languageCode2;
+        private CustomLocale language;
+        private CustomLocale language2;
         private int beamSize;
 
-        private DataContainer(float[] data, int beamSize, String languageCode){
+        private DataContainer(float[] data, int beamSize, CustomLocale language){
             this.data = data;
             this.beamSize = beamSize;
-            this.languageCode = languageCode;
+            this.language = language;
         }
 
-        private DataContainer(float[] data, int beamSize, String languageCode, String languageCode2){
+        private DataContainer(float[] data, int beamSize, CustomLocale language1, CustomLocale language2){
             this.data = data;
             this.beamSize = beamSize;
-            this.languageCode = languageCode;
-            this.languageCode2 = languageCode2;
+            this.language = language1;
+            this.language2 = language2;
         }
     }
 }

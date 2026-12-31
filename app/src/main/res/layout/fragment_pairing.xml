@@ -163,7 +163,6 @@
                 android:childDivider="#00000000"
                 android:divider="#00000000"
                 android:dividerHeight="0dp"
-                android:overScrollMode="never"
                 android:visibility="gone"
                 app:layout_constraintBottom_toTopOf="@+id/discoveryDescriptionBottom"
                 app:layout_constraintEnd_toEndOf="parent"

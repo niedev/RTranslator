@@ -18,6 +18,7 @@ package nie.translator.rtranslator.tools.gui;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.Color;
@@ -31,6 +32,7 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.AdapterView;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -39,6 +41,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.SearchView;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
@@ -114,8 +117,11 @@ public class GuiTools {
         return context.getResources().getColorStateList(android.R.color.transparent, null);
     }
 
+    public static void showLanguageListDialog(Activity activity, String title, ArrayList<CustomLocale> languages, ArrayList<CustomLocale> highQualityLanguages, @Nullable CustomLocale selectedLanguage, boolean showTTSInfo, boolean showLowQualityInfo, @Nullable OnLanguageClickListener clickListener) {
+        showLanguageListDialog(activity, title, languages, highQualityLanguages, selectedLanguage, showTTSInfo, showLowQualityInfo, clickListener, null);
+    }
 
-    public static void showLanguageListDialog(Activity activity, String title, ArrayList<CustomLocale> languages, CustomLocale selectedLanguage, boolean showTTSInfo, OnLanguageClickListener clickListener) {
+    public static void showLanguageListDialog(Activity activity, String title, ArrayList<CustomLocale> languages, ArrayList<CustomLocale> highQualityLanguages, @Nullable CustomLocale selectedLanguage, boolean showTTSInfo, boolean showLowQualityInfo, @Nullable OnLanguageClickListener clickListener, @Nullable CompoundButton.OnCheckedChangeListener lowQualitySwitchListener) {
         LanguageListAdapter listViewAdapter;
         ListView listView;
         AlertDialog dialog;
@@ -135,23 +141,38 @@ public class GuiTools {
         listView = editDialogLayout.findViewById(R.id.list_view_dialog);
         SearchView searchView = editDialogLayout.findViewById(R.id.search);
         TextView emptyTextView = editDialogLayout.findViewById(R.id.empty_text_view);
+        SwitchCompat switchLowQuality = editDialogLayout.findViewById(R.id.switch_low_quality);
 
         titleView.setText(title);
 
+        SharedPreferences sharedPreferences = activity.getSharedPreferences("default", Context.MODE_PRIVATE);
+        boolean qualityLow = sharedPreferences.getBoolean("languagesNNQualityLow", false);
+        boolean allHighQualityLanguages = languages.size() == highQualityLanguages.size();
+
         //initialize and show dialog list
-        listViewAdapter = new LanguageListAdapter(activity, showTTSInfo, languages, selectedLanguage);
+        listViewAdapter = new LanguageListAdapter(activity, showTTSInfo, showLowQualityInfo && !allHighQualityLanguages, languages, highQualityLanguages, selectedLanguage, qualityLow, clickListener != null);
         listView.setEmptyView(emptyTextView);
         listView.setAdapter(listViewAdapter);
-        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, final int position, long id) {
-                CustomLocale language = null;
-                Object item = listViewAdapter.getItem(position);
-                if(item instanceof CustomLocale){
-                    language = (CustomLocale) item;
+        if(clickListener != null) {
+            listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                @Override
+                public void onItemClick(AdapterView<?> parent, View view, final int position, long id) {
+                    CustomLocale language = null;
+                    Object item = listViewAdapter.getItem(position);
+                    if (item instanceof CustomLocale) {
+                        language = (CustomLocale) item;
+                    }
+                    clickListener.onItemClick(parent, view, position, id, language);
+                    dialog.dismiss();
                 }
-                clickListener.onItemClick(parent, view, position, id, language);
-                dialog.dismiss();
+            });
+        }
+
+        // set the initial scroll position to have the selected language in the middle of the screen
+        listView.post(() -> {  // wait for layout before using the ListView's height.
+            int position = listViewAdapter.getSelectedPosition();
+            if (position >= 0) {
+                listView.setSelectionFromTop(position, listView.getHeight() / 2);
             }
         });
 
@@ -171,6 +192,21 @@ public class GuiTools {
                 return true;
             }
         });
+
+        //initialize low quality switch
+        if(!allHighQualityLanguages) {
+            switchLowQuality.setChecked(qualityLow);
+            switchLowQuality.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                final SharedPreferences sharedPreferences1 = activity.getSharedPreferences("default", Context.MODE_PRIVATE);
+                SharedPreferences.Editor editor = sharedPreferences1.edit();
+                editor.putBoolean("languagesNNQualityLow", (Boolean) isChecked);
+                editor.apply();
+                listViewAdapter.setIncludeLowQuality(isChecked, searchView.getQuery().toString());
+                if(lowQualitySwitchListener != null) lowQualitySwitchListener.onCheckedChanged(buttonView, isChecked);
+            });
+        }else{
+            switchLowQuality.setVisibility(View.INVISIBLE);
+        }
 
         Log.i("languages_list", "List Showed");
     }

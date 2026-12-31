@@ -30,7 +30,7 @@
     <string name="conversation">Conversazione</string>
     <string name="connection">Connessione</string>
     <string name="translate">Traduci</string>
-    <string name="fix">correggi</string>
+    <string name="fix">Correggi</string>
     <string name="automatic">Automatico</string>
     <string name="chat">Chat</string>
     <string name="select_tts">Seleziona TTS</string>
@@ -68,6 +68,15 @@
     <string name="system_default">Predefinito di sistema</string>
     <string name="light">Chiaro</string>
     <string name="dark">Scuro</string>
+    <string name="use_only_text_mode">Usa solo la modalità testo</string>
+    <string name="error">Errore</string>
+    <string name="low_quality_language">Lingua di bassa qualità</string>
+    <string name="no_tts">Nessun TTS</string>
+    <string name="selected_language">Lingua selezionata</string>
+    <string name="info">Info</string>
+    <string name="preinstalled">Preinstallato</string>
+    <string name="copy_text">Copia</string>
+    <string name="copy_transcript">Copia trascrizione</string>
 
     <string name="description_button_tts_manual">Lettura manuale dei messaggi</string>
     <string name="description_button_tts_auto">Lettura automatica dei messaggi</string>
@@ -109,6 +118,7 @@
     <string name="toast_download_completed">Download completato</string>
     <string name="toast_download_error">C\'è stato un errore col download, apri RTranslator per riprovare</string>
     <string name="toast_missing_notification_permission">Per far funzionare bene in background questa modalità, attivare le notifiche</string>
+    <string name="toast_cannot_change_name_conversation">Esci dalla modalità Conversazione per cambiare il nome</string>
 
     <string name="dialog_confirm_delete">Conferma cancellazione</string>
     <string name="dialog_confirm_exit">Conferma uscita</string>
@@ -134,8 +144,7 @@
     <string name="error_missing_location_permissions">Non é possibile eseguire la modalità Conversazione senza il permesso per la posizione e del bluetooth, andare nelle impostazioni per concederli, oppure reinstallare l\' app</string>
     <string name="error_missing_mic_permissions">Senza il permesso per il microfono il riconoscimento vocale non funziona, andare nelle impostazioni per concedere il permesso oppure reinstalla l\' app</string>
     <string name="error_missing_mic_permissions_walkietalkie">Non è possibile usare la modalità WalkieTalkie senza il permesso del microfono. Vai nelle impostazioni per concederlo, oppure reinstalla l\'app</string>
-    <string name="error_tts_toast">TTS mancante</string>
-    <string name="error_tts">C\'è stato un errore con l\'inizializzazione del tts, vuoi continuare senza tts?</string>
+    <string name="error_tts_toast">Errore di connessione al TTS</string>
     <string name="error_missing_tts">In questo device non è presente il motore di sintesi vocale di google, scaricalo per poter usare il tts</string>
     <string name="error_missing_bluetooth_le">Non é possibile eseguire la modalità Conversazione perché questo dispositivo non ha il Bluetooth Low Energy</string>
     <string name="error_internet_lack_loading">Per avviare RTranslator è necessaria una connessione a internet, controllare la propria connessione</string>
@@ -154,11 +163,11 @@
     <string name="error_privacy_unchecked">Devi aver letto la privacy policy per usare l\'app</string>
     <string name="error_missing_username">Inserire un nome</string>
     <string name="error_wrong_username">Il testo contiene caratteri non ammessi, sono ammessi solo i seguenti caratteri: </string>
-    <string name="error_models_loading">C\'è stato un errore nel caricamento dei file dei modelli di rete neurale per la traduzione e il riconoscimento vocale, probabilmente qualche file è danneggiato, provare a riavviare l\'app, se il problema persiste allora premere il pulsante "correggi" e solo i file danneggiati verranno riscaricati.</string>
+    <string name="error_models_loading">Si è verificato un errore durante il caricamento dei file dei modelli per il riconoscimento vocale, probabilmente alcuni file sono danneggiati. Prova a riavviare l\'app; se il problema persiste, premi il pulsante di correzione e verranno scaricati di nuovo solo i file danneggiati.</string>
     <string name="error_models_loading_short">Errore nel caricamento del nuovo modello</string>
     <string name="error_download">Errore nel download, assicurati di avere una connessione a internet e riprova:</string>
     <string name="error_transfer">Errore nel trasferimento del file scaricato dalla memoria esterna a quella interna, assicurati di non aver rimosso una scheda SD o altri dispositivi di archiviazione esterni e riprova tenendo aperta l\'app:</string>
-    <string name="error_ram">Il tuo dispositivo ha meno di 6GB di RAM, per funzionare l\'app ha bisogno di almeno 6GB di RAM, puoi provare lo stesso a usarla, ma molto probabilmente crasherà.</string>
+    <string name="error_ram">Il tuo dispositivo ha meno di 4GB di RAM, per funzionare l\'app ha bisogno di almeno 4GB di RAM, puoi provare lo stesso a usarla, ma molto probabilmente crasherà.</string>
     <string name="error_storage">Spazio di archiviazione basso, il download potrebbe fallire</string>
     <string name="error_missing_mozilla">Hai selezionato Mozilla come modello di traduzione, ma non hai ancora scaricato nessuna delle sue lingue. Scarica almeno un modello linguistico prima di selezionare Mozilla.</string>
     <string name="error_missing_hy">Hai selezionato HY-MT come modello di traduzione, ma non è ancora stato scaricato. Scarica il modello prima di selezionarlo.</string>
@@ -169,9 +178,17 @@
     <string name="error_apply_unknown">Errore sconosciuto, riprova.</string>
     <string name="error_delete_last_download">Questo è l\'ultimo modello di traduzione scaricato. Non puoi eliminare tutti i modelli di traduzione: scaricane un altro prima di eliminare questo.</string>
     <string name="error_bluetooth_off">Non è possibile usare la modalità Conversazione perché il Bluetooth è disattivato, attivalo per iniziare a usare questa modalità.</string>
+    <string name="error_text_mode">È attiva solo la modalità di traduzione testuale</string>
+    <string name="error_tts_missing_lang">Lingua non supportata dal TTS</string>
+    <string name="error_translating">Errore durante la traduzione</string>
+    <string name="error_speech_recognizer">Si è verificato un errore durante il caricamento dei file dei modelli per il riconoscimento vocale, probabilmente alcuni file sono danneggiati. Prova a riavviare l\'app; se il problema persiste, premi il pulsante di correzione e verranno scaricati di nuovo solo i file danneggiati.</string>
+    <string name="error_message">Errore durante la traduzione del messaggio da %1$s. Controlla se il modello selezionato supporta questa lingua.</string>
 
+    <string name="title_languages_quality">Lingue supportate dalla modalità Qualità</string>
+    <string name="title_languages_versatility">Lingue supportate dalla modalità Versatilità</string>
+    <string name="title_languages_tatoeba">Lingue supportate dalla modalità Tatoeba</string>
+    <string name="title_languages_dicts">Lingue supportate dai dizionari di traduzione</string>
     <string name="title_image_selector">immagine del profilo</string>
-
     <string name="home_walkietalkie_mode">Modalità WalkieTalkie</string>
     <string name="home_conversation_mode">Modalità Conversazione</string>
     <string name="title_fragment_conversation">Conversazione</string>
@@ -196,7 +213,7 @@
     <string name="description_conversation">La modalità Conversazione è la funzionalità principale di RTranslator, permette di tradurre una conversazione tra più persone in tempo reale, per un\' esperienza migliore si consiglia di collegare delle cuffie bluetooth al telefono, inoltre l\' applicazione continuerà a funzionare anche in background e con il telefono in standby (alcuni telefoni però potrebbero avere problemi di prestazioni quando l\'app gira in background)</string>
     <string name="description_walkie_talkie">La modalità WalkieTalkie è la funzionalità secondaria di RTranslator, non permette una traduzione in tempo reale ma è pensata per funzionare con un solo telefono,
         rileva e traduce automaticamente un discorso in una lingua nell\' altra, inoltre l\' applicazione continuerà a funzionare anche in background e con il telefono in standby</string>
-    <string name="description_notice">RTranslator usa <a href="https://openai.com/index/whisper/">OpenAi Whisper</a> per il riconoscimento vocale e <a href="https://ai.meta.com/research/no-language-left-behind/">Meta NLLB</a> per la traduzione, questi modelli richiedono abbastanza potenza e almeno 6GB di RAM per essere eseguiti, quindi assicurati di usare uno smartphone moderno per evitare rallentamenti o crash. Per più info su RTranslator visita il progetto GitHub dell\'app <a href="https://github.com/niedev/RTranslator">qui</a></string>
+    <string name="description_notice">RTranslator usa <a href="https://openai.com/index/whisper/">Whisper di OpenAI</a> per il riconoscimento vocale. Per la traduzione puoi scegliere tra <a href="https://hy.tencent.ai/model/open-source-model/detail?id=hy-mt15-18b">HY-MT</a>, i <a href="https://mozilla.github.io/translations/">modelli di traduzione</a> di Mozilla e <a href="https://huggingface.co/google/madlad400-10b-mt">Madlad 400</a> di Google. Questi modelli richiedono molta potenza e almeno 4 GB di RAM per funzionare, quindi assicurati di usare uno smartphone moderno per evitare rallentamenti o crash. Per maggiori informazioni su RTranslator visita il progetto GitHub dell\'app <a href="https://github.com/niedev/RTranslator">qui</a>.</string>
     <string name="description_download">Download di %1$s in corso</string>
     <string name="description_transfer">Trasferimento di %1$s nella memoria interna</string>
     <string name="description_unzip">Decompressione di %1$s</string>
@@ -221,7 +238,6 @@
 
     <string name="preference_title_mic_sensitivity">Sensibilità microfono</string>
     <string name="preference_title_languages_quality">Supporto lingue a bassa qualità</string>
-    <string name="preference_title_support_tts_quality">Supporto lingue con tts a bassa qualità</string>
     <string name="preference_title_language">Lingua personale</string>
     <string name="preference_title_tts">Sintetizzatore vocale</string>
     <string name="preference_title_speech_timeout">Timeout fine voce</string>
@@ -233,7 +249,6 @@
     <string name="preference_description_languages_quality">Permette di supportare anche le lingue che hanno una bassa qualità di traduzione o del riconoscimento vocale</string>
     <string name="preference_title_show_original_transcription">Mostra le trascrizioni originali oltre la traduzione</string>
     <string name="preference_description_show_original_transcription_msg_preference">Consente di mostrare la trascrizione originale oltre la traduzione del messaggio.</string>
-    <string name="preference_description_support_tts_quality">Permette di supportare anche le lingue che hanno una bassa qualità del sintetizzatore vocale</string>
     <string name="preference_description_tts">Impostazioni di sistema del tts, un eventuale cambio del motore predefinito sarà applicato solo dopo il riavvio dell\'app</string>
     <string name="preference_description_speech_timeout">Seleziona il tempo che deve trascorrere dopo aver smesso di parlare per inviare il testo trascritto</string>
     <string name="preference_description_prev_voice_duration">Seleziona la durata della registrazione precedente a quando si inizia a parlare che verrà inclusa nel riconoscimento vocale</string>
@@ -244,4 +259,69 @@
     <string name="conversation_mode_running" >La modalità conversazione è in esecuzione...</string>
     <string name="walkietalkie_mode" >Modalità WalkieTalkie</string>
     <string name="walkietalkie_mode_running" >La modalità WalkieTalkie è in esecuzione...</string>
+
+    <string name="acf">Creolo francese di Santa Lucia</string>
+    <string name="akb">Batak angkola</string>
+    <string name="bim">Bimoba</string>
+    <string name="bru">Bru orientale</string>
+    <string name="bts">Batak simalungun</string>
+    <string name="btx">Batak karo</string>
+    <string name="bzj">Creolo inglese del Belize</string>
+    <string name="cab">Garifuna</string>
+    <string name="cac">Chuj</string>
+    <string name="cbk">Chavacano</string>
+    <string name="cce">Chopi</string>
+    <string name="cfm">Chin falam</string>
+    <string name="cnh">Chin hakha</string>
+    <string name="djk">Creolo dei Maroon orientali</string>
+    <string name="dln">Darlong</string>
+    <string name="dov">Dombe</string>
+    <string name="dwr">Dawro</string>
+    <string name="ffm">Fulfulde del Maasina</string>
+    <string name="fuv">Fulfulde nigeriano</string>
+    <string name="gbm">Garhwali</string>
+    <string name="gub">Guajajára</string>
+    <string name="gui">Guaraní boliviano orientale</string>
+    <string name="gvl">Gulay</string>
+    <string name="gym">Ngäbere</string>
+    <string name="hne">Chhattisgarhi</string>
+    <string name="hvn">Sabu</string>
+    <string name="iso">Isoko</string>
+    <string name="jac">Popti’ (jacalteco)</string>
+    <string name="jvn">Giavanese caraibico</string>
+    <string name="knj">Kanjobal occidentale</string>
+    <string name="mbt">Manobo matigsalug</string>
+    <string name="meo">Malese del Kedah</string>
+    <string name="meu">Motu</string>
+    <string name="mkn">Malese di Kupang</string>
+    <string name="msb">Masbatenyo</string>
+    <string name="msi">Malese del Sabah</string>
+    <string name="ngu">Nahuatl del Guerrero</string>
+    <string name="nhe">Nahuatl della Huasteca orientale</string>
+    <string name="nij">Ngaju</string>
+    <string name="nnb">Nande</string>
+    <string name="nzi">Nzima</string>
+    <string name="pck">Chin paite</string>
+    <string name="qub">Quechua di Huallaga, Huánuco</string>
+    <string name="quh">Quechua boliviano meridionale</string>
+    <string name="qup">Quechua del Pastaza meridionale</string>
+    <string name="qvi">Quichua degli altopiani di Imbabura</string>
+    <string name="quy">Quechua di Ayacucho</string>
+    <string name="qxr">Quichua degli altopiani di Cañar</string>
+    <string name="rcf">Creolo francese della Riunione</string>
+    <string name="rmc">Romaní dei Carpazi</string>
+    <string name="rwo">Rawa</string>
+    <string name="sda">Toraja-sa’dan</string>
+    <string name="skr">Saraiki</string>
+    <string name="smt">Simte</string>
+    <string name="srm">Saramaccano</string>
+    <string name="taq">Tamasheq</string>
+    <string name="tdx">Malgascio tandroy-mahafaly</string>
+    <string name="tks">Takestani</string>
+    <string name="tzj">Tz’utujil</string>
+    <string name="tzo">Tzotzil</string>
+    <string name="yua">Maya yucateco</string>
+    <string name="zne">Zande</string>
+    <string name="ber">Lingue berbere</string>
+    <string name="noa">Woun Meu</string>
 </resources>

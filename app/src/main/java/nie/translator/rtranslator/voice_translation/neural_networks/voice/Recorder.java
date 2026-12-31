@@ -66,9 +66,9 @@ public class Recorder {
     public static final int[] SAMPLE_RATE_CANDIDATES = new int[]{16000};
     private static final int CHANNEL = AudioFormat.CHANNEL_IN_MONO;
     private static int ENCODING;
-    private static int VAD_FRAME_SIZE = 512;
-    public static final int MAX_AMPLITUDE_THRESHOLD = 15000;
-    public static final int DEFAULT_AMPLITUDE_THRESHOLD = 1500; //old: 2000
+    private static final int VAD_FRAME_SIZE = 512;
+    public static final int MAX_AMPLITUDE_THRESHOLD = 10000;
+    public static final int DEFAULT_AMPLITUDE_THRESHOLD = 800; //old: 2000
     public static final int MIN_AMPLITUDE_THRESHOLD = 400;
     public static final int MAX_SPEECH_TIMEOUT_MILLIS = 5000;
     public static final int DEFAULT_SPEECH_TIMEOUT_MILLIS = 1300; //original: 2000
@@ -455,7 +455,7 @@ public class Recorder {
                 continue;
             }
             this.sampleRate = sampleRate;
-            AudioRecord audioRecord = new AudioRecord(MediaRecorder.AudioSource.MIC, sampleRate, CHANNEL, ENCODING, minSizeInBytes);   //the option MIC produce better results than the option VOICE_RECOGNITION
+            AudioRecord audioRecord = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, sampleRate, CHANNEL, ENCODING, minSizeInBytes);   //the option MIC produce better results than the option VOICE_RECOGNITION
             //audioRecord.setPreferredDevice()
             if (audioRecord.getState() == AudioRecord.STATE_INITIALIZED) {
                 int minReadSize = (minSizeInBytes/4)*2;
@@ -798,7 +798,7 @@ public class Recorder {
             }
 
             //Log.d("volume", "volume capped: " + average);
-            Log.d("volume", "volume: " + average);
+            //Log.d("volume", "volume: " + average);
 
             mCallback.onVolumeLevel(average);
         }

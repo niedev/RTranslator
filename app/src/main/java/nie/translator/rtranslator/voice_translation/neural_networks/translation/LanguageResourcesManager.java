@@ -24,8 +24,6 @@ import nie.translator.rtranslator.databases.tatoeba.LinksData;
 import nie.translator.rtranslator.databases.tatoeba.TatoebaDbWrapper;
 import nie.translator.rtranslator.tools.CustomLocale;
 
-//todo: gestire la concorrenza (qui o in translator, dipende dall'esecuzione di mozilla e della ricerca in tatoeba)
-
 /**
  * This class will manage the resources for the languages used in each rtranslatorMode (TEXT_TRANSLATION_MODE || WALKIE_TALKIE_MODE || CONVERSATION_MODE),
  * normally, each mode has a srcLang and tgtLang associated with it (except CONVERSATION_MODE, which has a different structure), the language resources of each mode are:
@@ -70,6 +68,7 @@ public class LanguageResourcesManager {
             CustomLocale secondLanguage
     ) throws Exception {
 
+        long time = System.currentTimeMillis();
         this.global = global;
         String basePath;
         if(Global.USE_EXTERNAL_MEMORY_FOR_RESOURCES){
@@ -82,8 +81,12 @@ public class LanguageResourcesManager {
         tatoebaDb = new TatoebaDbWrapper(tatoebaDbPath);
         BergamotTranslator.initializeService();
         DictionaryTranslator.initializeService(translationDictionariesDbPath);
-        //we load the deu translation dictionary (to and from English) because it will be used for the LID for the English language (I chose to use the deu dict because it is by far the biggest)
-        DictionaryTranslator.loadDictionary(new CustomLocale("deu"));
+        Log.d("perf_lang_res", "Initializing lang res manager in "+(System.currentTimeMillis()-time)+" ms");
+        // we load the deu translation dictionary (to and from English) because it will be used for the LID for the English language (I chose to use the deu dict because it is by far the biggest)
+        time = System.currentTimeMillis();
+        DictionaryTranslator.loadDictionary(global, new CustomLocale(global, "deu"));
+        Log.d("perf_lang_res", "Loaded eng dict for LID in "+(System.currentTimeMillis()-time)+" ms");
+        // load the resources
         setStatus(useMozillaForTranslation, useMozillaForVoiceTranslation, useTatoeba, useTranslationDictionaries,
                 firstTextLanguage, secondTextLanguage, firstLanguage, secondLanguage, null);
     }
@@ -135,10 +138,12 @@ public class LanguageResourcesManager {
 
         // initial load (if called by the constructor), or change of resources / load due to the new languages and parameters
         setLanguageResources(firstTextLanguage, secondTextLanguage, Global.RTranslatorMode.TEXT_TRANSLATION_MODE);
-        setLanguageResources(firstLanguage, secondLanguage, Global.RTranslatorMode.WALKIE_TALKIE_MODE);
-        if(isTgtLangResourcesForConversationLoaded() && language != null){
-            // if language was already loaded for conversation mode we update it, if not, we do not load it (it will be loaded later from the external)
-            setTgtLangResourcesForConversation(language);
+        if(!Global.ONLY_TEXT_TRANSLATION_MODE) {
+            setLanguageResources(firstLanguage, secondLanguage, Global.RTranslatorMode.WALKIE_TALKIE_MODE);
+            if (isTgtLangResourcesForConversationLoaded() && language != null) {
+                // if language was already loaded for conversation mode we update it, if not, we do not load it (it will be loaded later from the external)
+                setTgtLangResourcesForConversation(language);
+            }
         }
         // After the initial unload of the unused resource types, we need to load the resource types that where previously not loaded.
         // The resources of TEXT_TRANSLATION_MODE and WALKIE_TALKIE_MODE are loaded / updated via the setLanguageResources
@@ -189,18 +194,19 @@ public class LanguageResourcesManager {
                 // cannot use this method for conversation mode
                 return;
         }
+        if(currentModeResources == null || currentModeResources.length < 2) return;
         //we unload the resources of these languages of this mode that will no longer be used by this mode or the others
         for (CustomLocale resource : currentModeResources) {
             if (resource != null && !resource.equals(srcLang) && !resource.equals(tgtLang) && !languageResourcesIndicator.isResourceContainedInOtherModes(resource, rtranslatorMode)) {
                 BergamotTranslator.unloadModelFromCache(resource);
-                DictionaryTranslator.unloadDictionary(resource);
+                DictionaryTranslator.unloadDictionary(global, resource);
             }
         }
         if (currentModeResources[0] != null &&
                 currentModeResources[1] != null &&
                 !(currentModeResources[0].equals(srcLang) && currentModeResources[1].equals(tgtLang)) &&
                 !languageResourcesIndicator.isResourcePairContainedInOtherModes(currentModeResources[0], currentModeResources[1], rtranslatorMode)) {
-            tatoebaLinks.remove(currentModeResources[0].getISO3Language() + "-" + currentModeResources[1].getISO3Language());
+            tatoebaLinks.remove(currentModeResources[0].getCode() + "-" + currentModeResources[1].getCode());
         }
         //we load all the resources of the new languages that are not already loaded
         performLoadLanguageResources(srcLang, tgtLang, rtranslatorMode);
@@ -240,14 +246,14 @@ public class LanguageResourcesManager {
         if(resource != null && !resource.equals(tgtLang)){
             if(!languageResourcesIndicator.isResourceContainedInOtherModes(resource, Global.RTranslatorMode.CONVERSATION_MODE)){
                 BergamotTranslator.unloadModelFromCache(resource);
-                DictionaryTranslator.unloadDictionary(resource);
+                DictionaryTranslator.unloadDictionary(global, resource);
             }
         }
         for(CustomLocale srcResource: languageResourcesIndicator.conversationSrcResources.values()) {
             if (resource != null &&
                     !(resource.equals(tgtLang)) &&
                     !languageResourcesIndicator.isResourcePairContainedInOtherModes(srcResource, resource, Global.RTranslatorMode.CONVERSATION_MODE)) {
-                tatoebaLinks.remove(srcResource.getISO3Language() + "-" + resource.getISO3Language());
+                tatoebaLinks.remove(srcResource.getCode() + "-" + resource.getCode());
             }
         }
         //we load the new resources if are is not already loaded
@@ -291,7 +297,7 @@ public class LanguageResourcesManager {
         if(resource != null && !resource.equals(srcLang)){
             if(!languageResourcesIndicator.isSrcResourceContainedInOtherPeers(resource, peer) && !languageResourcesIndicator.isResourceContainedInOtherModes(resource, Global.RTranslatorMode.CONVERSATION_MODE)){
                 BergamotTranslator.unloadModelFromCache(resource);
-                DictionaryTranslator.unloadDictionary(resource);
+                DictionaryTranslator.unloadDictionary(global, resource);
             }
         }
         if (resource != null &&
@@ -299,7 +305,7 @@ public class LanguageResourcesManager {
                 !languageResourcesIndicator.isResourcePairContainedInOtherPeers(srcLang, tgtLang, peer) &&
                 !languageResourcesIndicator.isResourcePairContainedInOtherModes(resource, tgtLang, Global.RTranslatorMode.CONVERSATION_MODE
                 )) {
-            tatoebaLinks.remove(resource.getISO3Language() + "-" + tgtLang.getISO3Language());
+            tatoebaLinks.remove(resource.getCode() + "-" + tgtLang.getCode());
         }
         //we load all the resources of the new languages that are not already loaded
         performLoadLanguageResources(srcLang, tgtLang, Global.RTranslatorMode.CONVERSATION_MODE);
@@ -336,13 +342,13 @@ public class LanguageResourcesManager {
         if(resource != null){
             if(!languageResourcesIndicator.isSrcResourceContainedInOtherPeers(resource, peer) && !languageResourcesIndicator.isResourceContainedInOtherModes(resource, Global.RTranslatorMode.CONVERSATION_MODE)){
                 BergamotTranslator.unloadModelFromCache(resource);
-                DictionaryTranslator.unloadDictionary(resource);
+                DictionaryTranslator.unloadDictionary(global, resource);
             }
         }
         if (resource != null &&
                 !(resource.equals(tgtLang)) &&
                 !languageResourcesIndicator.isResourcePairContainedInOtherModes(resource, tgtLang, Global.RTranslatorMode.CONVERSATION_MODE)) {
-            tatoebaLinks.remove(resource.getISO3Language() + "-" + tgtLang.getISO3Language());
+            tatoebaLinks.remove(resource.getCode() + "-" + tgtLang.getCode());
         }
         //we update the indicator to reflect the new models status
         conversationSrcResources.remove(peer.getUniqueName());
@@ -362,20 +368,20 @@ public class LanguageResourcesManager {
         for(CustomLocale srcResource : conversationSrcResources.values()){
             if(srcResource != null && !languageResourcesIndicator.isResourceContainedInOtherModes(srcResource, Global.RTranslatorMode.CONVERSATION_MODE)){
                 BergamotTranslator.unloadModelFromCache(srcResource);
-                DictionaryTranslator.unloadDictionary(srcResource);
+                DictionaryTranslator.unloadDictionary(global, srcResource);
             }
         }
         for(CustomLocale srcResource: languageResourcesIndicator.conversationSrcResources.values()) {
             if (srcResource != null &&
                     !languageResourcesIndicator.isResourcePairContainedInOtherModes(srcResource, tgtLang, Global.RTranslatorMode.CONVERSATION_MODE)) {
-                tatoebaLinks.remove(srcResource.getISO3Language() + "-" + tgtLang.getISO3Language());
+                tatoebaLinks.remove(srcResource.getCode() + "-" + tgtLang.getCode());
             }
         }
         // unload of the mozilla models of conversationTgtResource (all tatoeba resources have already been removed in the loop above)
         CustomLocale resource = languageResourcesIndicator.conversationTgtResource;
         if(resource != null && !languageResourcesIndicator.isResourceContainedInOtherModes(resource, Global.RTranslatorMode.CONVERSATION_MODE)){
             BergamotTranslator.unloadModelFromCache(resource);
-            DictionaryTranslator.unloadDictionary(resource);
+            DictionaryTranslator.unloadDictionary(global, resource);
         }
         //we update the indicator to reflect the new models status
         languageResourcesIndicator.conversationTgtResource = null;
@@ -407,9 +413,22 @@ public class LanguageResourcesManager {
         return tatoebaDb;
     }
 
-    public String detectLanguageWithLingua(String text){
+    public String detectLanguageWithLingua(String text, CustomLocale[] languages){
         if (linguaLanguageDetector == null || text == null || text.trim().isEmpty()) {
             return "und";
+        }else{
+            int supportedLanguagesCount = 0;
+            for(Language languageLingua : linguaLanguageDetector.getLanguages$lingua()){
+                for(CustomLocale language: languages){
+                    if(language.getCode().equalsIgnoreCase(languageLingua.getIsoCode639_3().toString())){
+                        supportedLanguagesCount++;
+                    }
+                }
+            }
+            if(supportedLanguagesCount < 2){
+                Log.e("lingua_lid", "Lingua skipped, too few supported languages");
+                return "und";
+            }
         }
 
         try {
@@ -467,7 +486,7 @@ public class LanguageResourcesManager {
     private void loadTranslationDictionariesResourcesForPeers(){
         if(!languageResourcesIndicator.isResourceTypeLoaded(LanguageResourcesIndicator.ResourceType.TRANSLATION_DICTIONARY)) {
             for (CustomLocale resource : languageResourcesIndicator.getUniqueSrcConversationResources()) {
-                DictionaryTranslator.loadDictionary(resource);
+                DictionaryTranslator.loadDictionary(global, resource);
             }
             languageResourcesIndicator.setResourceTypeLoadStatus(LanguageResourcesIndicator.ResourceType.TRANSLATION_DICTIONARY, true);
         }
@@ -499,47 +518,55 @@ public class LanguageResourcesManager {
                 }
             }
             if(!found){
-                DictionaryTranslator.unloadDictionary(resource);
+                DictionaryTranslator.unloadDictionary(global, resource);
             }
         }
         languageResourcesIndicator.setResourceTypeLoadStatus(LanguageResourcesIndicator.ResourceType.TRANSLATION_DICTIONARY, false);
     }
 
     private void performLoadLanguageResources(@NonNull CustomLocale srcLang, @NonNull CustomLocale tgtLang, Global.RTranslatorMode rtranslatorMode) throws Exception {
-        Log.d("language_resources", "Language loaded: "+srcLang.getLanguage());
+        Log.d("lang_res", "Language pair loaded: "+srcLang.getCode() +" - "+tgtLang.getCode());
+        long initTime = System.currentTimeMillis();
         long time = System.currentTimeMillis();
         if(isMozillaEnabled(rtranslatorMode)){
-            if (!srcLang.getLanguage().equals("en")) {
+            if (!srcLang.getCode().equals("eng")) {
                 BergamotTranslator.loadModelIntoCache(global, srcLang);
             }
-            if (!tgtLang.getLanguage().equals("en")) {
+            if (!tgtLang.getCode().equals("eng")) {
                 BergamotTranslator.loadModelIntoCache(global, tgtLang);
             }
+            Log.d("perf_lang_res", "Mozilla loading for "+srcLang.getCode() +" - "+tgtLang.getCode() +" in "+(System.currentTimeMillis()-time)+" ms");
         }
         if(useTranslationDictionaries || rtranslatorMode == Global.RTranslatorMode.WALKIE_TALKIE_MODE){  // WalkieTalkie mode must always have dicts loaded for LID
-            if (!srcLang.getISO3Language().equals("eng")) {
-                DictionaryTranslator.loadDictionary(srcLang);
+            time = System.currentTimeMillis();
+            if (!srcLang.getCode().equals("eng")) {
+                DictionaryTranslator.loadDictionary(global, srcLang);
             }
-            if (!tgtLang.getISO3Language().equals("eng")) {
-                DictionaryTranslator.loadDictionary(tgtLang);
+            if (!tgtLang.getCode().equals("eng")) {
+                DictionaryTranslator.loadDictionary(global, tgtLang);
             }
+            Log.d("perf_lang_res", "Dicts loading for "+srcLang.getCode() +" - "+tgtLang.getCode() +" in "+(System.currentTimeMillis()-time)+" ms");
         }
         if(useTatoeba){
-            String langPairCode = srcLang.getISO3Language() + "-" + tgtLang.getISO3Language();
+            time = System.currentTimeMillis();
+            String langPairCode = srcLang.getCode() + "-" + tgtLang.getCode();
             if(!tatoebaLinks.containsKey(langPairCode)){
-                LinksData.DataMap links = tatoebaDb.getLinkData(srcLang.getISO3Language(), tgtLang.getISO3Language());
+                LinksData.DataMap links = tatoebaDb.getLinkData(srcLang.getCode(), tgtLang.getCode());
                 tatoebaLinks.put(
                         langPairCode,
                         links
                 );
             }
+            Log.d("perf_lang_res", "Tatoeba loading for "+srcLang.getCode() +" - "+tgtLang.getCode() +" in "+(System.currentTimeMillis()-time)+" ms");
         }
         //load of lingua resources for language detection in walkieTalkie mode
         if(rtranslatorMode == Global.RTranslatorMode.WALKIE_TALKIE_MODE) {
+            time = System.currentTimeMillis();
             if(linguaLanguageDetector != null) linguaLanguageDetector.unloadLanguageModels();
             linguaLanguageDetector = buildDetectorFromLocales(new CustomLocale[]{srcLang, tgtLang});
+            Log.d("perf_lang_res", "Lingua LID loading for "+srcLang.getCode() +" - "+tgtLang.getCode() +" in "+(System.currentTimeMillis()-time)+" ms");
         }
-        Log.d("performance_resources", "Resources loaded in: "+(System.currentTimeMillis()-time));
+        Log.d("perf_lang_res", "Resources loaded in: "+(System.currentTimeMillis()-initTime));
     }
 
     private static LanguageDetector buildDetectorFromLocales(CustomLocale[] locales) {
@@ -549,7 +576,7 @@ public class LanguageResourcesManager {
         for (CustomLocale locale : locales) {
             try {
                 // Explicitly fetching the 3-letter ISO code string
-                String upperCaseLanguage = locale.getISO3Language().toUpperCase(Locale.ROOT);
+                String upperCaseLanguage = locale.getCode().toUpperCase(Locale.ROOT);
                 IsoCode639_3 code = IsoCode639_3.valueOf(upperCaseLanguage);
 
                 // Prevent duplicate entries in our config list

@@ -13,6 +13,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
@@ -23,6 +24,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
@@ -35,14 +37,18 @@ import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.LoadingActivity;
 import nie.translator.rtranslator.R;
 import nie.translator.rtranslator.access.AccessActivity;
+import nie.translator.rtranslator.databases.tatoeba.TatoebaDbWrapper;
 import nie.translator.rtranslator.downloader.DownloadGroupInfo;
 import nie.translator.rtranslator.downloader.DownloadInfo;
 import nie.translator.rtranslator.downloader.DownloadManager;
+import nie.translator.rtranslator.tools.CustomLocale;
 import nie.translator.rtranslator.tools.DownloaderTools;
 import nie.translator.rtranslator.tools.ErrorCodes;
 import nie.translator.rtranslator.tools.Tools;
+import nie.translator.rtranslator.tools.gui.GuiTools;
 import nie.translator.rtranslator.tools.gui.ResourceManagerView;
 import nie.translator.rtranslator.tools.gui.SegmentProgressBar;
+import nie.translator.rtranslator.voice_translation.neural_networks.translation.DictionaryTranslator;
 import nie.translator.rtranslator.voice_translation.neural_networks.translation.Translator;
 import worker8.com.github.radiogroupplus.RadioGroupPlus;
 
@@ -54,13 +60,13 @@ public class ModelManagerFragment extends Fragment {
         TATOEBA,
         TRANSLATION_DICT
     }
-    private static int WHISPER_RAM_CONSUMPTION_MB = 900;
-    private static int WHISPER_RAM_CONSUMPTION_REDUCED_MB = 500;
-    private static int MOZILLA_RAM_CONSUMPTION_MB = 100;  //todo: measure it better
-    private static int HY_RAM_CONSUMPTION_MB = 1900;
-    private static int MADLAD_RAM_CONSUMPTION_MB = 1800;
-    private static int TATOEBA_RAM_CONSUMPTION_MB = 5;    //todo: measure it better
-    private static int DICT_RAM_CONSUMPTION_MB = 140;
+    private final static int WHISPER_RAM_CONSUMPTION_MB = 900;
+    private final static int WHISPER_RAM_CONSUMPTION_REDUCED_MB = 500;
+    private final static int MOZILLA_RAM_CONSUMPTION_MB = 580;
+    private final static int HY_RAM_CONSUMPTION_MB = 1900;
+    private final static int MADLAD_RAM_CONSUMPTION_MB = 1800;
+    private final static int TATOEBA_RAM_CONSUMPTION_MB = 280;
+    private final static int DICT_RAM_CONSUMPTION_MB = 160;
     private Activity activity;
     private Global global;
     private DownloadManager downloadManager;
@@ -71,13 +77,18 @@ public class ModelManagerFragment extends Fragment {
     private RadioButton radioMozilla;
     private RadioButton radioHy;
     private RadioButton radioMadlad;
+    private View mozillaManagerView;
     private ResourceManagerView hyManagerView;
     private ResourceManagerView madladManagerView;
     private ResourceManagerView tatoebaManagerView;
+    private ConstraintLayout mozillaForVoiceContainer;
+    //private ConstraintLayout whisperReducedRamContainer;
+    private View dictionariesManagerView;
+    private ImageView dictionariesInfoIcon;
     private Button applyButton;
     private SegmentProgressBar barRam;
     private SwitchCompat switchMozillaForVoiceModes;
-    private SwitchCompat switchWhisperReducedRam;
+    //private SwitchCompat switchWhisperReducedRam;
     private SwitchCompat switchTatoeba;
     private SwitchCompat switchTranslationDict;
     private TextView textRamUsage;
@@ -92,34 +103,45 @@ public class ModelManagerFragment extends Fragment {
     }
 
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        long time = System.currentTimeMillis();
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_models_manager, container, false);
+        View view = inflater.inflate(R.layout.fragment_models_manager, container, false);
+        Log.d("fragment_perf", "layout inflate took " + (System.currentTimeMillis() - time) + " ms");
+        return view;
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        long time = System.currentTimeMillis();
         radioGroup = view.findViewById(R.id.model_radios);
         radioMozilla = view.findViewById(R.id.radioMozilla);
         radioHy = view.findViewById(R.id.radioHY);
         radioMadlad = view.findViewById(R.id.radioMadlad);
+        mozillaManagerView = view.findViewById(R.id.modelMozilla);
         hyManagerView = view.findViewById(R.id.modelHy);
         madladManagerView = view.findViewById(R.id.modelMadlad);
         tatoebaManagerView = view.findViewById(R.id.resourceTatoeba);
+        mozillaForVoiceContainer = view.findViewById(R.id.mozillaForVoiceContainer);
+        //whisperReducedRamContainer = view.findViewById(R.id.whisperReducedRamContainer);
+        dictionariesManagerView = view.findViewById(R.id.resourceDict);
+        dictionariesInfoIcon = view.findViewById(R.id.infoIconDicts);
         applyButton = view.findViewById(R.id.buttonApply);
         barRam = view.findViewById(R.id.barRam);
         switchMozillaForVoiceModes = view.findViewById(R.id.switchMozillaForVoiceModes);
-        switchWhisperReducedRam = view.findViewById(R.id.switchWhisperReducedRam);
+        //switchWhisperReducedRam = view.findViewById(R.id.switchWhisperReducedRam);
         switchTatoeba = view.findViewById(R.id.switchTatoeba);
         switchTranslationDict = view.findViewById(R.id.switchTranslationDict);
         textRamUsage = view.findViewById(R.id.textRamUsage);
         textRamUsage2 = view.findViewById(R.id.textRamUsage2);
         arrowMozilla = view.findViewById(R.id.arrowMozilla);
+        Log.d("fragment_perf", "onViewCreated took " + (System.currentTimeMillis() - time) + " ms");
     }
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
+        long time = System.currentTimeMillis();
         activity = requireActivity();
         global = (Global) activity.getApplication();
 
@@ -136,11 +158,13 @@ public class ModelManagerFragment extends Fragment {
         downloadManagerCallback = new DownloadManager.Callback() {
             @Override
             public void onServiceConnected() {
+                long time = System.currentTimeMillis();
                 if(!guiStateRestored) {
                     ArrayList<DownloadGroupInfo> downloadsStatus = downloadManager.getDownloadsStatus();
                     // we change the GUI based on current download status
                     restoreGuiDownloadState(downloadsStatus);
                 }
+                Log.d("fragment_perf", "onServiceConnected took " + (System.currentTimeMillis() - time) + " ms");
             }
 
             @Override
@@ -175,14 +199,77 @@ public class ModelManagerFragment extends Fragment {
                 }
             }
         };
-        arrowMozilla.setOnClickListener(new View.OnClickListener() {
+        View.OnClickListener mozillaManagerOpenListener = v -> {
+            if(activity instanceof SettingsActivity) {
+                ((SettingsActivity) activity).startFragment(SettingsActivity.MOZILLA_MANAGER, null);
+            }else if(activity instanceof AccessActivity){
+                ((AccessActivity) activity).startFragment(AccessActivity.MOZILLA_MANAGER, null);
+            }
+        };
+        mozillaManagerView.setOnClickListener(mozillaManagerOpenListener);
+        hyManagerView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(activity instanceof SettingsActivity) {
-                    ((SettingsActivity) activity).startFragment(SettingsActivity.MOZILLA_MANAGER, null);
-                }else if(activity instanceof AccessActivity){
-                    ((AccessActivity) activity).startFragment(AccessActivity.MOZILLA_MANAGER, null);
-                }
+                radioGroup.check(R.id.radioHY);
+            }
+        });
+        madladManagerView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                radioGroup.check(R.id.radioMadlad);
+            }
+        });
+        mozillaForVoiceContainer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchMozillaForVoiceModes.performClick();
+            }
+        });
+        /*whisperReducedRamContainer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchWhisperReducedRam.performClick();
+            }
+        });*/
+        tatoebaManagerView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchTatoeba.performClick();
+            }
+        });
+        dictionariesManagerView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchTranslationDict.performClick();
+            }
+        });
+        arrowMozilla.setOnClickListener(mozillaManagerOpenListener);
+        hyManagerView.setInfoIconClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //show supported languages dialog
+                showLanguageDialog(Translator.HY_MT);
+            }
+        });
+        madladManagerView.setInfoIconClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //show supported languages dialog
+                showLanguageDialog(Translator.MADLAD);
+            }
+        });
+        tatoebaManagerView.setInfoIconClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //show supported languages dialog
+                showLanguageDialog(Translator.TATOEBA);
+            }
+        });
+        dictionariesInfoIcon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //show supported languages dialog
+                showLanguageDialog(Translator.DICTIONARIES);
             }
         });
         radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
@@ -201,13 +288,13 @@ public class ModelManagerFragment extends Fragment {
                 updateRamUsageTranslation();
             }
         });
-        switchWhisperReducedRam.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        /*switchWhisperReducedRam.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(@NonNull CompoundButton buttonView, boolean isChecked) {
                 //update the ram bar based on the new switch value
                 updateRamUsageSpeechRecognition();
             }
-        });
+        });*/
         switchTatoeba.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(@NonNull CompoundButton buttonView, boolean isChecked) {
@@ -230,11 +317,13 @@ public class ModelManagerFragment extends Fragment {
                 updateTextRamUsage();
             }
         });
+        Log.d("fragment_perf", "onActivityCreated took " + (System.currentTimeMillis() - time) + " ms");
     }
 
     @Override
     public void onStart() {
         super.onStart();
+        long time = System.currentTimeMillis();
         boolean serviceStarted = downloadManager.subscribeAndResumeDownload(downloadManagerCallback);
         if(!serviceStarted){
             ArrayList<DownloadGroupInfo> downloadStatus = downloadManager.getSavedDownloadStatus();
@@ -243,6 +332,7 @@ public class ModelManagerFragment extends Fragment {
             // we restore the GUI state based on the saved download state instead.
             restoreGuiDownloadState(downloadStatus);
         }
+        Log.d("fragment_perf", "onStart took " + (System.currentTimeMillis() - time) + " ms");
     }
 
     @Override
@@ -250,6 +340,41 @@ public class ModelManagerFragment extends Fragment {
         super.onStop();
         guiStateRestored = false;
         downloadManager.unsubscribe();
+    }
+
+    public void showLanguageDialog(int mode){
+        //show supported languages dialog
+        String title = "";
+        switch (mode) {
+            case Translator.HY_MT:
+                title = getString(R.string.title_languages_quality);
+                break;
+            case Translator.MADLAD:
+                title = getString(R.string.title_languages_versatility);
+                break;
+            case Translator.TATOEBA:
+                title = getString(R.string.title_languages_tatoeba);
+                break;
+            case Translator.DICTIONARIES:
+                title = getString(R.string.title_languages_dicts);
+                break;
+        }
+        ArrayList<CustomLocale> languages = null;
+        ArrayList<CustomLocale> highQualityLanguages = null;
+        CustomLocale selectedLanguage = global.getLanguage(true);;
+        if(mode == Translator.HY_MT || mode == Translator.MADLAD) {
+            languages = Translator.getSupportedLanguages(global, true, mode);
+            highQualityLanguages = Translator.getSupportedLanguages(global, false, mode);
+        } else if (mode == Translator.TATOEBA) {
+            languages = TatoebaDbWrapper.getTatoebaSupportedLanguages(global);
+            highQualityLanguages = languages;
+        } else if (mode == Translator.DICTIONARIES){
+            languages = DictionaryTranslator.getSupportedLanguages(global);
+            highQualityLanguages = languages;
+        }
+        if(languages != null && highQualityLanguages != null) {
+            GuiTools.showLanguageListDialog(activity, title, languages, highQualityLanguages, null, false, true, null);
+        }
     }
 
     public void restoreGuiPreferenceState(){
@@ -271,7 +396,7 @@ public class ModelManagerFragment extends Fragment {
         }
         // switches initialization
         switchMozillaForVoiceModes.setChecked(global.isUseMozillaForVoiceTranslation());
-        switchWhisperReducedRam.setChecked(global.isWhisperReducedRam());
+        //switchWhisperReducedRam.setChecked(global.isWhisperReducedRam());
         switchTatoeba.setChecked(global.isUseTatoeba());
         switchTranslationDict.setChecked(global.isUseTranslationDictionaries());
         if(mode == Translator.MOZILLA){  //eventual deactivation of switchMozillaForVoiceModes if Mozilla is the model selected
@@ -302,7 +427,6 @@ public class ModelManagerFragment extends Fragment {
                     if (download.equals(manager.getDownloadInfo())) {
                         ResourceManagerView.State state = ResourceManagerView.State.EMPTY;
                         int index = DownloaderTools.findFirstIncompletedDownload(download);
-                        //todo: improve detection methods of status
                         if(download.isAllDownloadCompleted()){
                             state = ResourceManagerView.State.DOWNLOADED;
                         } else if (download.getRunningDownloadIndex() == -1 && download.getCurrentProgress() <= 0) {
@@ -342,9 +466,9 @@ public class ModelManagerFragment extends Fragment {
             return true;
         }
         // check Whisper RAM reduction
-        if(global.isWhisperReducedRam() != switchWhisperReducedRam.isChecked()){
+        /*if(global.isWhisperReducedRam() != switchWhisperReducedRam.isChecked()){
             return true;
-        }
+        }*/
         // check Tatoeba
         if(global.isUseTatoeba() != switchTatoeba.isChecked()){
             return true;
@@ -388,32 +512,21 @@ public class ModelManagerFragment extends Fragment {
         applyTranslationStatus(new Translator.GeneralListener() {
             @Override
             public void onSuccess() {
-                applyWhisperRamReduction(new Translator.GeneralListener() {
+                // Before the end, we will update the languages, this is already done in the case of:
+                // - change of translation model
+                // - enabling or disabling Mozilla for voice translation modes
+                // but it is always necessary in the case of:
+                // - download and delete of Mozilla models (if Mozilla is selected as translation model or voice translation modes model)
+                // Since this is a fairly light operation and I don't want to track every change to the Mozilla models, we will execute it at every applySettings
+                global.updateLanguagesAndResources(new Translator.GeneralListener() {
                     @Override
                     public void onSuccess() {
-                        // before the end we will update the languages, this is already done in the case of:
-                        // - change of translation model
-                        // - enabling or disabling Mozilla for voice translation modes
-                        // but it is always necessary in the case of:
-                        // - download and delete of Mozilla models (if Mozilla is selected as translation model or voice translation modes model)
-                        // Since this is a fairly light operation and I don't want to track every change to the Mozilla models, we will execute it at every applySettings
-                        global.updateLanguagesAndResources(new Translator.GeneralListener() {
-                            @Override
-                            public void onSuccess() {
-                                dialog.cancel();
-                                if (activity instanceof SettingsActivity) {
-                                    ((SettingsActivity) activity).startFragment(SettingsActivity.SETTINGS_FRAGMENT, null);
-                                } else if (activity instanceof AccessActivity) {
-                                    startRTranslator();
-                                }
-                            }
-                        });
-                    }
-
-                    @Override
-                    public void onFailure(int[] reasons, long value) {
-                        int error = reasons[0];
-                        notifyApplyError(ApplySettingsStage.WHISPER_RAM_REDUCTION, error, value, editDialogLayout);
+                        dialog.cancel();
+                        if (activity instanceof SettingsActivity) {
+                            ((SettingsActivity) activity).startFragment(SettingsActivity.SETTINGS_FRAGMENT, null);
+                        } else if (activity instanceof AccessActivity) {
+                            startRTranslator();
+                        }
                     }
                 });
             }
@@ -439,7 +552,6 @@ public class ModelManagerFragment extends Fragment {
 
         switch (error) {
             case ErrorCodes.ERROR_LOADING_MODEL: {
-                //todo: manage better the error here (with an eventual fix, see loading activity management of this error for reference)
                 textView.setText(getString(R.string.error_models_loading_short));
                 break;
             }
@@ -532,17 +644,18 @@ public class ModelManagerFragment extends Fragment {
         });
     }
 
-    private void applyWhisperRamReduction(Translator.GeneralListener listener){
+    /*private void applyWhisperRamReduction(Translator.GeneralListener listener){
         global.setWhisperReducedRam(switchWhisperReducedRam.isChecked(), listener);
-    }
+    }*/
 
 
     private void updateRamUsageSpeechRecognition() {
-        if(switchWhisperReducedRam.isChecked()) {
+        /*if(switchWhisperReducedRam.isChecked()) {
             setRamUsageSpeechRecognition(WHISPER_RAM_CONSUMPTION_REDUCED_MB);
         }else{
             setRamUsageSpeechRecognition(WHISPER_RAM_CONSUMPTION_MB);
-        }
+        }*/
+        setRamUsageSpeechRecognition(WHISPER_RAM_CONSUMPTION_REDUCED_MB);
     }
 
     private void updateRamUsageTranslation(){

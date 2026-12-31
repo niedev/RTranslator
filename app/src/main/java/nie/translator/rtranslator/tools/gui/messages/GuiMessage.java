@@ -16,6 +16,7 @@
 
 package nie.translator.rtranslator.tools.gui.messages;
 
+import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -29,6 +30,7 @@ public class GuiMessage implements Parcelable {
     private long messageID = -1;
     private CustomLocale sourceLanguage;    //the language of the original transcription (message -> textToTranslate)
     private CustomLocale contentLanguage;   //the language of the message translated (message -> data)
+    private boolean error = false;
 
 
     public GuiMessage(Message message, CustomLocale sourceLanguage, CustomLocale contentLanguage, boolean isMine, boolean isFinal) {
@@ -46,6 +48,16 @@ public class GuiMessage implements Parcelable {
         this.isFinal = isFinal;
         this.sourceLanguage = sourceLanguage;
         this.contentLanguage = contentLanguage;
+    }
+
+    public GuiMessage(Message message, CustomLocale sourceLanguage, CustomLocale contentLanguage, long messageID, boolean isMine, boolean isFinal, boolean error) {
+        this.message=message;
+        this.messageID = messageID;
+        this.isMine = isMine;
+        this.isFinal = isFinal;
+        this.sourceLanguage = sourceLanguage;
+        this.contentLanguage = contentLanguage;
+        this.error = error;
     }
 
     public Message getMessage() {
@@ -98,8 +110,13 @@ public class GuiMessage implements Parcelable {
         messageID = in.readLong();
         isMine = in.readByte() != 0;
         isFinal = in.readByte() != 0;
-        sourceLanguage = in.readSerializable(CustomLocale.class.getClassLoader(), CustomLocale.class);
-        contentLanguage = in.readSerializable(CustomLocale.class.getClassLoader(), CustomLocale.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            sourceLanguage = in.readSerializable(CustomLocale.class.getClassLoader(), CustomLocale.class);
+            contentLanguage = in.readSerializable(CustomLocale.class.getClassLoader(), CustomLocale.class);
+        }else{
+            sourceLanguage = (CustomLocale) in.readSerializable();
+            contentLanguage = (CustomLocale) in.readSerializable();
+        }
     }
 
     @Override
@@ -131,5 +148,9 @@ public class GuiMessage implements Parcelable {
 
     public CustomLocale getContentLanguage() {
         return contentLanguage;
+    }
+
+    public boolean isError() {
+        return error;
     }
 }

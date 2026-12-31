@@ -69,7 +69,7 @@ public class NoticeFragment extends Fragment {
         super.onActivityCreated(savedInstanceState);
         activity = (AccessActivity) requireActivity();
         global = (Global) activity.getApplication();
-        if(global.getTotalRamSize() <= 5000) {
+        if(global.getTotalRamSize() <= 3200) {
             ramErrorText.setVisibility(View.VISIBLE);
         }
         buttonConfirm.setOnClickListener(new View.OnClickListener() {

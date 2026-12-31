@@ -19,6 +19,7 @@ import com.google.gson.reflect.TypeToken;
 
 import java.util.ArrayList;
 
+import nie.translator.rtranslator.Global;
 import nie.translator.rtranslator.R;
 import nie.translator.rtranslator.tools.DownloaderTools;
 
@@ -36,8 +37,6 @@ public class DownloaderService extends Service {
     private NotificationCompat.Builder subDownloadBuilder;
     private int lastSummaryProgress = -1;
     private long lastSummaryUpdateTime = 0;
-    private final java.util.Map<Integer, Integer> lastChildProgresses = new java.util.HashMap<>();
-    private final java.util.Map<Integer, Long> lastChildUpdateTimes = new java.util.HashMap<>();
     public static boolean running = false;
     private int nextNotificationId = 2000;  //this will be incremented and used as a unique id for every downloader in this service instance, it will be used as unique id for the notifications
 
@@ -134,10 +133,15 @@ public class DownloaderService extends Service {
                 if (downloadGroupInfos != null) {
                     for (DownloadGroupInfo groupInfo : downloadGroupInfos) {
                         if (!groupInfo.isAllDownloadCompleted()){
-                            DownloadInfo lastDownload = groupInfo.downloadsInfo[groupInfo.downloadsInfo.length-1];
-                            if(lastDownload.isAllCompleted()){
+                            boolean allSubDownloadCompleted = true;
+                            for(DownloadInfo download : groupInfo.downloadsInfo){
+                                if(!download.isAllCompleted()){
+                                    allSubDownloadCompleted = false;
+                                }
+                            }
+                            if(allSubDownloadCompleted){
                                 // here we check if a download from the preferences is not marked as all completed
-                                // but it is actually completed because the last download is completed (if there has been an error in the update of the preference during the completion of the download).
+                                // but it is actually completed because all its sub download are completed (if there has been an error in the update of the preference during the completion of the download).
                                 // In this case we simply mark it as all completed, update the preferences with the new status and move on.
                                 groupInfo.setAllDownloadCompleted(true);
                                 updateDownloadGroupInfoPreference(groupInfo);
@@ -146,7 +150,7 @@ public class DownloaderService extends Service {
                             }else{
                                 // in this case the download is paused so we add it to the downloaders but without starting it (plus we create its notification)
                                 int index;
-                                Downloader downloader = new Downloader(groupInfo, this, nextNotificationId++, downloaderCallback);
+                                Downloader downloader = new Downloader(groupInfo, (Global) getApplication(), nextNotificationId++, downloaderCallback);
                                 downloaders.add(downloader);
                                 int runningDownloadIndex = downloader.findFirstIncompletedDownload();
                                 if(runningDownloadIndex < downloader.getDownloadGroupInfo().downloadsInfo.length) {
@@ -196,7 +200,7 @@ public class DownloaderService extends Service {
     public void startDownload(DownloadGroupInfo download) {
         int index = downloaders.indexOf(download);
         if(index == -1) {
-            final Downloader newDownloader = new Downloader(download, this, nextNotificationId++, downloaderCallback);
+            final Downloader newDownloader = new Downloader(download, (Global) getApplication(), nextNotificationId++, downloaderCallback);
             downloaders.add(newDownloader);
             index = downloaders.size()-1;
             addDownloadGroupInfoPreference(download);
@@ -251,7 +255,7 @@ public class DownloaderService extends Service {
     }
 
     private void updateDownloadGroupInfoPreference(DownloadGroupInfo downloadGroup){
-        DownloaderTools.updateDownloadGroupInfoPreference(this, downloadGroup);
+        new Thread(() -> DownloaderTools.updateDownloadGroupInfoPreference(DownloaderService.this, downloadGroup)).start();
     }
 
     private void addDownloadGroupInfoPreference(DownloadGroupInfo downloadGroup){
@@ -268,19 +272,6 @@ public class DownloaderService extends Service {
         if(index != -1) safeId = downloaders.get(index).getId();
 
         if(safeId != -1) {
-            long currentTime = System.currentTimeMillis();
-            Integer lastProg = lastChildProgresses.get(safeId);
-            Long lastTime = lastChildUpdateTimes.get(safeId);
-
-            // Only update if progress percentage changed OR 500ms has passed (if paused is false)
-            if (!paused && lastProg != null && lastProg == progress) return;
-            if (!paused && lastTime != null && (currentTime - lastTime < 500) && progress < 100)
-                return;
-
-            // Save new states
-            lastChildProgresses.put(safeId, progress);
-            lastChildUpdateTimes.put(safeId, currentTime);
-
             String sortKey = String.format(java.util.Locale.US, "%04d", safeId);
             String contentText = progress + "%";
             if (unzipping) {

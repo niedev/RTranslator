@@ -19,7 +19,6 @@ package nie.translator.rtranslator;
 import static nie.translator.rtranslator.tools.DownloaderTools.checkMozillaModelsPresence;
 
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -27,7 +26,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.splashscreen.SplashScreen;
 
 import java.io.File;
@@ -38,12 +36,10 @@ import nie.translator.rtranslator.downloader.DownloadGroupInfo;
 import nie.translator.rtranslator.downloader.DownloadInfo;
 import nie.translator.rtranslator.downloader.DownloadManager;
 import nie.translator.rtranslator.settings.SettingsActivity;
-import nie.translator.rtranslator.tools.CustomLocale;
 import nie.translator.rtranslator.tools.DownloaderTools;
-import nie.translator.rtranslator.tools.ErrorCodes;
+import nie.translator.rtranslator.tools.FileTools;
 import nie.translator.rtranslator.tools.ImageActivity;
 import nie.translator.rtranslator.voice_translation.VoiceTranslationActivity;
-import nie.translator.rtranslator.voice_translation.neural_networks.NeuralNetworkApi;
 import nie.translator.rtranslator.voice_translation.neural_networks.translation.Translator;
 
 
@@ -102,14 +98,32 @@ public class LoadingActivity extends GeneralActivity {
         global = (Global) getApplication();
         if (isFirstStart()) {
             startAccessActivity();
-        } else if (global.getTranslator() != null && (Global.ONLY_TEXT_TRANSLATION_MODE || global.getSpeechRecognizer() != null)) {
+        } else if(global.isUnhandledAppCrashOnLastRun()){
+            global.resetUnhandledAppCrashOnLastRun();
+            // We start the access activity, that will start with the model manager fragment.
+            // We don't use startSettingsActivityWithModelManager(), because in this way, after the apply, this LoadingActivity
+            // will be opened (instead of the main page of the settings activity), and the models will be loaded before starting the main app
+            // (like in the first configuration of the app).
+            startAccessActivity();
+        } else if (global.isTranslatorInitializing() || global.isTranslatorInitialized()) {
             if(checkIfResourcesPreferencesRespectDownloads()) {
+                // Initialize the recognizer if only the translator has been initialized.
+                if (global.isTranslatorInitialized()
+                        && !Global.ONLY_TEXT_TRANSLATION_MODE
+                        && global.getSpeechRecognizer() == null
+                        && !global.isSpeechRecognizerInitializing()
+                        && global.getSpeechRecognizerError() == null) {
+                    global.initializeSpeechRecognizer(null);
+                }
+
                 startVoiceTranslationActivity();
             }else{
+                // We get here if the user has deleted some resources that were previously selected in the preferences,
+                // and then he exited the app and re-open it by clicking the app icon.
                 startSettingsActivityWithModelManager();
             }
         } else {
-            initializeApp(false);
+            initializeApp();
         }
     }
 
@@ -120,92 +134,131 @@ public class LoadingActivity extends GeneralActivity {
     }
 
     private boolean isFirstStart(){
-        if(!global.isFirstStart()){  //if first start == false, we check if it's the first start after an update from the version 2.0
-            // we check if there are some nllb files, if so we delete those and set foundNllb = true (this confirms that it's the first start after an update from the version 2.0)
-            boolean foundNllb = false;
+        if(!global.isFirstStart()){  //if first start == false, we check if it's the first start after an update from the version 2.0 or previous 3.0 beta versions
+            // we check if there are some NLLB files or if some of the initial downloads are missing and the downloadsStatus preference is not initialized,
+            // in that case we are updating from the 2.0 version, so we set fromVersion2 = true (this confirms that it's the first start after an update from the version 2.0).
+            // This check can be useful even for other errors that could lead to deleted models files
+            boolean fromVersion2 = false;
             DownloadGroupInfo nllbDownloadInfo = global.getNllbDownloadInfo();
             for(DownloadInfo download : nllbDownloadInfo.downloadsInfo){
                 File file = new File(download.getDestinationCompletePath());
                 if(file.exists()){
-                    if(file.delete()) {
-                        foundNllb = true;
-                    }
+                    fromVersion2 = true;
                 }
             }
-            // if foundNllb == true we add the initial download status to the saved download status in the preferences and then we set first start to true and return true,
-            // so the access activity will be started with the fragment started that will depend on the missing data.
-            if(foundNllb){
-                DownloadGroupInfo initialDownloadInfo = global.getInitialDownloadInfo();
-                int firsIncompleteDownload = -1;
-                if(!DownloadManager.getSavedDownloadStatus(this).contains(initialDownloadInfo)) {
-                    for (int i = 0; i < initialDownloadInfo.downloadsInfo.length; i++) {
-                        DownloadInfo download = initialDownloadInfo.downloadsInfo[i];
+            if(!fromVersion2){
+                SharedPreferences sharedPreferences = getSharedPreferences("default", Context.MODE_PRIVATE);
+                String downloadsStatusString = sharedPreferences.getString("downloadsStatus", "");
+                if(downloadsStatusString.isEmpty()) {
+                    DownloadGroupInfo initialDownloadInfo = global.getInitialDownloadInfo();
+                    for (DownloadInfo download : initialDownloadInfo.downloadsInfo) {
                         File file = new File(download.getDestinationCompletePath());
-                        if (file.exists()) {
-                            download.setDownloadCompleted(true);
-                            if(download.shouldUnzip()) download.setUnzipped(true);
-                            if(download.shouldTestIntegrity()) download.setIntegrityTested(true);
-                        }else if(firsIncompleteDownload == -1){
-                            firsIncompleteDownload = i;
+                        if (!file.exists()) {
+                            fromVersion2 = true;
                         }
                     }
                 }
-                initialDownloadInfo.setRunningDownloadIndex(firsIncompleteDownload);
-                DownloaderTools.addDownloadGroupInfoPreference(this, initialDownloadInfo);
+            }
+            // if fromVersion2 == true we delete all the files in the internal and external app storage, and then we set first start to true and return true,
+            // so the access activity will be started and the new files and models can be downloaded.
+            if(fromVersion2){
+                FileTools.clearDir(getFilesDir());
+                FileTools.clearDir(getExternalFilesDir(null));
                 global.setFirstStart(true);
                 return true;
             }else{
-                return false;
+                /*
+                * We check if there are old versions of the Whisper, Madlad or HyMt models from old beta versions of the 3.0 RTranslator
+                * (in case this is the first start after an update from one of these versions), if there are, we delete these resources
+                * and update the download status accordingly, plus we set first start to true and return true,
+                * so the access activity will be started and the new files and models can be downloaded.
+                */
+                ArrayList<DownloadGroupInfo> downloads = DownloadManager.getSavedDownloadStatus(this);
+                for(DownloadGroupInfo downloadGroup: downloads){
+                    // Whisper
+                    if(downloadGroup.equals(global.getOldInitialDownloadInfo())){
+                        //delete all the old whisper files (not the dictionaries)
+                        for(DownloadInfo download: downloadGroup.downloadsInfo){
+                            File file = new File(download.getDestinationCompletePath());
+                            if(file.getName().contains("Whisper")) {
+                                FileTools.deleteFile(file);
+                            }
+                        }
+                        //update the download status in the preferences
+                        updateDownloadInfoPreferencesForWhisper(downloadGroup);
+                        global.setFirstStart(true);
+                    }
+                    // HY MT
+                    if(downloadGroup.equals(global.getOldHyMtDownloadInfo())){
+                        //delete the old hy mt folder
+                        FileTools.deleteDir(new File(getFilesDir().getAbsolutePath() + "/Translation/HY-MT/"));
+                        //update the download status in the preferences
+                        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
+                        global.setFirstStart(true);
+                    }
+                    // Madlad
+                    if(downloadGroup.equals(global.getOldMadladDownloadInfo())){
+                        //delete the old madlad folder
+                        FileTools.deleteDir(new File(getFilesDir().getAbsolutePath() + "/Translation/Madlad/"));
+                        //update the download status in the preferences
+                        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
+                        global.setFirstStart(true);
+                    }
+                }
+
+                return global.isFirstStart();
             }
         }else{
             return true;
         }
     }
 
-    private void initializeApp(boolean ignoreTTSError) {
+    private void updateDownloadInfoPreferencesForWhisper(DownloadGroupInfo downloadGroup){
+        DownloaderTools.deleteDownloadGroupInfoPreference(this, downloadGroup);
+        if(downloadGroup.isAllDownloadCompleted()) {
+            // if the dictionaries are already downloaded we update the preferences accordingly, this way we won't re download those files
+            DownloadGroupInfo newDownloadGroup = global.getInitialDownloadInfo();
+            for (int i = 0; i < newDownloadGroup.downloadsInfo.length; i++) {
+                DownloadInfo download = newDownloadGroup.downloadsInfo[i];
+                if (download.getName().contains("TranslationDictionaries")) {
+                    download.setDownloadCompleted(true);
+                    if (download.shouldUnzip()) download.setUnzipped(true);
+                    if (download.shouldTestIntegrity()) download.setIntegrityTested(true);
+                }
+            }
+            DownloaderTools.addDownloadGroupInfoPreference(this, newDownloadGroup);
+        }
+    }
+
+    private void initializeApp() {
         Log.i("app", "App initialization");
         adaptResourcesPreferencesToDownloads();
-        global.getLanguagesAndCheckTTS(false, ignoreTTSError, new Global.GetLocalesListListener() {
+        mainHandler.postDelayed(new Runnable() {
             @Override
-            public void onSuccess(ArrayList<CustomLocale> result) {
-                global.initializeTranslator(new Translator.GeneralListener() {
-                    @Override
-                    public void onSuccess() {
-                        NeuralNetworkApi.InitListener speechRecognizerInitListener = new NeuralNetworkApi.InitListener() {
-                            @Override
-                            public void onInitializationFinished() {
-                                global.setModelsLoaded(true);
-                                if (isVisible) {
-                                    startVoiceTranslationActivity();
-                                }
-                            }
-
-                            @Override
-                            public void onError(int[] reasons, long value) {
-                                global.deleteSpeechRecognizer();  //we do this to ensure the restart of the loading of models when the app is restarted
-                                LoadingActivity.this.onFailure(reasons, value);
-                            }
-                        };
-                        if(Global.ONLY_TEXT_TRANSLATION_MODE) {
-                            speechRecognizerInitListener.onInitializationFinished();
-                        }else{
-                            global.initializeSpeechRecognizer(speechRecognizerInitListener);
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(int[] reasons, long value) {
-                        global.deleteTranslator();   //we do this to ensure the restart of the loading of models when the app is restarted
-                        LoadingActivity.this.onFailure(reasons, value);
-                    }
-                });
+            public void run() {
+                // if this is called before the onTranslatorInitialized, we remove the engine listener callback,
+                // and we start voice translation activity
+                global.setInitEngineListener(null);
+                Log.i("init_load_status", "started voice translation activity from timer");
+                if (isVisible) {
+                    startVoiceTranslationActivity();
+                }
             }
-
+        }, 1000);
+        global.setInitEngineListener(new Global.InitEngineListener() {
             @Override
-            public void onFailure(int[] reasons, long value) {
-                LoadingActivity.this.onFailure(reasons, value);
+            public void onTranslatorInitialized() {
+                // if this is called before the postDelayed is called, we remove the postDelayed callback,
+                // and we start voice translation activity
+                mainHandler.removeCallbacksAndMessages(null);
+                global.setInitEngineListener(null);
+                Log.i("init_load_status", "started voice translation activity from engine init listener");
+                if (isVisible) {
+                    startVoiceTranslationActivity();
+                }
             }
         });
+        global.initializeEngine();
     }
 
     private void startAccessActivity(){
@@ -245,7 +298,7 @@ public class LoadingActivity extends GeneralActivity {
     private void startSettingsActivityWithModelManager(){
         Intent intent = new Intent(this, SettingsActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra("startWithModelManager", true);
+        intent.putExtra("start_mode", SettingsActivity.MODEL_MANAGER);
         startActivity(intent);
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
@@ -351,148 +404,5 @@ public class LoadingActivity extends GeneralActivity {
             editor.apply();
         }
         android.util.Log.i("performance", "adaptResourcesPreferencesToDownloads done in: " + (System.currentTimeMillis() - initTime) + "ms");
-    }
-
-    private void notifyGoogleTTSErrorDialog() {
-        mainHandler.post(new Runnable() {
-            @Override
-            public void run() {
-                showGoogleTTSErrorDialog(new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        initializeApp(true);
-                    }
-                });
-            }
-        });
-    }
-
-    public void notifyInternetLack() {
-        mainHandler.post(new Runnable() {
-            @Override
-            public void run() {
-                if (isVisible) {
-                    // creation of the dialog.
-                    AlertDialog.Builder builder = new AlertDialog.Builder(LoadingActivity.this);
-                    //builder.setCancelable(true);
-                    builder.setMessage(R.string.error_internet_lack_loading);
-                    builder.setNegativeButton(R.string.exit, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            finish();
-                        }
-                    });
-                    builder.setPositiveButton(R.string.retry, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialogInterface, int i) {
-                            initializeApp(false);
-                        }
-                    });
-                    AlertDialog dialog = builder.create();
-                    dialog.setCanceledOnTouchOutside(false);
-                    dialog.show();
-                }
-            }
-        });
-    }
-
-    public void notifyModelsLoadingError() {
-        mainHandler.post(new Runnable() {
-            @Override
-            public void run() {
-                if (isVisible) {
-                    // creation of the dialog.
-                    AlertDialog.Builder builder = new AlertDialog.Builder(LoadingActivity.this);
-                    //builder.setCancelable(true);
-                    builder.setMessage(R.string.error_models_loading);
-                    builder.setPositiveButton(R.string.fix, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            if(global != null){
-                                restartDownload();
-                            }
-                        }
-                    });
-                    builder.setNegativeButton(R.string.exit, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            finish();
-                        }
-                    });
-                    AlertDialog dialog = builder.create();
-                    dialog.setCanceledOnTouchOutside(false);
-                    dialog.show();
-                }
-            }
-        });
-    }
-
-    private void notifyMissingGoogleTTSDialog() {
-        mainHandler.post(new Runnable() {
-            @Override
-            public void run() {
-                if (isVisible) {
-                    showMissingGoogleTTSDialog(new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            initializeApp(true);
-                        }
-                    });
-                }
-            }
-        });
-    }
-
-
-    private void restartDownload(){
-        //we reset all the download shared preferences
-        SharedPreferences sharedPreferences = getSharedPreferences("default", Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor;
-        editor = sharedPreferences.edit();
-        editor.putLong("currentDownloadId", -1);
-        editor.apply();
-        editor = sharedPreferences.edit();
-        editor.putString("lastDownloadSuccess", "");
-        editor.apply();
-        editor = sharedPreferences.edit();
-        editor.putString("lastTransferSuccess", "");
-        editor.apply();
-        editor = sharedPreferences.edit();
-        editor.putString("lastTransferFailure", "");
-        editor.apply();
-        //we restart the download (only the corrupted files will be re-downloaded)
-        global.setFirstStart(true);
-        Intent intent = new Intent(LoadingActivity.this, AccessActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(intent);
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        finish();
-    }
-
-    private void onFailure(int[] reasons, long value) {
-        for (int aReason : reasons) {
-            switch (aReason) {
-                case ErrorCodes.ERROR_LOADING_MODEL:
-                    showingError = true;
-                    notifyModelsLoadingError();
-                    break;
-                case ErrorCodes.SAFETY_NET_EXCEPTION:
-                case ErrorCodes.MISSED_CONNECTION:
-                    showingError = true;
-                    notifyInternetLack();
-                    break;
-                case ErrorCodes.MISSING_GOOGLE_TTS:
-                    showingError = true;
-                    notifyMissingGoogleTTSDialog();
-                    break;
-                case ErrorCodes.GOOGLE_TTS_ERROR:
-                    showingError = true;
-                    notifyGoogleTTSErrorDialog();
-                    break;
-                default:
-                    onError(aReason, value);
-                    break;
-            }
-        }
     }
 }
