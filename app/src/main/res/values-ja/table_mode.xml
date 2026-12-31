@@ -1,0 +1,4 @@
+<resources>
+    <string name="table_enter">対面モード ⇅</string>
+    <string name="table_exit">チャットを表示 ↩</string>
+</resources>

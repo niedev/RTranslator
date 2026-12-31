@@ -1,0 +1,4 @@
+<resources>
+    <string name="table_enter">Лицом к лицу ⇅</string>
+    <string name="table_exit">Показать чат ↩</string>
+</resources>
