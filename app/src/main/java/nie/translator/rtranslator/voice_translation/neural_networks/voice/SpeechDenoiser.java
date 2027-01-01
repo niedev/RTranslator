@@ -38,12 +38,20 @@ final class SpeechDenoiser {
             for (int k = 0; k <= HOP; k++) powers[k][i] = power(k);
         }
         double total = 0;
+        int stableBands = 0;
         for (int k = 0; k <= HOP; k++) {
             Arrays.sort(powers[k]);
+            // Speech pauses make the lower quartile collapse relative to the median.
+            // Count bands equally so one loud tone cannot mask that variation.
+            if (powers[k][SNAPSHOTS / 4] > 0.25 * powers[k][SNAPSHOTS / 2]) {
+                stableBands++;
+            }
             noise[k] = powers[k][SNAPSHOTS / 3] * 4;
             total += noise[k];
         }
-        if (total < 0.001) return;
+        // Only suppress persistent broadband noise. A changing background (e.g.
+        // other voices) can otherwise be mistaken for part of the target voice.
+        if (total < 0.001 || stableBands * 3 < powers.length * 2) return;
 
         Arrays.fill(gain, 1);
         // A sine window applied twice with 50% overlap reconstructs unity gain.

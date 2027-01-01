@@ -16,6 +16,19 @@ public class SpeechDenoiserTest {
         assertArrayEquals(original, shortReply, 0f);
     }
 
+    @Test public void preservesChangingSpeechLikeBursts() {
+        Random random = new Random(11);
+        float[] clip = new float[32000];
+        for (int i = 0; i < clip.length; i++) {
+            // Alternating quiet consonants and louder voiced intervals, no steady floor.
+            double level = i % 4000 < 1500 ? 0.002 : 0.08;
+            clip[i] = (float) (level * (Math.sin(i * 0.09) + random.nextGaussian()));
+        }
+        float[] original = clip.clone();
+        SpeechDenoiser.clean(clip);
+        assertArrayEquals(original, clip, 0f);
+    }
+
     @Test public void reducesBackgroundWithoutLosingSpeechBursts() {
         Random random = new Random(73);
         float[] clip = new float[32037];
