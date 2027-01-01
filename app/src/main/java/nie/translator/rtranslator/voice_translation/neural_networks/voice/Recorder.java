@@ -27,6 +27,7 @@ import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioPlaybackConfiguration;
 import android.media.AudioRecord;
+import android.media.audiofx.NoiseSuppressor;
 import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.Handler;
@@ -81,6 +82,33 @@ public class Recorder {
     private int sampleRate;
     @Nullable
     private final AudioRecord mAudioRecord;
+    // Owned by the capture thread, including cleanup on read errors and restarts.
+    private NoiseSuppressor suppressor;
+
+    private NoiseSuppressor enableNoiseSuppression() {
+        NoiseSuppressor effect = null;
+        try {
+            if (!NoiseSuppressor.isAvailable()) return null;
+            effect = NoiseSuppressor.create(mAudioRecord.getAudioSessionId());
+            if (effect != null) {
+                if (!effect.getEnabled()) effect.setEnabled(true);
+                if (effect.getEnabled()) return effect;
+            }
+        } catch (RuntimeException unavailable) {
+            Log.w(TAG, "Capture noise suppression unavailable", unavailable);
+        }
+        releaseSuppression(effect);
+        return null;
+    }
+
+    private static void releaseSuppression(NoiseSuppressor effect) {
+        if (effect == null) return;
+        try {
+            effect.release();
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Could not release capture noise suppression", error);
+        }
+    }
     private int mPrevBufferMaxSize;   //the size of the mPrevBuffer (It depends on the settings of the app (prevVoiceDuration))
     private float[] mBuffer;  //PCM FLOAT data, used for Speech recognition and volume level notification
     private short[] mBufferShort;  //PCM 16bit data, used for VAD
@@ -433,8 +461,11 @@ public class Recorder {
         final ProcessVoice processVoice = new ProcessVoice();
         Thread t = new Thread(() -> {
             try {
+                suppressor = enableNoiseSuppression();
                 processVoice.run();
             } finally {
+                releaseSuppression(suppressor);
+                suppressor = null;
                 onProcessVoiceExit();     // runs after its own finally block
             }
         }, "processVoice");
@@ -606,6 +637,8 @@ public class Recorder {
         mLastVoiceHeardMillis = Long.MAX_VALUE;
         startVoiceIndex = 0;
 
+        // Keep the VAD and pre-roll intact. Filter only the copy sent to recognition.
+        if (suppressor == null && sampleRate == 16000) SpeechDenoiser.clean(data);
         mCallback.onVoice(data, voiceLength);
         isRecording = false;
         mCallback.onVoiceEnd();
