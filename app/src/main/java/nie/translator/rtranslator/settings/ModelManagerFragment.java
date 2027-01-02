@@ -572,6 +572,7 @@ public class ModelManagerFragment extends Fragment {
                         break;
                     case MOZILLA_FOR_VOICE:
                         textView.setText(getString(R.string.error_missing_mozilla_voice));
+                        break;
                     case TATOEBA:
                         textView.setText(getString(R.string.error_missing_tatoeba));
                         break;
@@ -628,6 +629,7 @@ public class ModelManagerFragment extends Fragment {
             ResourceManager tatoebaManager = resourceManagers.get("tatoebaManager");
             if(tatoebaManager == null || !downloadManager.checkDownloadCompleted(tatoebaManager.getDownloadInfo())){
                 listener.onFailure(new int[]{ApplySettingsStage.TATOEBA.ordinal(), ErrorCodes.NO_DOWNLOADED_RESOURCE}, Translator.HY_MT);
+                return;
             }
         }
         //apply translation status

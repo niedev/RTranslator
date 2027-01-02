@@ -81,7 +81,7 @@ public class DownloaderTools {
         }
     }
 
-    public static void addDownloadGroupInfoPreference(Context context, DownloadGroupInfo downloadGroup){
+    public static synchronized void addDownloadGroupInfoPreference(Context context, DownloadGroupInfo downloadGroup){
         SharedPreferences sharedPreferences = context.getSharedPreferences("default", Context.MODE_PRIVATE);
         String downloadsStatusString = sharedPreferences.getString("downloadsStatus", "");
         ArrayList<DownloadGroupInfo> downloadGroupInfos = null;
@@ -103,7 +103,7 @@ public class DownloaderTools {
         }
     }
 
-    public static void deleteDownloadGroupInfoPreference(Context context, DownloadGroupInfo downloadGroup){
+    public static synchronized void deleteDownloadGroupInfoPreference(Context context, DownloadGroupInfo downloadGroup){
         SharedPreferences sharedPreferences = context.getSharedPreferences("default", Context.MODE_PRIVATE);
         String downloadsStatusString = sharedPreferences.getString("downloadsStatus", "");
         ArrayList<DownloadGroupInfo> downloadGroupInfos = null;
